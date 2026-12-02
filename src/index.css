@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: #FAFAFA;
+    --surface: #FFFFFF;
+    --surface-subtle: #F4F4F5;
+    --border: #E4E4E7;
+    --border-strong: #D4D4D8;
+    --fg: #09090B;
+    --fg-muted: #52525B;
+    --fg-subtle: #71717A;
+    --accent: #0F766E;
+    --accent-soft: #F0FDFA;
+    --chart-1: #0F766E;
+    --chart-2: #1E40AF;
+    --chart-3: #64748B;
+    --chart-4: #B45309;
+    --chart-5: #7C3AED;
+  }
+
+  .dark {
+    --bg: #09090B;
+    --surface: #111113;
+    --surface-subtle: #18181B;
+    --border: #27272A;
+    --border-strong: #3F3F46;
+    --fg: #FAFAFA;
+    --fg-muted: #A1A1AA;
+    --fg-subtle: #71717A;
+    --accent: #14B8A6;
+    --accent-soft: #042F2E;
+    --chart-1: #14B8A6;
+    --chart-2: #60A5FA;
+    --chart-3: #94A3B8;
+    --chart-4: #F59E0B;
+    --chart-5: #A78BFA;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    @apply font-sans transition-colors duration-150;
+  }
+
+  h1, h2, h3, h4 {
+    @apply tracking-tight;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Vector-sharp Print / Save-as-PDF Executive Report Styles */
+@media print {
+  @page {
+    size: landscape;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #09090b !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-card {
+    box-shadow: none !important;
+    border: 1px solid #d4d4d8 !important;
+    background: #ffffff !important;
+    color: #09090b !important;
+  }
+}
