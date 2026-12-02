@@ -52,5 +52,5 @@
   <rect x="796" y="466" width="90" height="10" rx="2" fill="#FAFAFA" fill-opacity="0.32"/>
 
   <line x1="796" y1="510" x2="1116" y2="510" stroke="#27272A" stroke-width="1"/>
-  <text x="796" y="544" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="13">CARD · WISE USD ACH · SKRILL</text>
+  <text x="796" y="544" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="13">WISE / BANK INVOICE · SKRILL · GLOBAL</text>
 </svg>

@@ -144,7 +144,7 @@ export default function Navbar({ onOpenBooking }) {
 
               <button
                 type="button"
-                onClick={() => onOpenBooking?.('checkout')}
+                onClick={() => onOpenBooking?.('invoice')}
                 className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-fg px-3 text-xs font-medium text-canvas transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-fg/20"
               >
                 <span>Book Sprint</span>

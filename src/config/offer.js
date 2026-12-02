@@ -8,7 +8,7 @@ export const OFFER_CONFIG = {
     tagline: 'Executive Data Dashboards in 48 Hours',
     domain: 'https://aivanguardd.com',
     location: 'Gaborone, Botswana — Serving Clients Worldwide',
-    founderName: 'AI Vanguard Studio',
+    founderName: 'AI Vanguard',
   },
 
   offer: {
@@ -16,6 +16,7 @@ export const OFFER_CONFIG = {
     priceUsd: 200,
     priceFormatted: '$200',
     turnaround: '48 Hours',
+    previewTurnaround: '24 hours',
     badge: '48-Hour Delivery · $200 Flat',
     headline: 'Turn Raw CSVs into a Live Executive Dashboard in 48 Hours',
     subheadline:
@@ -32,54 +33,50 @@ export const OFFER_CONFIG = {
     ],
   },
 
-  // Primary & Cross-Border Payment Channels (Botswana-ready, zero Stripe requirement)
+  // Active Cross-Border Payment Channels
   payments: {
-    // Primary instant card / Apple Pay checkout (Gumroad or Lemon Squeezy)
-    primaryCheckoutName: 'Gumroad / Card Checkout',
-    primaryCheckoutUrl: 'https://gumroad.com/l/ai-vanguard-csv-sprint', // TODO: Replace with your live Gumroad or Lemon Squeezy product URL
-    isCheckoutPlaceholder: true, // Set to false once your live checkout URL is added
-
-    // Direct B2B US ACH / International Bank Transfer (Wise USD Account)
-    wise: {
+    // Primary B2B & International Bank Transfer (shared privately on invoice)
+    invoice: {
       enabled: true,
-      label: 'Wise USD (Free US ACH / Wire)',
-      accountHolder: 'AI Vanguard (TODO: Your Legal Name)',
-      routingNumber: '026073150 (TODO: Your Wise USD Routing)',
-      accountNumber: '8310000000 (TODO: Your Wise USD Account)',
-      bankName: 'Community Federal Savings Bank (via Wise)',
+      label: 'Bank Transfer & Formal Invoice',
+      channels: 'International Wire (SWIFT) · Local Bank Transfer',
+      note: 'To keep banking details private and matched to your currency, itemized invoices and bank transfer instructions are sent directly once you request your sprint.',
       referencePrefix: 'AIV-SPRINT',
     },
 
-    // Active Backup Wallet (Skrill)
+    // Active Direct Instant Wallet (Skrill)
     skrill: {
       enabled: true,
       label: 'Skrill Quick Transfer',
-      email: 'payments@aivanguard.example.com', // TODO: Replace with your Skrill email
+      email: 'samukeliso.mayabane@gmail.com',
       referencePrefix: 'AIV-SPRINT',
+    },
+
+    // Optional future instant card checkout (enable once a live Gumroad / Lemon Squeezy link is ready)
+    cardCheckout: {
+      enabled: false,
+      name: 'Card Checkout',
+      url: '',
     },
   },
 
   // Contact & Free 3-Chart Preview Lead Capture
   contact: {
-    email: 'hello@aivanguardd.com', // TODO: Update if you use a different business email
+    email: 'samukeliso.mayabane@gmail.com',
     whatsappNumber: '26775911908',
-    calendarUrl: '', // Optional: Add a Cal.com or Calendly link if you use one
-    linkedinUrl: 'https://linkedin.com', // TODO: Your LinkedIn profile URL
-    xUrl: 'https://x.com', // TODO: Your X (Twitter) profile URL
+    whatsappDisplay: '+267 7591 1908',
   },
 
-  // 60-Second Loom Demo Video
+  // Optional 60-Second Walkthrough Video (when empty, LandingPage renders the interactive Before & After proof)
   demo: {
-    // Paste your Loom embed URL, e.g. "https://www.loom.com/embed/YOUR_VIDEO_ID"
-    loomEmbedUrl: '', // TODO: Paste your 60-second Loom embed URL once recorded
-    loomWatchUrl: '', // Optional direct Loom share link
-    caption: 'Watch a 1,200-row spreadsheet parse into an interactive executive report in under 60 seconds.',
+    loomEmbedUrl: '',
+    loomWatchUrl: '',
+    caption: 'Watch a spreadsheet parse into an interactive executive report in under 60 seconds.',
   },
 
-  // Google Search Console & Analytics (update index.html meta tag too for static crawlers)
+  // Google Search Console (HTML file verification lives at /public/google47ae96e4e8bddf85.html)
   google: {
-    searchConsoleVerification: '', // TODO: Paste your GSC meta verification content token here AND in index.html
-    ga4MeasurementId: '', // Optional: e.g. "G-XXXXXXXXXX"
+    verificationFile: 'google47ae96e4e8bddf85.html',
   },
 
   faqs: [
@@ -93,7 +90,7 @@ export const OFFER_CONFIG = {
     },
     {
       q: 'Can I preview how my data will look before paying $200?',
-      a: 'Drop any CSV into the live universal workspace right now for immediate charts, or request a free 3-chart executive preview by emailing a sample export — delivered within 12 hours.',
+      a: 'Drop any CSV into the live universal workspace right now for immediate charts, or request a free 3-chart executive preview by emailing or WhatsApping a sample export — delivered within 24 hours.',
     },
     {
       q: 'How do I refresh the dashboard when I export a new CSV?',
@@ -101,7 +98,7 @@ export const OFFER_CONFIG = {
     },
     {
       q: 'Which international payment methods do you accept?',
-      a: 'Pay by card or Apple Pay via checkout (Gumroad / Lemon Squeezy), or pay via Wise USD domestic ACH transfer or Skrill with an itemized invoice.',
+      a: 'Pay via international wire (SWIFT) or local bank transfer on a formal itemized invoice (details sent directly upon booking), or send an instant transfer directly via Skrill.',
     },
   ],
 };

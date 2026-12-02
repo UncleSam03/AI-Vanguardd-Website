@@ -610,7 +610,7 @@ export default function DashboardApp({ onOpenBooking }) {
                 </span>
                 <button
                   type="button"
-                  onClick={() => onOpenBooking?.('checkout')}
+                  onClick={() => onOpenBooking?.('invoice')}
                   className="inline-flex items-center gap-1 font-medium text-fg underline-offset-4 transition-colors hover:text-accent hover:underline"
                 >
                   Book 48h Sprint ({OFFER_CONFIG.offer.priceFormatted})

@@ -8,10 +8,10 @@ import DashboardApp from './pages/DashboardApp';
 import { CLIENT_CONFIG } from './config/client';
 
 export default function App() {
-  const [modalState, setModalState] = useState({ open: false, tab: 'checkout' });
+  const [modalState, setModalState] = useState({ open: false, tab: 'invoice' });
   const isClientMode = CLIENT_CONFIG.mode === 'client';
 
-  const openBooking = (tab = 'checkout') => setModalState({ open: true, tab });
+  const openBooking = (tab = 'invoice') => setModalState({ open: true, tab });
   const closeBooking = () => setModalState((prev) => ({ ...prev, open: false }));
 
   return (

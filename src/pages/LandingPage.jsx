@@ -255,7 +255,7 @@ export default function LandingPage({ onOpenBooking }) {
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => onOpenBooking('checkout')}
+                  onClick={() => onOpenBooking('invoice')}
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-fg px-5 py-2.5 text-sm font-medium text-canvas transition-opacity hover:opacity-90"
                 >
                   <span>Book 48h Sprint — {offer.priceFormatted}</span>
@@ -286,7 +286,7 @@ export default function LandingPage({ onOpenBooking }) {
                   { value: '48h', label: 'Turnaround' },
                   { value: '$0/mo', label: 'Hosting' },
                   { value: '100%', label: 'Local Privacy' },
-                  { value: 'Global', label: 'Card / Wise / Skrill' },
+                  { value: 'Global', label: 'Skrill · Wire · Invoice' },
                 ].map((stat) => (
                   <div key={stat.label}>
                     <dt className="text-[11px] text-fg-subtle">{stat.label}</dt>
@@ -676,15 +676,15 @@ export default function LandingPage({ onOpenBooking }) {
                   </p>
                   <div className="divide-y divide-line border-y border-line text-xs">
                     <div className="flex items-center justify-between py-2">
-                      <span className="text-fg">Card & Apple Pay</span>
+                      <span className="text-fg">International / Local Bank Wire</span>
+                      <span className="font-mono text-[11px] text-fg-subtle">On Invoice</span>
+                    </div>
+                    <div className="flex items-center justify-between py-2">
+                      <span className="text-fg">Skrill Quick Transfer</span>
                       <span className="font-mono text-[11px] text-fg-subtle">Instant</span>
                     </div>
                     <div className="flex items-center justify-between py-2">
-                      <span className="text-fg">Wise USD ACH / Wire</span>
-                      <span className="font-mono text-[11px] text-fg-subtle">B2B</span>
-                    </div>
-                    <div className="flex items-center justify-between py-2">
-                      <span className="text-fg">Skrill & Formal Invoice</span>
+                      <span className="text-fg">Formal B2B / NGO Invoice</span>
                       <span className="font-mono text-[11px] text-fg-subtle">Global</span>
                     </div>
                   </div>
@@ -694,7 +694,7 @@ export default function LandingPage({ onOpenBooking }) {
               <div className="space-y-2.5">
                 <button
                   type="button"
-                  onClick={() => onOpenBooking('checkout')}
+                  onClick={() => onOpenBooking('invoice')}
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-fg px-4 py-2.5 text-sm font-medium text-canvas transition-opacity hover:opacity-90"
                 >
                   <span>Book 48h Sprint — {offer.priceFormatted}</span>
@@ -703,10 +703,10 @@ export default function LandingPage({ onOpenBooking }) {
 
                 <button
                   type="button"
-                  onClick={() => onOpenBooking('alternative')}
+                  onClick={() => onOpenBooking('skrill')}
                   className="flex w-full items-center justify-center rounded-lg border border-line bg-surface px-4 py-2 text-xs font-medium text-fg transition-colors hover:border-line-strong hover:bg-surface-subtle"
                 >
-                  Pay via Wise / Skrill / Invoice
+                  Pay Directly via Skrill
                 </button>
 
                 <button
@@ -785,6 +785,14 @@ export default function LandingPage({ onOpenBooking }) {
             >
               Free 3-Chart Preview
             </button>
+            <a
+              href={`https://wa.me/${contact.whatsappNumber}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-fg"
+            >
+              WhatsApp
+            </a>
             <a
               href={`mailto:${contact.email}`}
               className="font-mono text-[11px] transition-colors hover:text-fg"
