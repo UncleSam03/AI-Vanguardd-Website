@@ -10,16 +10,23 @@ import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
 
+data class ShopSettings(
+    val shopName: String,
+    val currency: String,
+    val paymentDetails: String
+)
+
 data class MerchItem(
     val id: Int,
     val name: String,
     val description: String,
     val priceCents: Int,
+    val salePriceCents: Int?,
     val currency: String,
     val category: String,
     val sizes: String,
     val imageUrl: String?,
-    val inStock: Boolean
+    val status: String
 )
 
 data class ShopUpdate(
@@ -30,10 +37,19 @@ data class ShopUpdate(
     val createdAt: String
 )
 
+data class ShopNotification(
+    val id: Int,
+    val type: String,
+    val title: String,
+    val body: String
+)
+
 data class UserProfile(
     val id: Int,
     val fullName: String,
-    val email: String
+    val email: String,
+    val phone: String,
+    val notificationsEnabled: Boolean
 )
 
 data class AuthResult(
@@ -64,12 +80,8 @@ object ApiClient {
             connectTimeout = 8000
             readTimeout = 8000
             setRequestProperty("Accept", "application/json")
-            if (!ownerKey.isNullOrBlank()) {
-                setRequestProperty("X-Owner-Key", ownerKey)
-            }
-            if (!sessionToken.isNullOrBlank()) {
-                setRequestProperty("X-Session-Token", sessionToken)
-            }
+            if (!ownerKey.isNullOrBlank()) setRequestProperty("X-Owner-Key", ownerKey)
+            if (!sessionToken.isNullOrBlank()) setRequestProperty("X-Session-Token", sessionToken)
             if (jsonBody != null) {
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json")
@@ -87,6 +99,22 @@ object ApiClient {
         parsed
     }
 
+    suspend fun fetchSettings(): ShopSettings {
+        val json = request("/api/settings")
+        return ShopSettings(
+            shopName = json.optString("shopName", "Fides Apparell"),
+            currency = json.optString("currency", "ZAR"),
+            paymentDetails = json.optString("paymentDetails", "")
+        )
+    }
+
+    suspend fun updateSettings(ownerKey: String, currency: String, paymentDetails: String) {
+        val payload = JSONObject()
+            .put("currency", currency)
+            .put("paymentDetails", paymentDetails)
+        request("/api/settings", method = "PATCH", jsonBody = payload, ownerKey = ownerKey)
+    }
+
     suspend fun fetchMerch(category: String = "All"): List<MerchItem> {
         val query = if (category != "All") "?category=$category" else ""
         val json = request("/api/merch$query")
@@ -100,11 +128,12 @@ object ApiClient {
                         name = o.getString("name"),
                         description = o.optString("description", ""),
                         priceCents = o.getInt("price_cents"),
-                        currency = o.optString("currency", "USD"),
+                        salePriceCents = if (o.isNull("sale_price_cents")) null else o.optInt("sale_price_cents"),
+                        currency = o.optString("currency", "ZAR"),
                         category = o.optString("category", "Apparel"),
                         sizes = o.optString("sizes", "S,M,L,XL"),
                         imageUrl = if (o.isNull("image_url")) null else o.optString("image_url"),
-                        inStock = o.optInt("in_stock", 1) == 1
+                        status = o.optString("status", if (o.optInt("in_stock", 1) == 1) "in_stock" else "out_of_stock")
                     )
                 )
             }
@@ -130,16 +159,41 @@ object ApiClient {
         }
     }
 
-    suspend fun signUp(fullName: String, email: String, password: String): AuthResult {
+    suspend fun fetchNotifications(): List<ShopNotification> {
+        val json = request("/api/notifications")
+        val arr = json.optJSONArray("notifications") ?: JSONArray()
+        return buildList {
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                add(
+                    ShopNotification(
+                        id = o.getInt("id"),
+                        type = o.optString("type", "new_item"),
+                        title = o.getString("title"),
+                        body = o.getString("body")
+                    )
+                )
+            }
+        }
+    }
+
+    suspend fun signUp(email: String, fullName: String, phone: String, password: String): AuthResult {
         val payload = JSONObject()
-            .put("full_name", fullName)
             .put("email", email)
+            .put("full_name", fullName)
+            .put("phone", phone)
             .put("password", password)
         val json = request("/api/auth/signup", method = "POST", jsonBody = payload)
         val u = json.getJSONObject("user")
         return AuthResult(
             token = json.getString("token"),
-            user = UserProfile(u.getInt("id"), u.getString("full_name"), u.getString("email"))
+            user = UserProfile(
+                id = u.getInt("id"),
+                fullName = u.getString("full_name"),
+                email = u.getString("email"),
+                phone = u.optString("phone", ""),
+                notificationsEnabled = u.optInt("notifications_enabled", 0) == 1
+            )
         )
     }
 
@@ -149,8 +203,20 @@ object ApiClient {
         val u = json.getJSONObject("user")
         return AuthResult(
             token = json.getString("token"),
-            user = UserProfile(u.getInt("id"), u.getString("full_name"), u.getString("email"))
+            user = UserProfile(
+                id = u.getInt("id"),
+                fullName = u.getString("full_name"),
+                email = u.getString("email"),
+                phone = u.optString("phone", ""),
+                notificationsEnabled = u.optInt("notifications_enabled", 0) == 1
+            )
         )
+    }
+
+    suspend fun setNotifications(sessionToken: String, enabled: Boolean): Boolean {
+        val payload = JSONObject().put("enabled", enabled)
+        val json = request("/api/auth/notifications", method = "PATCH", jsonBody = payload, sessionToken = sessionToken)
+        return json.optInt("notifications_enabled", 0) == 1
     }
 
     suspend fun verifyOwner(ownerKey: String) {
@@ -168,10 +234,7 @@ object ApiClient {
     }
 
     suspend fun publishUpdate(ownerKey: String, title: String, body: String, pinned: Boolean) {
-        val payload = JSONObject()
-            .put("title", title)
-            .put("body", body)
-            .put("pinned", pinned)
+        val payload = JSONObject().put("title", title).put("body", body).put("pinned", pinned)
         request("/api/updates", method = "POST", jsonBody = payload, ownerKey = ownerKey)
     }
 
@@ -184,8 +247,10 @@ object ApiClient {
         name: String,
         description: String,
         priceCents: Int,
+        salePriceCents: Int?,
         category: String,
-        sizes: String
+        sizes: String,
+        status: String
     ) {
         val payload = JSONObject()
             .put("name", name)
@@ -193,12 +258,13 @@ object ApiClient {
             .put("price_cents", priceCents)
             .put("category", category)
             .put("sizes", sizes)
-            .put("in_stock", true)
+            .put("status", status)
+        if (salePriceCents != null) payload.put("sale_price_cents", salePriceCents)
         request("/api/merch", method = "POST", jsonBody = payload, ownerKey = ownerKey)
     }
 
-    suspend fun toggleMerchStock(ownerKey: String, id: Int, inStock: Boolean) {
-        val payload = JSONObject().put("in_stock", inStock)
+    suspend fun updateMerchStatus(ownerKey: String, id: Int, status: String) {
+        val payload = JSONObject().put("status", status)
         request("/api/merch/$id", method = "PATCH", jsonBody = payload, ownerKey = ownerKey)
     }
 

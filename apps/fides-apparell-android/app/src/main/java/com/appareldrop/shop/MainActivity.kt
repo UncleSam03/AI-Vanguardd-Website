@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.Checkroom
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,10 +23,33 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import java.text.NumberFormat
-import java.util.Locale
+
+data class CartLine(
+    val item: MerchItem,
+    val size: String,
+    val qty: Int
+)
+
+fun formatMoney(cents: Int, currency: String): String {
+    val prefix = when (currency) {
+        "ZAR" -> "R"
+        "BWP" -> "P"
+        "SZL" -> "E"
+        else -> "$currency "
+    }
+    return "$prefix${"%.2f".format(cents / 100.0)}"
+}
+
+fun statusLabel(status: String): String = when (status) {
+    "on_sale" -> "On Sale"
+    "limited_stock" -> "Limited Stock"
+    "pre_order" -> "Pre-Order"
+    "out_of_stock" -> "Out of Stock"
+    else -> "In Stock"
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,10 +73,14 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun FidesApparellApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
+    var settings by remember { mutableStateOf(ShopSettings("Fides Apparell", "ZAR", "")) }
     var merch by remember { mutableStateOf<List<MerchItem>>(emptyList()) }
     var updates by remember { mutableStateOf<List<ShopUpdate>>(emptyList()) }
+    var notifications by remember { mutableStateOf<List<ShopNotification>>(emptyList()) }
+    var cart by remember { mutableStateOf<List<CartLine>>(emptyList()) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
 
+    var sessionToken by remember { mutableStateOf<String?>(null) }
     var currentUser by remember { mutableStateOf<UserProfile?>(null) }
     var ownerKey by remember { mutableStateOf("") }
     var ownerUnlocked by remember { mutableStateOf(false) }
@@ -63,8 +91,10 @@ fun FidesApparellApp() {
     fun refreshAll() {
         scope.launch {
             try {
+                settings = ApiClient.fetchSettings()
                 merch = ApiClient.fetchMerch()
                 updates = ApiClient.fetchUpdates()
+                notifications = ApiClient.fetchNotifications()
                 if (ownerUnlocked) {
                     ownerStats = ApiClient.fetchOwnerStats(ownerKey)
                 }
@@ -89,7 +119,7 @@ fun FidesApparellApp() {
                         )
                         Spacer(Modifier.width(10.dp))
                         Column {
-                            Text("Fides Apparell", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                            Text(settings.shopName, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                             currentUser?.let {
                                 Text("Hi, ${it.fullName}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                             }
@@ -118,15 +148,23 @@ fun FidesApparellApp() {
                 NavigationBarItem(
                     selected = selectedTab == 2,
                     onClick = { selectedTab = 2 },
-                    icon = { Icon(Icons.Default.Person, contentDescription = "Sign Up") },
-                    label = { Text("Sign Up") }
+                    icon = { Icon(Icons.Default.ShoppingCart, contentDescription = "Cart") },
+                    label = { Text("Cart (${cart.sumOf { it.qty }})") }
                 )
                 NavigationBarItem(
                     selected = selectedTab == 3,
                     onClick = { selectedTab = 3 },
-                    icon = { Icon(Icons.Default.Storefront, contentDescription = "Owner") },
-                    label = { Text("Owner") }
+                    icon = { Icon(Icons.Default.Person, contentDescription = "Account") },
+                    label = { Text("Account") }
                 )
+                if (ownerUnlocked) {
+                    NavigationBarItem(
+                        selected = selectedTab == 4,
+                        onClick = { selectedTab = 4 },
+                        icon = { Icon(Icons.Default.Storefront, contentDescription = "Dashboard") },
+                        label = { Text("Dashboard") }
+                    )
+                }
             }
         }
     ) { padding ->
@@ -142,14 +180,43 @@ fun FidesApparellApp() {
             }
 
             when (selectedTab) {
-                0 -> MerchScreen(merch)
-                1 -> UpdatesScreen(updates)
-                2 -> SignUpScreen(
+                0 -> MerchScreen(
+                    items = merch,
+                    currency = settings.currency,
+                    onAddToCart = { item, size ->
+                        val existing = cart.find { it.item.id == item.id && it.size == size }
+                        cart = if (existing != null) {
+                            cart.map { if (it.item.id == item.id && it.size == size) it.copy(qty = it.qty + 1) else it }
+                        } else {
+                            cart + CartLine(item, size, 1)
+                        }
+                        statusMessage = "Added ${item.name} ($size) to cart"
+                    }
+                )
+                1 -> UpdatesScreen(updates, notifications)
+                2 -> CartScreen(
+                    cart = cart,
+                    currency = settings.currency,
+                    paymentDetails = settings.paymentDetails,
+                    onDelta = { idx, delta ->
+                        cart = cart.mapIndexedNotNull { i, line ->
+                            if (i != idx) line else {
+                                val next = line.qty + delta
+                                if (next <= 0) null else line.copy(qty = next)
+                            }
+                        }
+                    },
+                    onConfirm = {
+                        statusMessage = "Use the store payment details shown above to complete your order!"
+                    }
+                )
+                3 -> AccountScreen(
                     currentUser = currentUser,
-                    onSignUp = { name, email, pass ->
+                    onSignUp = { email, name, phone, pass ->
                         scope.launch {
                             try {
-                                val res = ApiClient.signUp(name, email, pass)
+                                val res = ApiClient.signUp(email, name, phone, pass)
+                                sessionToken = res.token
                                 currentUser = res.user
                                 statusMessage = "Welcome to Fides Apparell, ${res.user.fullName}!"
                             } catch (e: Exception) {
@@ -161,6 +228,7 @@ fun FidesApparellApp() {
                         scope.launch {
                             try {
                                 val res = ApiClient.login(email, pass)
+                                sessionToken = res.token
                                 currentUser = res.user
                                 statusMessage = "Signed in as ${res.user.fullName}"
                             } catch (e: Exception) {
@@ -168,27 +236,51 @@ fun FidesApparellApp() {
                             }
                         }
                     },
+                    onOwnerLogin = { key ->
+                        scope.launch {
+                            try {
+                                ApiClient.verifyOwner(key)
+                                ownerKey = key
+                                ownerUnlocked = true
+                                ownerStats = ApiClient.fetchOwnerStats(key)
+                                selectedTab = 4 // Automatically take owner to dedicated dashboard
+                                statusMessage = "Welcome to your Owner Dashboard"
+                            } catch (e: Exception) {
+                                statusMessage = e.message ?: "Invalid owner credentials"
+                            }
+                        }
+                    },
+                    onToggleNotifications = { enabled ->
+                        val token = sessionToken ?: return@AccountScreen
+                        scope.launch {
+                            try {
+                                val next = ApiClient.setNotifications(token, enabled)
+                                currentUser = currentUser?.copy(notificationsEnabled = next)
+                                statusMessage = if (next) "Drop & sale notifications enabled!" else "Notifications disabled"
+                            } catch (e: Exception) {
+                                statusMessage = e.message
+                            }
+                        }
+                    },
                     onSignOut = {
+                        sessionToken = null
                         currentUser = null
                         statusMessage = "Signed out"
                     }
                 )
-                3 -> OwnerDashboardScreen(
-                    ownerKey = ownerKey,
-                    ownerUnlocked = ownerUnlocked,
+                4 -> OwnerDashboardScreen(
+                    settings = settings,
                     stats = ownerStats,
                     merch = merch,
                     updates = updates,
-                    onKeyChange = { ownerKey = it },
-                    onUnlock = {
+                    onSaveSettings = { currency, payment ->
                         scope.launch {
                             try {
-                                ApiClient.verifyOwner(ownerKey)
-                                ownerUnlocked = true
-                                ownerStats = ApiClient.fetchOwnerStats(ownerKey)
-                                statusMessage = "Owner Dashboard unlocked"
+                                ApiClient.updateSettings(ownerKey, currency, payment)
+                                refreshAll()
+                                statusMessage = "Currency & payment details saved!"
                             } catch (e: Exception) {
-                                statusMessage = e.message ?: "Invalid owner key"
+                                statusMessage = e.message
                             }
                         }
                     },
@@ -203,11 +295,12 @@ fun FidesApparellApp() {
                             }
                         }
                     },
-                    onAddMerch = { name, desc, priceDollars, category, sizes ->
+                    onAddMerch = { name, desc, priceDollars, saleDollars, category, sizes, status ->
                         scope.launch {
                             try {
                                 val cents = ((priceDollars.toDoubleOrNull() ?: 0.0) * 100).toInt()
-                                ApiClient.addMerch(ownerKey, name, desc, cents, category, sizes)
+                                val saleCents = saleDollars.toDoubleOrNull()?.let { (it * 100).toInt() }
+                                ApiClient.addMerch(ownerKey, name, desc, cents, saleCents, category, sizes, status)
                                 refreshAll()
                                 statusMessage = "Merch added!"
                             } catch (e: Exception) {
@@ -215,10 +308,10 @@ fun FidesApparellApp() {
                             }
                         }
                     },
-                    onToggleStock = { id, nextInStock ->
+                    onChangeStatus = { id, status ->
                         scope.launch {
                             try {
-                                ApiClient.toggleMerchStock(ownerKey, id, nextInStock)
+                                ApiClient.updateMerchStatus(ownerKey, id, status)
                                 refreshAll()
                             } catch (e: Exception) {
                                 statusMessage = e.message
@@ -244,6 +337,11 @@ fun FidesApparellApp() {
                                 statusMessage = e.message
                             }
                         }
+                    },
+                    onLock = {
+                        ownerUnlocked = false
+                        ownerKey = ""
+                        selectedTab = 0
                     }
                 )
             }
@@ -252,13 +350,17 @@ fun FidesApparellApp() {
 }
 
 @Composable
-fun MerchScreen(items: List<MerchItem>) {
-    val formatter = remember { NumberFormat.getCurrencyInstance(Locale.US) }
+fun MerchScreen(items: List<MerchItem>, currency: String, onAddToCart: (MerchItem, String) -> Unit) {
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(items, key = { it.id }) { item ->
+            val sizes = remember(item.sizes) { item.sizes.split(",").map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("One Size") } }
+            var selectedSize by remember { mutableStateOf(sizes.first()) }
+            val isOut = item.status == "out_of_stock"
+            val isSale = item.status == "on_sale" && item.salePriceCents != null
+
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -267,11 +369,27 @@ fun MerchScreen(items: List<MerchItem>) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(item.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text(
-                            formatter.format(item.priceCents / 100.0),
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (isSale) {
+                                Text(
+                                    formatMoney(item.priceCents, currency),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    textDecoration = TextDecoration.LineThrough,
+                                    modifier = Modifier.padding(end = 6.dp)
+                                )
+                                Text(
+                                    formatMoney(item.salePriceCents!!, currency),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            } else {
+                                Text(
+                                    formatMoney(item.priceCents, currency),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
                     }
                     if (item.description.isNotBlank()) {
                         Spacer(Modifier.height(4.dp))
@@ -280,14 +398,16 @@ fun MerchScreen(items: List<MerchItem>) {
                     Spacer(Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Sizes: ${item.sizes}", style = MaterialTheme.typography.labelMedium)
-                        Text(
-                            if (item.inStock) "In Stock" else "Sold Out",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (item.inStock) Color(0xFF86EFAC) else Color(0xFFFCA5A5)
-                        )
+                        Text(statusLabel(item.status), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        Button(
+                            onClick = { onAddToCart(item, selectedSize) },
+                            enabled = !isOut
+                        ) {
+                            Text(if (item.status == "pre_order") "Pre-Order ($selectedSize)" else if (isOut) "Sold Out" else "Add ($selectedSize)")
+                        }
                     }
                 }
             }
@@ -296,22 +416,33 @@ fun MerchScreen(items: List<MerchItem>) {
 }
 
 @Composable
-fun UpdatesScreen(updates: List<ShopUpdate>) {
+fun UpdatesScreen(updates: List<ShopUpdate>, notifications: List<ShopNotification>) {
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        if (notifications.isNotEmpty()) {
+            item {
+                Text("Drop & Sale Alerts", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            }
+            items(notifications.take(5), key = { "n-${it.id}" }) { n ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(n.title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Text(n.body, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+        item {
+            Text("Shop Updates", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
         items(updates, key = { it.id }) { u ->
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(u.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        if (u.pinned) {
-                            Text("PINNED", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
-                        }
+                        if (u.pinned) Text("PINNED", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(u.body, style = MaterialTheme.typography.bodyMedium)
@@ -322,17 +453,81 @@ fun UpdatesScreen(updates: List<ShopUpdate>) {
 }
 
 @Composable
-fun SignUpScreen(
+fun CartScreen(
+    cart: List<CartLine>,
+    currency: String,
+    paymentDetails: String,
+    onDelta: (Int, Int) -> Unit,
+    onConfirm: () -> Unit
+) {
+    val totalCents = cart.sumOf { line ->
+        val unit = if (line.item.status == "on_sale" && line.item.salePriceCents != null) line.item.salePriceCents else line.item.priceCents
+        unit * line.qty
+    }
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (cart.isEmpty()) {
+            item { Text("Your cart is empty. Add merch from the storefront!") }
+        } else {
+            items(cart.size) { idx ->
+                val line = cart[idx]
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.padding(12.dp).fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("${line.item.name} (${line.size})", fontWeight = FontWeight.Bold)
+                            Text(formatMoney(line.item.priceCents, currency), style = MaterialTheme.typography.bodySmall)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(onClick = { onDelta(idx, -1) }) { Text("-") }
+                            Text("${line.qty}", fontWeight = FontWeight.Bold)
+                            TextButton(onClick = { onDelta(idx, 1) }) { Text("+") }
+                        }
+                    }
+                }
+            }
+            item {
+                HorizontalDivider()
+                Spacer(Modifier.height(8.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Total", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(formatMoney(totalCents, currency), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                }
+                Spacer(Modifier.height(12.dp))
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text("Store Payment Details", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(4.dp))
+                        Text(paymentDetails.ifBlank { "Owner has not added payment details yet." }, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Button(onClick = onConfirm, modifier = Modifier.fillMaxWidth()) {
+                    Text("Confirm Order Summary")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AccountScreen(
     currentUser: UserProfile?,
-    onSignUp: (String, String, String) -> Unit,
+    onSignUp: (String, String, String, String) -> Unit,
     onLogin: (String, String) -> Unit,
+    onOwnerLogin: (String) -> Unit,
+    onToggleNotifications: (Boolean) -> Unit,
     onSignOut: () -> Unit
 ) {
-    var isSignUp by remember { mutableStateOf(true) }
-    var fullName by remember { mutableStateOf("") }
+    var mode by remember { mutableStateOf("signup") } // signup | login | owner
     var email by remember { mutableStateOf("") }
+    var fullName by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
+    var ownerCreds by remember { mutableStateOf("") }
 
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
@@ -349,49 +544,74 @@ fun SignUpScreen(
             if (currentUser != null) {
                 Text("Welcome, ${currentUser.fullName}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(currentUser.email, style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(16.dp))
-                OutlinedButton(onClick = onSignOut, modifier = Modifier.fillMaxWidth()) {
-                    Text("Sign Out")
-                }
-            } else {
-                Text(
-                    if (isSignUp) "Join Fides Apparell" else "Sign In",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    FilterChip(selected = isSignUp, onClick = { isSignUp = true }, label = { Text("Sign Up") }, modifier = Modifier.weight(1f))
-                    FilterChip(selected = !isSignUp, onClick = { isSignUp = false }, label = { Text("Sign In") }, modifier = Modifier.weight(1f))
-                }
-                Spacer(Modifier.height(8.dp))
-                if (isSignUp) {
-                    OutlinedTextField(value = fullName, onValueChange = { fullName = it }, label = { Text("Full Name") }, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(8.dp))
-                }
-                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email") }, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(value = password, onValueChange = { password = it }, label = { Text("Password (min 6 chars)") }, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
-                if (isSignUp) {
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(value = confirmPassword, onValueChange = { confirmPassword = it }, label = { Text("Confirm Password") }, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                if (currentUser.phone.isNotBlank()) Text(currentUser.phone, style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.height(12.dp))
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.padding(14.dp).fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Drop & Sale Notifications", fontWeight = FontWeight.Bold)
+                            Text("Get notified when new items or sales drop", style = MaterialTheme.typography.bodySmall)
+                        }
+                        Switch(
+                            checked = currentUser.notificationsEnabled,
+                            onCheckedChange = { onToggleNotifications(it) }
+                        )
+                    }
                 }
                 Spacer(Modifier.height(12.dp))
-                Button(
-                    onClick = {
-                        if (isSignUp) {
-                            if (password == confirmPassword && fullName.isNotBlank() && email.isNotBlank()) {
-                                onSignUp(fullName, email, password)
+                OutlinedButton(onClick = onSignOut, modifier = Modifier.fillMaxWidth()) { Text("Sign Out") }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    FilterChip(selected = mode == "signup", onClick = { mode = "signup" }, label = { Text("Sign Up") }, modifier = Modifier.weight(1f))
+                    FilterChip(selected = mode == "login", onClick = { mode = "login" }, label = { Text("Sign In") }, modifier = Modifier.weight(1f))
+                    FilterChip(selected = mode == "owner", onClick = { mode = "owner" }, label = { Text("Owner") }, modifier = Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(8.dp))
+
+                if (mode == "owner") {
+                    OutlinedTextField(
+                        value = ownerCreds,
+                        onValueChange = { ownerCreds = it },
+                        label = { Text("Owner Credentials") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Button(
+                        onClick = { if (ownerCreds.isNotBlank()) onOwnerLogin(ownerCreds.trim()) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Open Owner Dashboard") }
+                } else {
+                    OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email Address") }, modifier = Modifier.fillMaxWidth())
+                    if (mode == "signup") {
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedTextField(value = fullName, onValueChange = { fullName = it }, label = { Text("Full Name") }, modifier = Modifier.fillMaxWidth())
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("Phone Number") }, modifier = Modifier.fillMaxWidth())
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(value = password, onValueChange = { password = it }, label = { Text("Password (min 6 chars)") }, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                    if (mode == "signup") {
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedTextField(value = confirmPassword, onValueChange = { confirmPassword = it }, label = { Text("Confirm Password") }, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Button(
+                        onClick = {
+                            if (mode == "signup") {
+                                if (password == confirmPassword && email.isNotBlank() && fullName.isNotBlank() && phone.isNotBlank()) {
+                                    onSignUp(email, fullName, phone, password)
+                                }
+                            } else {
+                                if (email.isNotBlank() && password.isNotBlank()) onLogin(email, password)
                             }
-                        } else {
-                            if (email.isNotBlank() && password.isNotBlank()) {
-                                onLogin(email, password)
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(if (isSignUp) "Create Account" else "Sign In")
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(if (mode == "signup") "Create Account" else "Sign In") }
                 }
             }
         }
@@ -400,19 +620,21 @@ fun SignUpScreen(
 
 @Composable
 fun OwnerDashboardScreen(
-    ownerKey: String,
-    ownerUnlocked: Boolean,
+    settings: ShopSettings,
     stats: OwnerStats?,
     merch: List<MerchItem>,
     updates: List<ShopUpdate>,
-    onKeyChange: (String) -> Unit,
-    onUnlock: () -> Unit,
+    onSaveSettings: (String, String) -> Unit,
     onPublishUpdate: (String, String, Boolean) -> Unit,
-    onAddMerch: (String, String, String, String, String) -> Unit,
-    onToggleStock: (Int, Boolean) -> Unit,
+    onAddMerch: (String, String, String, String, String, String, String) -> Unit,
+    onChangeStatus: (Int, String) -> Unit,
     onDeleteMerch: (Int) -> Unit,
-    onDeleteUpdate: (Int) -> Unit
+    onDeleteUpdate: (Int) -> Unit,
+    onLock: () -> Unit
 ) {
+    var selectedCurrency by remember(settings.currency) { mutableStateOf(settings.currency) }
+    var paymentText by remember(settings.paymentDetails) { mutableStateOf(settings.paymentDetails) }
+
     var updateTitle by remember { mutableStateOf("") }
     var updateBody by remember { mutableStateOf("") }
     var updatePinned by remember { mutableStateOf(false) }
@@ -420,133 +642,146 @@ fun OwnerDashboardScreen(
     var merchName by remember { mutableStateOf("") }
     var merchDesc by remember { mutableStateOf("") }
     var merchPrice by remember { mutableStateOf("") }
+    var merchSalePrice by remember { mutableStateOf("") }
     var merchCategory by remember { mutableStateOf("Apparel") }
     var merchSizes by remember { mutableStateOf("S,M,L,XL") }
+    var merchStatus by remember { mutableStateOf("in_stock") }
 
-    LazyColumn(
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        if (!ownerUnlocked) {
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Owner Dashboard", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                TextButton(onClick = onLock) { Text("Lock") }
+            }
+        }
+
+        stats?.let { s ->
             item {
-                OutlinedTextField(
-                    value = ownerKey,
-                    onValueChange = onKeyChange,
-                    label = { Text("Owner Key") },
-                    visualTransformation = PasswordVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(Modifier.height(8.dp))
-                Button(onClick = onUnlock, modifier = Modifier.fillMaxWidth()) {
-                    Text("Unlock Owner Dashboard")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    StatBox("Merch", s.merchCount, Modifier.weight(1f))
+                    StatBox("Available", s.inStockCount, Modifier.weight(1f))
+                    StatBox("Updates", s.updatesCount, Modifier.weight(1f))
+                    StatBox("Users", s.usersCount, Modifier.weight(1f))
                 }
             }
-        } else {
-            stats?.let { s ->
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        StatBox("Merch", s.merchCount, Modifier.weight(1f))
-                        StatBox("In Stock", s.inStockCount, Modifier.weight(1f))
-                        StatBox("Updates", s.updatesCount, Modifier.weight(1f))
-                        StatBox("Users", s.usersCount, Modifier.weight(1f))
+        }
+
+        item {
+            Text("Currency & Payment Details", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                listOf("ZAR" to "Rands (ZAR)", "BWP" to "Pula (BWP)", "SZL" to "Emalangeni (SZL)").forEach { (code, label) ->
+                    FilterChip(
+                        selected = selectedCurrency == code,
+                        onClick = { selectedCurrency = code },
+                        label = { Text(label) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = paymentText, onValueChange = { paymentText = it }, label = { Text("Payment Details") }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(6.dp))
+            Button(onClick = { onSaveSettings(selectedCurrency, paymentText) }, modifier = Modifier.fillMaxWidth()) {
+                Text("Save Currency & Payment")
+            }
+        }
+
+        item {
+            HorizontalDivider()
+            Spacer(Modifier.height(6.dp))
+            Text("Post Shop Update", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = updateTitle, onValueChange = { updateTitle = it }, label = { Text("Title") }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = updateBody, onValueChange = { updateBody = it }, label = { Text("Message") }, modifier = Modifier.fillMaxWidth())
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = updatePinned, onCheckedChange = { updatePinned = it })
+                Text("Pin to top")
+            }
+            Button(
+                onClick = {
+                    if (updateTitle.isNotBlank() && updateBody.isNotBlank()) {
+                        onPublishUpdate(updateTitle, updateBody, updatePinned)
+                        updateTitle = ""
+                        updateBody = ""
+                        updatePinned = false
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Publish Update") }
+        }
+
+        item {
+            HorizontalDivider()
+            Spacer(Modifier.height(6.dp))
+            Text("Add Merch Item", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = merchName, onValueChange = { merchName = it }, label = { Text("Item Name") }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = merchDesc, onValueChange = { merchDesc = it }, label = { Text("Description") }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = merchPrice, onValueChange = { merchPrice = it }, label = { Text("Price") }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = merchSalePrice, onValueChange = { merchSalePrice = it }, label = { Text("Sale Price (optional)") }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = merchCategory, onValueChange = { merchCategory = it }, label = { Text("Category") }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = merchSizes, onValueChange = { merchSizes = it }, label = { Text("Sizes") }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
+                listOf("in_stock" to "Stock", "on_sale" to "Sale", "limited_stock" to "Limited", "pre_order" to "Pre-Order").forEach { (st, lbl) ->
+                    FilterChip(selected = merchStatus == st, onClick = { merchStatus = st }, label = { Text(lbl) })
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Button(
+                onClick = {
+                    if (merchName.isNotBlank() && merchPrice.isNotBlank()) {
+                        onAddMerch(merchName, merchDesc, merchPrice, merchSalePrice, merchCategory, merchSizes, merchStatus)
+                        merchName = ""
+                        merchDesc = ""
+                        merchPrice = ""
+                        merchSalePrice = ""
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Add Merch") }
+        }
+
+        item {
+            HorizontalDivider()
+            Text("Manage Merch Statuses", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
+        items(merch, key = { "m-${it.id}" }) { m ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(m.name, fontWeight = FontWeight.Bold)
+                        TextButton(onClick = { onDeleteMerch(m.id) }) { Text("Delete", color = Color(0xFFFCA5A5)) }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                        listOf("in_stock" to "In Stock", "on_sale" to "Sale", "limited_stock" to "Limited", "pre_order" to "Pre-Order", "out_of_stock" to "Out").forEach { (st, lbl) ->
+                            FilterChip(selected = m.status == st, onClick = { onChangeStatus(m.id, st) }, label = { Text(lbl) })
+                        }
                     }
                 }
             }
+        }
 
-            item {
-                Text("Post Shop Update", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(6.dp))
-                OutlinedTextField(value = updateTitle, onValueChange = { updateTitle = it }, label = { Text("Title") }, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
-                OutlinedTextField(value = updateBody, onValueChange = { updateBody = it }, label = { Text("Message") }, modifier = Modifier.fillMaxWidth())
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = updatePinned, onCheckedChange = { updatePinned = it })
-                    Text("Pin to top")
-                }
-                Button(
-                    onClick = {
-                        if (updateTitle.isNotBlank() && updateBody.isNotBlank()) {
-                            onPublishUpdate(updateTitle, updateBody, updatePinned)
-                            updateTitle = ""
-                            updateBody = ""
-                            updatePinned = false
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Publish Update") }
-            }
-
-            item {
-                HorizontalDivider()
-                Spacer(Modifier.height(6.dp))
-                Text("Add Merch Item", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(6.dp))
-                OutlinedTextField(value = merchName, onValueChange = { merchName = it }, label = { Text("Item Name") }, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
-                OutlinedTextField(value = merchDesc, onValueChange = { merchDesc = it }, label = { Text("Description") }, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
-                OutlinedTextField(value = merchPrice, onValueChange = { merchPrice = it }, label = { Text("Price (USD, e.g. 39.99)") }, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
-                OutlinedTextField(value = merchCategory, onValueChange = { merchCategory = it }, label = { Text("Category") }, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
-                OutlinedTextField(value = merchSizes, onValueChange = { merchSizes = it }, label = { Text("Sizes") }, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = {
-                        if (merchName.isNotBlank() && merchPrice.isNotBlank()) {
-                            onAddMerch(merchName, merchDesc, merchPrice, merchCategory, merchSizes)
-                            merchName = ""
-                            merchDesc = ""
-                            merchPrice = ""
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Add Merch") }
-            }
-
-            item {
-                HorizontalDivider()
-                Text("Manage Merch", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            }
-            items(merch, key = { "m-${it.id}" }) { m ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier.padding(12.dp).fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(m.name, fontWeight = FontWeight.Bold)
-                            Text(if (m.inStock) "In Stock" else "Sold Out", style = MaterialTheme.typography.labelSmall)
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            TextButton(onClick = { onToggleStock(m.id, !m.inStock) }) {
-                                Text(if (m.inStock) "Sold Out" else "Restock")
-                            }
-                            TextButton(onClick = { onDeleteMerch(m.id) }) {
-                                Text("Delete", color = Color(0xFFFCA5A5))
-                            }
-                        }
-                    }
-                }
-            }
-
-            item {
-                HorizontalDivider()
-                Text("Manage Updates", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            }
-            items(updates, key = { "u-${it.id}" }) { u ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier.padding(12.dp).fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(u.title, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        TextButton(onClick = { onDeleteUpdate(u.id) }) {
-                            Text("Delete", color = Color(0xFFFCA5A5))
-                        }
-                    }
+        item {
+            HorizontalDivider()
+            Text("Manage Updates", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
+        items(updates, key = { "u-${it.id}" }) { u ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.padding(12.dp).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(u.title, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { onDeleteUpdate(u.id) }) { Text("Delete", color = Color(0xFFFCA5A5)) }
                 }
             }
         }
