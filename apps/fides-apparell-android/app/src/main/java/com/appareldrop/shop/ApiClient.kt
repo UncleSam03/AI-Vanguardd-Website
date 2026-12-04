@@ -262,6 +262,25 @@ object ApiClient {
         request("/api/updates/$id", method = "DELETE", ownerKey = ownerKey)
     }
 
+    suspend fun uploadImage(ownerKey: String, bytes: ByteArray, contentType: String = "image/jpeg"): String = withContext(Dispatchers.IO) {
+        val url = URL("$baseUrl/api/upload")
+        val conn = (url.openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            doOutput = true
+            connectTimeout = 15000
+            readTimeout = 15000
+            setRequestProperty("Content-Type", contentType)
+            setRequestProperty("X-Owner-Key", ownerKey)
+            outputStream.use { it.write(bytes) }
+        }
+        val code = conn.responseCode
+        val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+        val text = stream?.let { BufferedReader(InputStreamReader(it)).use { r -> r.readText() } } ?: "{}"
+        val parsed = JSONObject(text)
+        if (code !in 200..299) throw IllegalStateException(parsed.optString("error", "Upload failed ($code)"))
+        parsed.getString("imageUrl")
+    }
+
     suspend fun addMerch(
         ownerKey: String,
         name: String,
@@ -270,7 +289,8 @@ object ApiClient {
         salePriceCents: Int?,
         category: String,
         sizes: String,
-        status: String
+        status: String,
+        imageUrl: String? = null
     ) {
         val payload = JSONObject()
             .put("name", name)
@@ -280,6 +300,7 @@ object ApiClient {
             .put("sizes", sizes)
             .put("status", status)
         if (salePriceCents != null) payload.put("sale_price_cents", salePriceCents)
+        if (!imageUrl.isNullOrBlank()) payload.put("image_url", imageUrl)
         request("/api/merch", method = "POST", jsonBody = payload, ownerKey = ownerKey)
     }
 

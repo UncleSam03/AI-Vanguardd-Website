@@ -1,8 +1,11 @@
 package com.appareldrop.shop
 
 import android.content.Context
+import android.net.Uri
 import android.os.Bundle
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
@@ -463,12 +466,17 @@ fun FidesApparellApp() {
                             }
                         }
                     },
-                    onAddMerch = { name, desc, priceDollars, saleDollars, category, sizes, status ->
+                    onAddMerch = { name, desc, priceDollars, saleDollars, category, sizes, status, imageUri ->
                         scope.launch {
                             try {
+                                val uploadedUrl = imageUri?.let { uri ->
+                                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                                    val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
+                                    if (bytes != null) ApiClient.uploadImage(ownerKey, bytes, mime) else null
+                                }
                                 val cents = ((priceDollars.toDoubleOrNull() ?: 0.0) * 100).toInt()
                                 val saleCents = saleDollars.toDoubleOrNull()?.let { (it * 100).toInt() }
-                                ApiClient.addMerch(ownerKey, name, desc, cents, saleCents, category, sizes, status)
+                                ApiClient.addMerch(ownerKey, name, desc, cents, saleCents, category, sizes, status, uploadedUrl)
                                 refreshAll()
                                 statusMessage = "Merch added!"
                             } catch (e: Exception) {
@@ -809,7 +817,7 @@ fun OwnerDashboardScreen(
     updates: List<ShopUpdate>,
     onSaveSettings: (String, String) -> Unit,
     onPublishUpdate: (String, String, Boolean) -> Unit,
-    onAddMerch: (String, String, String, String, String, String, String) -> Unit,
+    onAddMerch: (String, String, String, String, String, String, String, Uri?) -> Unit,
     onChangeStatus: (Int, String) -> Unit,
     onDeleteMerch: (Int) -> Unit,
     onDeleteUpdate: (Int) -> Unit,
@@ -829,6 +837,10 @@ fun OwnerDashboardScreen(
     var merchCategory by remember { mutableStateOf("Apparel") }
     var merchSizes by remember { mutableStateOf("S,M,L,XL") }
     var merchStatus by remember { mutableStateOf("in_stock") }
+    var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        selectedImageUri = uri
+    }
 
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
@@ -918,18 +930,23 @@ fun OwnerDashboardScreen(
                 }
             }
             Spacer(Modifier.height(6.dp))
+            OutlinedButton(onClick = { imagePicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) {
+                Text(if (selectedImageUri != null) "Merch Photo Selected ✓" else "Pick Merch Photo")
+            }
+            Spacer(Modifier.height(6.dp))
             Button(
                 onClick = {
                     if (merchName.isNotBlank() && merchPrice.isNotBlank()) {
-                        onAddMerch(merchName, merchDesc, merchPrice, merchSalePrice, merchCategory, merchSizes, merchStatus)
+                        onAddMerch(merchName, merchDesc, merchPrice, merchSalePrice, merchCategory, merchSizes, merchStatus, selectedImageUri)
                         merchName = ""
                         merchDesc = ""
                         merchPrice = ""
                         merchSalePrice = ""
+                        selectedImageUri = null
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Add Merch") }
+            ) { Text("Upload & Add Merch") }
         }
 
         item {
