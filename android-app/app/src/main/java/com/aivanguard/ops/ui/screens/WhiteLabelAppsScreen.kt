@@ -1,5 +1,7 @@
 package com.aivanguard.ops.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -48,6 +50,7 @@ fun WhiteLabelAppsScreen(onClose: () -> Unit) {
     var statusMsg by remember { mutableStateOf<String?>(null) }
 
     val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     fun loadRequests() {
         scope.launch {
@@ -162,15 +165,20 @@ fun WhiteLabelAppsScreen(onClose: () -> Unit) {
                     onClick = {
                         scope.launch {
                             try {
-                                val resMsg = withContext(Dispatchers.IO) {
-                                    val cleanUrl = apiUrl.trim().trimEnd('/')
-                                    val conn = (URL("$cleanUrl/api/owner/credentials").openConnection() as HttpURLConnection).apply {
-                                        requestMethod = "PATCH"
+                                val (msg, mailto) = withContext(Dispatchers.IO) {
+                                    val conn = (URL("https://aivanguardd.com/api/owner-credentials").openConnection() as HttpURLConnection).apply {
+                                        requestMethod = "POST"
                                         doOutput = true
                                         setRequestProperty("Content-Type", "application/json")
-                                        setRequestProperty("X-Owner-Key", masterKey.trim())
                                         OutputStreamWriter(outputStream).use {
-                                            it.write(JSONObject().put("email", ownerEmail.trim()).put("password", ownerPassword).toString())
+                                            it.write(
+                                                JSONObject()
+                                                    .put("apiUrl", apiUrl.trim())
+                                                    .put("masterKey", masterKey.trim())
+                                                    .put("ownerEmail", ownerEmail.trim())
+                                                    .put("ownerPassword", ownerPassword)
+                                                    .toString()
+                                            )
                                         }
                                     }
                                     val code = conn.responseCode
@@ -178,10 +186,16 @@ fun WhiteLabelAppsScreen(onClose: () -> Unit) {
                                     val body = BufferedReader(InputStreamReader(stream)).use { it.readText() }
                                     val parsed = JSONObject(body)
                                     if (code !in 200..299) throw IllegalStateException(parsed.optString("error", "Failed ($code)"))
-                                    "Credentials set for ${parsed.optString("ownerEmail")}!"
+                                    val emailed = parsed.optBoolean("emailed", false)
+                                    val mailtoUrl = parsed.optString("mailtoUrl", "")
+                                    val label = if (emailed) "Credentials set & emailed to ${parsed.optString("ownerEmail")}!" else "Credentials set for ${parsed.optString("ownerEmail")}!"
+                                    label to mailtoUrl
                                 }
-                                statusMsg = resMsg
+                                statusMsg = msg
                                 ownerPassword = ""
+                                if (mailto.isNotBlank() && !msg.contains("emailed")) {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(mailto)))
+                                }
                             } catch (e: Exception) {
                                 statusMsg = e.message
                             }
@@ -189,7 +203,7 @@ fun WhiteLabelAppsScreen(onClose: () -> Unit) {
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Set Owner Credentials")
+                    Text("Set & Email Owner Credentials")
                 }
             }
         }

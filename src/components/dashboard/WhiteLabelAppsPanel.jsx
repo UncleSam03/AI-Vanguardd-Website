@@ -41,21 +41,24 @@ export default function WhiteLabelAppsPanel() {
     e.preventDefault();
     setCredStatus('');
     try {
-      const cleanUrl = apiUrl.trim().replace(/\/+$/, '');
-      const res = await fetch(`${cleanUrl}/api/owner/credentials`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Owner-Key': masterKey.trim(),
-        },
+      const res = await fetch('/api/owner-credentials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: ownerEmail.trim(),
-          password: ownerPassword,
+          apiUrl: apiUrl.trim(),
+          masterKey: masterKey.trim(),
+          ownerEmail: ownerEmail.trim(),
+          ownerPassword,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to set credentials');
-      setCredStatus(`Credentials set for ${data.ownerEmail}! They can now sign in and change their password.`);
+      if (data.emailed) {
+        setCredStatus(`Credentials set & emailed to ${data.ownerEmail}!`);
+      } else {
+        setCredStatus(`Credentials set for ${data.ownerEmail}! Opening email draft...`);
+        if (data.mailtoUrl) window.location.href = data.mailtoUrl;
+      }
       setOwnerPassword('');
     } catch (err) {
       setCredStatus(err.message);
