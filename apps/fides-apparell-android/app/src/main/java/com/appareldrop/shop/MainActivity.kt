@@ -1,9 +1,11 @@
 package com.appareldrop.shop
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -72,7 +74,11 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FidesApparellApp() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { context.getSharedPreferences("fides_prefs", Context.MODE_PRIVATE) }
+
     var selectedTab by remember { mutableIntStateOf(0) }
+    var showAccountSheet by remember { mutableStateOf(false) }
     var settings by remember { mutableStateOf(ShopSettings("Fides Apparell", "ZAR", "")) }
     var merch by remember { mutableStateOf<List<MerchItem>>(emptyList()) }
     var updates by remember { mutableStateOf<List<ShopUpdate>>(emptyList()) }
@@ -80,10 +86,18 @@ fun FidesApparellApp() {
     var cart by remember { mutableStateOf<List<CartLine>>(emptyList()) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
 
-    var sessionToken by remember { mutableStateOf<String?>(null) }
-    var currentUser by remember { mutableStateOf<UserProfile?>(null) }
-    var ownerKey by remember { mutableStateOf("") }
-    var ownerUnlocked by remember { mutableStateOf(false) }
+    var sessionToken by remember { mutableStateOf(prefs.getString("sessionToken", null)) }
+    var currentUser by remember {
+        val name = prefs.getString("userName", null)
+        val email = prefs.getString("userEmail", null)
+        mutableStateOf(
+            if (name != null && email != null)
+                UserProfile(0, name, email, prefs.getString("userPhone", "") ?: "", prefs.getBoolean("userNotif", false))
+            else null
+        )
+    }
+    var ownerKey by remember { mutableStateOf(prefs.getString("ownerKey", "") ?: "") }
+    var ownerUnlocked by remember { mutableStateOf(ownerKey.isNotBlank()) }
     var ownerStats by remember { mutableStateOf<OwnerStats?>(null) }
 
     val scope = rememberCoroutineScope()
@@ -111,7 +125,12 @@ fun FidesApparellApp() {
         topBar = {
             TopAppBar(
                 title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.clickable {
+                            if (currentUser != null || ownerUnlocked) showAccountSheet = true
+                        }
+                    ) {
                         Image(
                             painter = painterResource(id = R.drawable.app_icon),
                             contentDescription = "Fides Apparell",
@@ -129,14 +148,6 @@ fun FidesApparellApp() {
                 actions = {
                     if (currentUser != null || ownerUnlocked) {
                         TextButton(onClick = { refreshAll() }) { Text("Refresh") }
-                        TextButton(onClick = {
-                            sessionToken = null
-                            currentUser = null
-                            ownerUnlocked = false
-                            ownerKey = ""
-                            selectedTab = 0
-                            statusMessage = "Logged out"
-                        }) { Text("Log Out") }
                     }
                 }
             )
@@ -162,12 +173,6 @@ fun FidesApparellApp() {
                     icon = { Icon(Icons.Default.ShoppingCart, contentDescription = "Cart") },
                     label = { Text("Cart (${cart.sumOf { it.qty }})") }
                 )
-                NavigationBarItem(
-                    selected = selectedTab == 3,
-                    onClick = { selectedTab = 3 },
-                    icon = { Icon(Icons.Default.Person, contentDescription = "Account") },
-                    label = { Text("Account") }
-                )
                 if (ownerUnlocked) {
                     NavigationBarItem(
                         selected = selectedTab == 4,
@@ -180,6 +185,32 @@ fun FidesApparellApp() {
             }
         }
     ) { padding ->
+        if (showAccountSheet && (currentUser != null || ownerUnlocked)) {
+            AlertDialog(
+                onDismissRequest = { showAccountSheet = false },
+                title = { Text(if (ownerUnlocked) "Store Owner" else (currentUser?.fullName ?: "Account")) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(if (ownerUnlocked) ownerKey.substringBefore(":") else (currentUser?.email ?: ""))
+                        currentUser?.phone?.takeIf { it.isNotBlank() }?.let { Text(it) }
+                    }
+                },
+                confirmButton = {
+                    Button(onClick = {
+                        prefs.edit().clear().apply()
+                        sessionToken = null
+                        currentUser = null
+                        ownerUnlocked = false
+                        ownerKey = ""
+                        showAccountSheet = false
+                        selectedTab = 0
+                    }) { Text("Log Out") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showAccountSheet = false }) { Text("Close") }
+                }
+            )
+        }
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             statusMessage?.let { msg ->
                 Surface(
@@ -198,6 +229,12 @@ fun FidesApparellApp() {
                         scope.launch {
                             try {
                                 val res = ApiClient.signUp(email, name, phone, pass)
+                                prefs.edit()
+                                    .putString("sessionToken", res.token)
+                                    .putString("userName", res.user.fullName)
+                                    .putString("userEmail", res.user.email)
+                                    .putString("userPhone", res.user.phone)
+                                    .apply()
                                 sessionToken = res.token
                                 currentUser = res.user
                                 selectedTab = 0
@@ -212,12 +249,19 @@ fun FidesApparellApp() {
                             try {
                                 val res = ApiClient.login(email, pass)
                                 if (res.role == "owner" && !res.ownerKey.isNullOrBlank()) {
+                                    prefs.edit().putString("ownerKey", res.ownerKey).apply()
                                     ownerKey = res.ownerKey
                                     ownerUnlocked = true
                                     ownerStats = ApiClient.fetchOwnerStats(res.ownerKey)
                                     selectedTab = 4
                                     statusMessage = "Welcome to your Owner Dashboard"
                                 } else {
+                                    prefs.edit()
+                                        .putString("sessionToken", res.token)
+                                        .putString("userName", res.user.fullName)
+                                        .putString("userEmail", res.user.email)
+                                        .putString("userPhone", res.user.phone)
+                                        .apply()
                                     sessionToken = res.token
                                     currentUser = res.user
                                     selectedTab = 0
