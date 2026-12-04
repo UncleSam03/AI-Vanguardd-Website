@@ -59,7 +59,14 @@ export default async function handler(req, res) {
     }
 
     const mailtoUrl = `mailto:${encodeURIComponent(String(ownerEmail).trim())}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
-    return res.status(200).json({ ok: true, ownerEmail: workerData.ownerEmail, emailed, mailtoUrl });
+    return res.status(200).json({
+      ok: true,
+      ownerEmail: workerData.ownerEmail,
+      emailed,
+      mailtoUrl,
+      copyText: bodyText,
+      emailNote: emailed ? 'Sent via Resend' : 'RESEND_API_KEY not set on Vercel — use mailto or Copy Credentials.',
+    });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Server error' });
   }

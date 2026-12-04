@@ -10,6 +10,7 @@ export default function WhiteLabelAppsPanel() {
   const [ownerEmail, setOwnerEmail] = useState('');
   const [ownerPassword, setOwnerPassword] = useState('');
   const [credStatus, setCredStatus] = useState('');
+  const [copyText, setCopyText] = useState('');
 
   const loadRequests = async () => {
     setLoading(true);
@@ -56,8 +57,9 @@ export default function WhiteLabelAppsPanel() {
       if (data.emailed) {
         setCredStatus(`Credentials set & emailed to ${data.ownerEmail}!`);
       } else {
-        setCredStatus(`Credentials set for ${data.ownerEmail}! Opening email draft...`);
-        if (data.mailtoUrl) window.location.href = data.mailtoUrl;
+        setCredStatus(`Credentials set for ${data.ownerEmail}! (${data.emailNote || 'Email draft ready'})`);
+        setCopyText(data.copyText || '');
+        if (data.mailtoUrl) window.open(data.mailtoUrl, '_blank');
       }
       setOwnerPassword('');
     } catch (err) {
@@ -188,6 +190,18 @@ export default function WhiteLabelAppsPanel() {
               Set Owner Credentials
             </button>
             {credStatus && <p className="text-xs text-emerald-500">{credStatus}</p>}
+            {copyText && (
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(copyText);
+                  setCredStatus('Copied credentials message to clipboard!');
+                }}
+                className="rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-fg hover:bg-surface-subtle"
+              >
+                Copy Credentials
+              </button>
+            )}
           </div>
         </form>
       </div>
