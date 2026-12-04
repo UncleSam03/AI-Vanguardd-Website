@@ -489,6 +489,7 @@ function resolveRoutePath(req) {
 
 function requiresPasscode(method, pathname) {
   if (method === 'GET' && pathname === '/api/health') return false;
+  if (method === 'GET' && pathname === '/api/android/download') return false;
   if (method === 'GET' && pathname.startsWith('/api/previews/')) return false;
   if (method === 'POST' && pathname === '/api/orders') return false;
   if (method === 'POST' && pathname === '/api/submissions') return false;
@@ -550,6 +551,18 @@ export default async function handler(req, res) {
         },
         timestamp: new Date().toISOString(),
       });
+    }
+
+    // 1b. GET /api/android/download (Direct 1-tap APK download redirect)
+    if (method === 'GET' && pathname === '/api/android/download') {
+      res.statusCode = 302;
+      res.setHeader(
+        'Location',
+        'https://github.com/UncleSam03/AI-Vanguardd-Website/releases/download/android-latest/AI-Vanguard-Ops.apk'
+      );
+      res.setHeader('Cache-Control', 'no-cache');
+      res.end();
+      return;
     }
 
     // 2. GET /api/overview & GET /api/services/status

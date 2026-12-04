@@ -793,6 +793,13 @@ export function OperatorDashboard() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="/api/android/download"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition hover:bg-emerald-500/20"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download Android APK
+              </a>
               {!isStandalonePwa && (
                 <button
                   type="button"
@@ -2479,6 +2486,14 @@ export function OperatorDashboard() {
                 <X className="h-4 w-4" />
               </button>
             </div>
+
+            <a
+              href="/api/android/download"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90"
+            >
+              <Download className="h-4 w-4" />
+              <span>Download Native Android App (.apk)</span>
+            </a>
 
             <ol className="space-y-2.5 text-xs text-fg-muted">
               <li className="flex items-start gap-2.5 rounded-lg border border-line bg-surface-subtle/60 p-3">

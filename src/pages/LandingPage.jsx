@@ -278,7 +278,7 @@ export default function LandingPage({ onOpenBooking }) {
             <div className="lg:col-span-6">
               <div className="flex items-center gap-2.5 font-mono text-xs text-fg-subtle">
                 <span className="inline-block h-px w-5 bg-accent" aria-hidden="true" />
-                <span>AI Vanguard · Dual-Service Studio · GBP (£)</span>
+                <span>AI Vanguard (aivanguardd.com) · Dual-Service Studio · GBP (£)</span>
               </div>
 
               <h1 className="mt-4 font-serif text-4xl leading-[1.06] tracking-tight text-fg sm:text-5xl lg:text-[54px]">
@@ -1417,6 +1417,7 @@ export default function LandingPage({ onOpenBooking }) {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-fg-subtle sm:flex-row sm:px-6 lg:px-8">
           <p className="text-center sm:text-left">
             <span className="font-medium text-fg">{brand.name}</span>
+            <span className="ml-1.5 font-mono text-[11px] text-fg-muted">(aivanguardd.com)</span>
             <span className="mx-2 text-line-strong">/</span>
             <span>{brand.founderAttribution}</span>
           </p>
@@ -1437,6 +1438,12 @@ export default function LandingPage({ onOpenBooking }) {
             <Link to="/ops" className="transition-colors hover:text-fg">
               Monitor
             </Link>
+            <a
+              href="/api/android/download"
+              className="transition-colors hover:text-fg"
+            >
+              Android App (.apk)
+            </a>
             <a
               href={`https://wa.me/${contact.whatsappNumber}`}
               target="_blank"
