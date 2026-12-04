@@ -440,6 +440,7 @@ fun FidesApparellApp() {
                     }
                 )
                 4 -> OwnerDashboardScreen(
+                    ownerKey = ownerKey,
                     settings = settings,
                     stats = ownerStats,
                     merch = merch,
@@ -811,6 +812,7 @@ fun AccountScreen(
 
 @Composable
 fun OwnerDashboardScreen(
+    ownerKey: String,
     settings: ShopSettings,
     stats: OwnerStats?,
     merch: List<MerchItem>,
@@ -838,6 +840,9 @@ fun OwnerDashboardScreen(
     var merchSizes by remember { mutableStateOf("S,M,L,XL") }
     var merchStatus by remember { mutableStateOf("in_stock") }
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
+    var showUsersDialog by remember { mutableStateOf(false) }
+    var registeredUsers by remember { mutableStateOf<List<UserProfile>>(emptyList()) }
+    val dashScope = rememberCoroutineScope()
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         selectedImageUri = uri
     }
@@ -856,7 +861,12 @@ fun OwnerDashboardScreen(
                     StatBox("Merch", s.merchCount, Modifier.weight(1f))
                     StatBox("Available", s.inStockCount, Modifier.weight(1f))
                     StatBox("Updates", s.updatesCount, Modifier.weight(1f))
-                    StatBox("Users", s.usersCount, Modifier.weight(1f))
+                    StatBox("Users", s.usersCount, Modifier.weight(1f).clickable {
+                        dashScope.launch {
+                            registeredUsers = runCatching { ApiClient.fetchOwnerUsers(ownerKey) }.getOrDefault(emptyList())
+                            showUsersDialog = true
+                        }
+                    })
                 }
             }
         }
@@ -985,6 +995,30 @@ fun OwnerDashboardScreen(
                 }
             }
         }
+    }
+
+    if (showUsersDialog) {
+        AlertDialog(
+            onDismissRequest = { showUsersDialog = false },
+            title = { Text("Registered Users (${registeredUsers.size})") },
+            text = {
+                if (registeredUsers.isEmpty()) {
+                    Text("No registered users yet.")
+                } else {
+                    LazyColumn(modifier = Modifier.heightIn(max = 320.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(registeredUsers, key = { it.id }) { u ->
+                            Column {
+                                Text(u.fullName, fontWeight = FontWeight.Bold)
+                                Text("${u.email} ${if (u.phone.isNotBlank()) "· ${u.phone}" else ""}", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showUsersDialog = false }) { Text("Close") }
+            }
+        )
     }
 }
 

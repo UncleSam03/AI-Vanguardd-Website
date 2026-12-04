@@ -253,6 +253,25 @@ object ApiClient {
         )
     }
 
+    suspend fun fetchOwnerUsers(ownerKey: String): List<UserProfile> {
+        val json = request("/api/owner/users", ownerKey = ownerKey)
+        val arr = json.optJSONArray("users") ?: JSONArray()
+        return buildList {
+            for (i in 0 until arr.length()) {
+                val u = arr.getJSONObject(i)
+                add(
+                    UserProfile(
+                        id = u.getInt("id"),
+                        fullName = u.optString("full_name", ""),
+                        email = u.optString("email", ""),
+                        phone = u.optString("phone", ""),
+                        notificationsEnabled = u.optInt("notifications_enabled", 0) == 1
+                    )
+                )
+            }
+        }
+    }
+
     suspend fun publishUpdate(ownerKey: String, title: String, body: String, pinned: Boolean) {
         val payload = JSONObject().put("title", title).put("body", body).put("pinned", pinned)
         request("/api/updates", method = "POST", jsonBody = payload, ownerKey = ownerKey)
