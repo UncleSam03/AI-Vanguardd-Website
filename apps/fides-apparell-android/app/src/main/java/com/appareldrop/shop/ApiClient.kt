@@ -66,6 +66,17 @@ data class OwnerStats(
     val usersCount: Int
 )
 
+data class ShopOrder(
+    val id: Int,
+    val customerName: String,
+    val customerPhone: String,
+    val totalCents: Int,
+    val currency: String,
+    val fulfillmentType: String,
+    val proofUrl: String?,
+    val status: String
+)
+
 object ApiClient {
     private val baseUrl = BuildConfig.API_BASE_URL.trimEnd('/')
 
@@ -330,5 +341,63 @@ object ApiClient {
 
     suspend fun deleteMerch(ownerKey: String, id: Int) {
         request("/api/merch/$id", method = "DELETE", ownerKey = ownerKey)
+    }
+
+    suspend fun uploadProof(bytes: ByteArray, contentType: String = "image/jpeg"): String = withContext(Dispatchers.IO) {
+        val url = URL("$baseUrl/api/orders/proof")
+        val conn = (url.openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            doOutput = true
+            connectTimeout = 15000
+            readTimeout = 15000
+            setRequestProperty("Content-Type", contentType)
+            outputStream.use { it.write(bytes) }
+        }
+        val code = conn.responseCode
+        val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+        val text = stream?.let { BufferedReader(InputStreamReader(it)).use { r -> r.readText() } } ?: "{}"
+        val parsed = JSONObject(text)
+        if (code !in 200..299) throw IllegalStateException(parsed.optString("error", "Upload failed ($code)"))
+        parsed.getString("imageUrl")
+    }
+
+    suspend fun placeOrder(
+        sessionToken: String?,
+        name: String,
+        email: String,
+        phone: String,
+        itemsJson: JSONArray,
+        proofUrl: String?
+    ) {
+        val payload = JSONObject()
+            .put("customer_name", name)
+            .put("customer_email", email)
+            .put("customer_phone", phone)
+            .put("fulfillment_type", "pickup")
+            .put("items", itemsJson)
+        if (!proofUrl.isNullOrBlank()) payload.put("proof_url", proofUrl)
+        request("/api/orders", method = "POST", jsonBody = payload, sessionToken = sessionToken)
+    }
+
+    suspend fun fetchOrders(ownerKey: String): List<ShopOrder> {
+        val json = request("/api/orders", ownerKey = ownerKey)
+        val arr = json.optJSONArray("orders") ?: JSONArray()
+        return buildList {
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                add(
+                    ShopOrder(
+                        id = o.getInt("id"),
+                        customerName = o.optString("customer_name", ""),
+                        customerPhone = o.optString("customer_phone", ""),
+                        totalCents = o.optInt("total_cents", 0),
+                        currency = o.optString("currency", "ZAR"),
+                        fulfillmentType = o.optString("fulfillment_type", "pickup"),
+                        proofUrl = if (o.isNull("proof_url")) null else o.optString("proof_url"),
+                        status = o.optString("status", "pending_payment")
+                    )
+                )
+            }
+        }
     }
 }
