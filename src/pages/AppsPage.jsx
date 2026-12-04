@@ -1,5 +1,18 @@
 import React from 'react';
-import { ExternalLink, Smartphone, Globe, CheckCircle2 } from 'lucide-react';
+import { ExternalLink, Smartphone, Globe, CheckCircle2, Download } from 'lucide-react';
+
+function AndroidIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.463 11.463 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z" />
+    </svg>
+  );
+}
 
 const APPS = [
   {
@@ -10,7 +23,9 @@ const APPS = [
       'Official Fides Apparell mobile storefront with live shop updates, merch catalog, pricing, member sign-up, and an Owner Dashboard.',
     icon: '/apps/fides-apparell.webp',
     webAppUrl: 'https://apparel-shop-web.samukeliso.workers.dev',
-    platforms: ['iOS Web App (PWA)', 'Android Native'],
+    androidApkUrl:
+      'https://github.com/UncleSam03/AI-Vanguardd-Website/releases/download/fides-apparell-latest/Fides-Apparell.apk',
+    platforms: ['Android Native (.apk)', 'iOS Web App (PWA)'],
     features: [
       'Live Merch Catalog & Pricing',
       'Shop Drops & Updates Feed',
@@ -33,7 +48,7 @@ export default function AppsPage() {
           Apps Built by AI Vanguard
         </h1>
         <p className="mt-3 text-base text-fg-muted">
-          Launch our iOS-ready Web Apps directly in Safari (and add them to your Home Screen) or run our native Android builds.
+          Download our native Android APKs directly to your device, or launch the iOS-ready Web Apps in Safari and add them to your Home Screen.
         </p>
       </div>
 
@@ -86,7 +101,19 @@ export default function AppsPage() {
               </ul>
             </div>
 
-            <div className="space-y-2 border-t border-line pt-4">
+            <div className="space-y-2.5 border-t border-line pt-4">
+              {app.androidApkUrl && (
+                <a
+                  href={app.androidApkUrl}
+                  download
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-500"
+                >
+                  <AndroidIcon className="h-4 w-4" />
+                  Download for Android
+                  <Download className="h-3.5 w-3.5" />
+                </a>
+              )}
+
               <a
                 href={app.webAppUrl}
                 target="_blank"
@@ -98,7 +125,7 @@ export default function AppsPage() {
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
               <p className="text-center text-[11px] text-fg-muted">
-                iPhone: Open link in Safari → Share → Add to Home Screen
+                iPhone: Open in Safari → Share → Add to Home Screen
               </p>
             </div>
           </article>
