@@ -1,0 +1,193 @@
+import React, { useEffect, useState } from 'react';
+import { KeyRound, RefreshCw, Smartphone, Send } from 'lucide-react';
+
+export default function WhiteLabelAppsPanel() {
+  const [requests, setRequests] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const [apiUrl, setApiUrl] = useState('https://apparel-shop-api.samukeliso.workers.dev');
+  const [masterKey, setMasterKey] = useState('');
+  const [ownerEmail, setOwnerEmail] = useState('');
+  const [ownerPassword, setOwnerPassword] = useState('');
+  const [credStatus, setCredStatus] = useState('');
+
+  const loadRequests = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/app-requests');
+      const data = await res.json();
+      setRequests(data.requests || []);
+    } catch {
+      setRequests([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadRequests();
+  }, []);
+
+  const updateReqStatus = async (id, status) => {
+    await fetch('/api/app-requests', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status }),
+    });
+    loadRequests();
+  };
+
+  const issueOwnerCredentials = async (e) => {
+    e.preventDefault();
+    setCredStatus('');
+    try {
+      const cleanUrl = apiUrl.trim().replace(/\/+$/, '');
+      const res = await fetch(`${cleanUrl}/api/owner/credentials`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Owner-Key': masterKey.trim(),
+        },
+        body: JSON.stringify({
+          email: ownerEmail.trim(),
+          password: ownerPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to set credentials');
+      setCredStatus(`Credentials set for ${data.ownerEmail}! They can now sign in and change their password.`);
+      setOwnerPassword('');
+    } catch (err) {
+      setCredStatus(err.message);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Incoming White-Label App Requests */}
+      <div className="rounded-2xl border border-line bg-white p-6 dark:bg-[#161619]">
+        <div className="mb-4 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Smartphone className="h-5 w-5 text-indigo-500" />
+            <h2 className="text-lg font-bold text-fg">Incoming White-Label App Requests</h2>
+          </div>
+          <button
+            type="button"
+            onClick={loadRequests}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-fg-muted hover:text-fg"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Refresh
+          </button>
+        </div>
+
+        {!requests.length ? (
+          <p className="text-sm text-fg-muted">
+            No white-label app requests yet. Requests submitted on aivanguardd.com/apps will appear here.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {requests.map((r) => (
+              <div
+                key={r.id}
+                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-canvas p-4"
+              >
+                <div>
+                  <div className="flex items-center gap-2">
+                    <strong className="text-fg">{r.brandName}</strong>
+                    <span className="rounded-full border border-line px-2 py-0.5 text-[11px] font-semibold text-fg-muted">
+                      {r.currency}
+                    </span>
+                    <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[11px] font-semibold text-indigo-400">
+                      {r.status}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-fg-muted">
+                    {r.ownerName} · {r.email} {r.phone ? `· ${r.phone}` : ''}
+                  </p>
+                  {r.notes && <p className="mt-1 text-xs text-fg-muted">{r.notes}</p>}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <select
+                    value={r.status}
+                    onChange={(e) => updateReqStatus(r.id, e.target.value)}
+                    className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs text-fg dark:bg-[#161619]"
+                  >
+                    <option value="new">New</option>
+                    <option value="building">Building</option>
+                    <option value="live">Live</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => setOwnerEmail(r.email)}
+                    className="rounded-lg bg-fg px-3 py-1.5 text-xs font-semibold text-canvas"
+                  >
+                    Use Email
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Issue / Update Owner Login Credentials */}
+      <div className="rounded-2xl border border-line bg-white p-6 dark:bg-[#161619]">
+        <div className="mb-4 flex items-center gap-2">
+          <KeyRound className="h-5 w-5 text-emerald-500" />
+          <h2 className="text-lg font-bold text-fg">Issue / Update Store Owner Credentials</h2>
+        </div>
+        <p className="mb-4 text-xs text-fg-muted">
+          Set the initial email &amp; password for a store owner (e.g. Fides Apparell or a new client). They can change their password anytime inside their Owner Dashboard.
+        </p>
+
+        <form onSubmit={issueOwnerCredentials} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <input
+            type="url"
+            required
+            placeholder="Store Worker API URL"
+            value={apiUrl}
+            onChange={(e) => setApiUrl(e.target.value)}
+            className="rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-fg sm:col-span-2"
+          />
+          <input
+            type="password"
+            required
+            placeholder="Your Master OWNER_KEY"
+            value={masterKey}
+            onChange={(e) => setMasterKey(e.target.value)}
+            className="rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-fg sm:col-span-2"
+          />
+          <input
+            type="email"
+            required
+            placeholder="Owner Email"
+            value={ownerEmail}
+            onChange={(e) => setOwnerEmail(e.target.value)}
+            className="rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-fg"
+          />
+          <input
+            type="password"
+            required
+            minLength={6}
+            placeholder="Temporary Password (min 6 chars)"
+            value={ownerPassword}
+            onChange={(e) => setOwnerPassword(e.target.value)}
+            className="rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-fg"
+          />
+          <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500"
+            >
+              <Send className="h-4 w-4" />
+              Set Owner Credentials
+            </button>
+            {credStatus && <p className="text-xs text-emerald-500">{credStatus}</p>}
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

@@ -45,6 +45,7 @@ import {
 import { EChart, getChartThemeTokens } from '../components/ui/EChart';
 import { useTheme } from '../context/ThemeContext';
 import { cn } from '../lib/cn';
+import WhiteLabelAppsPanel from '../components/dashboard/WhiteLabelAppsPanel';
 import {
   SKRILL_ACCOUNT_EMAIL,
   addSuppression,
@@ -79,6 +80,7 @@ const TABS = [
   { id: 'outbox', label: 'HITL Social Outbox & GDPR', shortLabel: 'Outbox', icon: Send },
   { id: 'studio', label: 'Studio Build Queue', shortLabel: 'Builds', icon: Layers },
   { id: 'invoices', label: 'GBP Invoices & Payments', shortLabel: 'Invoices', icon: Receipt },
+  { id: 'whitelabel', label: 'White-Label Apps & Owners', shortLabel: 'Apps', icon: Smartphone },
 ];
 
 const OUTBOX_STATUS_META = {
@@ -1980,6 +1982,8 @@ export function OperatorDashboard() {
         {/* ============================================================ */}
         {/* TAB 5: GBP INVOICES & PAYMENTS                               */}
         {/* ============================================================ */}
+        {activeTab === 'whitelabel' && <WhiteLabelAppsPanel />}
+
         {activeTab === 'invoices' && overview && (
           <div className="space-y-5">
             {/* Summary + Payment Rails */}
