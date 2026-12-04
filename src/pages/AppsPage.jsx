@@ -1,5 +1,5 @@
-import React from 'react';
-import { ExternalLink, Smartphone, Globe, CheckCircle2, Download } from 'lucide-react';
+import React, { useState } from 'react';
+import { ExternalLink, Smartphone, Globe, CheckCircle2, Download, Send } from 'lucide-react';
 
 function AndroidIcon({ className = 'h-4 w-4' }) {
   return (
@@ -37,6 +37,38 @@ const APPS = [
 ];
 
 export default function AppsPage() {
+  const [reqForm, setReqForm] = useState({
+    brandName: '',
+    ownerName: '',
+    email: '',
+    phone: '',
+    currency: 'ZAR',
+    notes: '',
+  });
+  const [reqStatus, setReqStatus] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleRequestSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setReqStatus('');
+    try {
+      const res = await fetch('/api/app-requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reqForm),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not submit request');
+      setReqStatus('Request received! AI Vanguard will build your app and send your owner login credentials.');
+      setReqForm({ brandName: '', ownerName: '', email: '', phone: '', currency: 'ZAR', notes: '' });
+    } catch (err) {
+      setReqStatus(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mb-10 max-w-2xl">
@@ -131,6 +163,77 @@ export default function AppsPage() {
           </article>
         ))}
       </div>
+
+      {/* White-Label App Request Form */}
+      <section className="mt-16 rounded-3xl border border-line bg-white p-6 sm:p-8 dark:bg-[#161619]">
+        <div className="max-w-2xl">
+          <h2 className="text-2xl font-bold text-fg">Request Your Own Apparel Storefront App</h2>
+          <p className="mt-2 text-sm text-fg-muted">
+            Want a white-label Android + iOS Web app like Fides Apparell for your brand? Submit your details below and we will notify our studio, build your app, and send your owner login credentials.
+          </p>
+
+          <form onSubmit={handleRequestSubmit} className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <input
+              type="text"
+              required
+              placeholder="Brand / Shop Name"
+              value={reqForm.brandName}
+              onChange={(e) => setReqForm({ ...reqForm, brandName: e.target.value })}
+              className="rounded-xl border border-line bg-canvas px-4 py-2.5 text-sm text-fg"
+            />
+            <input
+              type="text"
+              required
+              placeholder="Owner Full Name"
+              value={reqForm.ownerName}
+              onChange={(e) => setReqForm({ ...reqForm, ownerName: e.target.value })}
+              className="rounded-xl border border-line bg-canvas px-4 py-2.5 text-sm text-fg"
+            />
+            <input
+              type="email"
+              required
+              placeholder="Owner Email"
+              value={reqForm.email}
+              onChange={(e) => setReqForm({ ...reqForm, email: e.target.value })}
+              className="rounded-xl border border-line bg-canvas px-4 py-2.5 text-sm text-fg"
+            />
+            <input
+              type="tel"
+              placeholder="Phone / WhatsApp Number"
+              value={reqForm.phone}
+              onChange={(e) => setReqForm({ ...reqForm, phone: e.target.value })}
+              className="rounded-xl border border-line bg-canvas px-4 py-2.5 text-sm text-fg"
+            />
+            <select
+              value={reqForm.currency}
+              onChange={(e) => setReqForm({ ...reqForm, currency: e.target.value })}
+              className="rounded-xl border border-line bg-canvas px-4 py-2.5 text-sm text-fg"
+            >
+              <option value="ZAR">South African Rand (ZAR)</option>
+              <option value="BWP">Botswana Pula (BWP)</option>
+              <option value="SZL">Eswatini Emalangeni (SZL)</option>
+            </select>
+            <input
+              type="text"
+              placeholder="Notes (colors, domain, etc.)"
+              value={reqForm.notes}
+              onChange={(e) => setReqForm({ ...reqForm, notes: e.target.value })}
+              className="rounded-xl border border-line bg-canvas px-4 py-2.5 text-sm text-fg"
+            />
+            <div className="sm:col-span-2 flex flex-wrap items-center gap-4">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex items-center gap-2 rounded-xl bg-fg px-5 py-2.5 text-sm font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-50"
+              >
+                <Send className="h-4 w-4" />
+                {submitting ? 'Submitting...' : 'Request White-Label App'}
+              </button>
+              {reqStatus && <p className="text-sm text-emerald-500">{reqStatus}</p>}
+            </div>
+          </form>
+        </div>
+      </section>
     </main>
   );
 }
