@@ -47,6 +47,11 @@ export default function Navbar({ onOpenBooking }) {
       active: isTradesRoute,
     },
     {
+      label: 'Apps',
+      to: '/apps',
+      active: pathname.startsWith('/apps'),
+    },
+    {
       label: 'Vision Studio',
       to: '/studio',
       badge: '150',

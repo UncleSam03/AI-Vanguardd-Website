@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import Navbar from './components/Navbar';
+import RetractableSidebar from './components/RetractableSidebar';
 import PaymentModal from './components/PaymentModal';
 import LandingPage from './pages/LandingPage';
+import AppsPage from './pages/AppsPage';
 import DashboardApp from './pages/DashboardApp';
 import TradesPage from './pages/TradesPage';
 import PreviewStudioPage from './pages/PreviewStudioPage';
@@ -70,7 +72,8 @@ function AppShell() {
   const closeBooking = () => setModalState((prev) => ({ ...prev, open: false }));
 
   return (
-    <div className="min-h-screen bg-canvas text-fg antialiased">
+    <div className="min-h-screen bg-canvas text-fg antialiased md:pl-14">
+      {!hideNavbar && <RetractableSidebar />}
       {!hideNavbar && <Navbar onOpenBooking={openBooking} />}
 
       <Routes>
@@ -87,6 +90,7 @@ function AppShell() {
         ) : (
           <>
             <Route path="/" element={<LandingPage onOpenBooking={openBooking} />} />
+            <Route path="/apps" element={<AppsPage />} />
             <Route path="/app" element={<DashboardApp onOpenBooking={openBooking} />} />
             <Route path="/demo" element={<DashboardApp onOpenBooking={openBooking} />} />
             <Route path="/trades" element={<TradesPage onOpenBooking={openBooking} />} />
