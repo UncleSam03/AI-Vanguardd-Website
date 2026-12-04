@@ -64,17 +64,36 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
+            val prefs = remember { getSharedPreferences("fides_prefs", Context.MODE_PRIVATE) }
+            var isDarkTheme by remember { mutableStateOf(prefs.getBoolean("darkTheme", false)) }
             MaterialTheme(
-                colorScheme = darkColorScheme(
-                    primary = Color(0xFFE5A93C),
-                    onPrimary = Color(0xFF111114),
-                    background = Color(0xFF050507),
-                    surface = Color(0xFF121216),
-                    surfaceVariant = Color(0xFF1C1C22),
-                    outline = Color(0x26FFFFFF)
-                )
+                colorScheme = if (isDarkTheme) {
+                    darkColorScheme(
+                        primary = Color(0xFFE5A93C),
+                        onPrimary = Color(0xFF111114),
+                        background = Color(0xFF050507),
+                        surface = Color(0xFF121216),
+                        surfaceVariant = Color(0xFF1C1C22),
+                        outline = Color(0x26FFFFFF)
+                    )
+                } else {
+                    lightColorScheme(
+                        primary = Color(0xFFC98A1C),
+                        onPrimary = Color.White,
+                        background = Color(0xFFF2F3F7),
+                        surface = Color(0xFFFFFFFF),
+                        surfaceVariant = Color(0xFFE9EBF2),
+                        outline = Color(0x1A000000)
+                    )
+                }
             ) {
-                FidesApparellApp()
+                FidesApparellApp(
+                    isDarkTheme = isDarkTheme,
+                    onToggleTheme = {
+                        isDarkTheme = !isDarkTheme
+                        prefs.edit().putBoolean("darkTheme", isDarkTheme).apply()
+                    }
+                )
             }
         }
     }
@@ -82,7 +101,7 @@ class MainActivity : FragmentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FidesApparellApp() {
+fun FidesApparellApp(isDarkTheme: Boolean = false, onToggleTheme: () -> Unit = {}) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { context.getSharedPreferences("fides_prefs", Context.MODE_PRIVATE) }
 
@@ -244,6 +263,14 @@ fun FidesApparellApp() {
                                     prefs.edit().putBoolean("biometricEnabled", enabled).apply()
                                 }
                             )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Dark Glass Mode")
+                            Switch(checked = isDarkTheme, onCheckedChange = { onToggleTheme() })
                         }
                     }
                 },
