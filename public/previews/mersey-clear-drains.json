@@ -1,0 +1,81 @@
+{
+  "slug": "mersey-clear-drains",
+  "templateId": "tpl-110",
+  "businessName": "Mersey Clear Drains",
+  "trade": "Drainage & Jetting",
+  "city": "Liverpool",
+  "country": "UK",
+  "postcodeArea": "L1–L25",
+  "phone": "+44 151 496 0811",
+  "whatsapp": "+447700900811",
+  "email": "stevie@merseycleardrains.co.uk",
+  "estimatedAnnualGbp": 82000,
+  "entityType": "sole_trader",
+  "accreditations": [
+    "NADC Certified",
+    "Water Jetting Association"
+  ],
+  "heroHeadline": "Trusted Drainage Experts in Liverpool — Fast Callouts, Upfront £ Pricing",
+  "heroSubheadline": "Mersey Clear Drains delivers reliable local drainage & jetting across L1–L25. Message our 24/7 AI receptionist below for an instant ballpark quote or callback slot.",
+  "services": [
+    {
+      "name": "High-Pressure Drain Unblocking",
+      "priceGbp": 85,
+      "priceLabel": "£85 fixed",
+      "description": "Blocked toilets, sinks, and external gullies cleared with 4,000 PSI jetting.",
+      "duration": "45 mins"
+    },
+    {
+      "name": "HD CCTV Drain Survey & Report",
+      "priceGbp": 165,
+      "priceLabel": "£165 fixed",
+      "description": "Full underground camera inspection with video footage for homebuyers or insurers.",
+      "duration": "60 mins"
+    },
+    {
+      "name": "No-Dig Patch Drain Lining",
+      "priceGbp": 395,
+      "priceLabel": "From £395",
+      "description": "Structural resin repair for cracked clay pipes without digging up driveways.",
+      "duration": "Half day"
+    },
+    {
+      "name": "Root Cutting & Scale Removal",
+      "priceGbp": 140,
+      "priceLabel": "From £140",
+      "description": "Mechanical root milling and full flow restoration for older terraced drainage.",
+      "duration": "90 mins"
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Sarah T.",
+      "area": "Liverpool (L1)",
+      "rating": 5,
+      "text": "Phoned Mersey Clear Drains on a rainy Tuesday morning when we had an urgent drainage issue. Clear £ price upfront, turned up on time, and left everything spotless.",
+      "date": "2 weeks ago"
+    },
+    {
+      "author": "Mark H.",
+      "area": "Liverpool",
+      "rating": 5,
+      "text": "Proper local firm—no pushy sales talk, fair quote, and sent our certificate the same evening. Already recommended them to my brother.",
+      "date": "1 month ago"
+    },
+    {
+      "author": "Claire D.",
+      "area": "Liverpool",
+      "rating": 5,
+      "text": "Used Mersey Clear Drains twice now. Quick replies on WhatsApp and showed up exactly when they said they would.",
+      "date": "2 months ago"
+    }
+  ],
+  "aiReceptionist": {
+    "greeting": "Hi! You've reached Mersey Clear Drains's 24/7 assistant for Liverpool across L1–L25. Tell me what you need help with and your postcode—I can give a rough £ guide price or book you straight in.",
+    "tone": "warm-local-tradesman",
+    "emergencyFeeGbp": 85,
+    "hours": "Mon–Sat 07:30–19:00 (24/7 AI emergency triage & callback booking)"
+  },
+  "generatedBy": "preview-generator",
+  "generatedAt": "2026-12-04T08:41:23.653Z"
+}

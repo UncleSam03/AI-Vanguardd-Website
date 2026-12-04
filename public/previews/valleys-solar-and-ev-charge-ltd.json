@@ -1,0 +1,82 @@
+{
+  "slug": "valleys-solar-and-ev-charge-ltd",
+  "templateId": "tpl-117",
+  "businessName": "Valleys Solar & EV Charge Ltd",
+  "trade": "Solar & EV Chargers",
+  "city": "Cardiff",
+  "country": "UK",
+  "postcodeArea": "CF1–CF24",
+  "phone": "+44 29 2018 0411",
+  "whatsapp": "+447700900411",
+  "email": "hello@valleyssolarev.co.uk",
+  "estimatedAnnualGbp": 197500,
+  "entityType": "corporate_ltd",
+  "accreditations": [
+    "MCS Certified",
+    "NICEIC Approved",
+    "RECC Member"
+  ],
+  "heroHeadline": "Trusted Solar Experts in Cardiff — Fast Callouts, Upfront £ Pricing",
+  "heroSubheadline": "Valleys Solar & EV Charge Ltd delivers reliable local solar & ev chargers across CF1–CF24. Message our 24/7 AI receptionist below for an instant ballpark quote or callback slot.",
+  "services": [
+    {
+      "name": "4.5kW Solar PV + 5kWh Battery Package",
+      "priceGbp": 6950,
+      "priceLabel": "From £6,950",
+      "description": "10x Tier-1 N-type panels, hybrid inverter, bird proofing, and SEG export paperwork.",
+      "duration": "1–2 days"
+    },
+    {
+      "name": "7kW Smart EV Charger Fit",
+      "priceGbp": 895,
+      "priceLabel": "From £895",
+      "description": "Solar-divert compatible EV charger configured for cheap overnight tariffs.",
+      "duration": "Half day"
+    },
+    {
+      "name": "Solar Inverter Fault & Health Check",
+      "priceGbp": 125,
+      "priceLabel": "£125 fixed",
+      "description": "String testing, inverter diagnostics, and generation recovery.",
+      "duration": "90 mins"
+    },
+    {
+      "name": "Solar Panel Bird-Proof Mesh",
+      "priceGbp": 420,
+      "priceLabel": "From £420",
+      "description": "Non-invasive galvanised mesh skirt to keep pigeons out from under panels.",
+      "duration": "Half day"
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Sarah T.",
+      "area": "Cardiff (CF1)",
+      "rating": 5,
+      "text": "Phoned Valleys Solar & EV Charge Ltd on a rainy Tuesday morning when we had an urgent solar issue. Clear £ price upfront, turned up on time, and left everything spotless.",
+      "date": "2 weeks ago"
+    },
+    {
+      "author": "Mark H.",
+      "area": "Cardiff",
+      "rating": 5,
+      "text": "Proper local firm—no pushy sales talk, fair quote, and sent our certificate the same evening. Already recommended them to my brother.",
+      "date": "1 month ago"
+    },
+    {
+      "author": "Claire D.",
+      "area": "Cardiff",
+      "rating": 5,
+      "text": "Used Valleys Solar & EV Charge Ltd twice now. Quick replies on WhatsApp and showed up exactly when they said they would.",
+      "date": "2 months ago"
+    }
+  ],
+  "aiReceptionist": {
+    "greeting": "Hi! You've reached Valleys Solar & EV Charge Ltd's 24/7 assistant for Cardiff across CF1–CF24. Tell me what you need help with and your postcode—I can give a rough £ guide price or book you straight in.",
+    "tone": "professional-friendly-uk",
+    "emergencyFeeGbp": 95,
+    "hours": "Mon–Sat 07:30–19:00 (24/7 AI emergency triage & callback booking)"
+  },
+  "generatedBy": "preview-generator",
+  "generatedAt": "2026-12-04T08:41:23.654Z"
+}

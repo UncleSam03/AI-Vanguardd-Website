@@ -1,0 +1,81 @@
+{
+  "slug": "steel-city-slate-and-flat-roofing-ltd",
+  "templateId": "tpl-027",
+  "businessName": "Steel City Slate & Flat Roofing Ltd",
+  "trade": "Roofing & Guttering",
+  "city": "Sheffield",
+  "country": "UK",
+  "postcodeArea": "S1–S17",
+  "phone": "+44 114 496 0503",
+  "whatsapp": "+447700900503",
+  "email": "quotes@steelcityroofing.co.uk",
+  "estimatedAnnualGbp": 215500,
+  "entityType": "corporate_ltd",
+  "accreditations": [
+    "NFRC Member",
+    "Confederation of Roofing Contractors"
+  ],
+  "heroHeadline": "Trusted Roofing Experts in Sheffield — Fast Callouts, Upfront £ Pricing",
+  "heroSubheadline": "Steel City Slate & Flat Roofing Ltd delivers reliable local roofing & guttering across S1–S17. Message our 24/7 AI receptionist below for an instant ballpark quote or callback slot.",
+  "services": [
+    {
+      "name": "Emergency Storm & Leak Repair",
+      "priceGbp": 145,
+      "priceLabel": "From £145",
+      "description": "Slipped slates, cracked ridge tiles, and urgent waterproof make-safe repairs.",
+      "duration": "1–2 hours"
+    },
+    {
+      "name": "EPDM & GRP Flat Roof Renewal",
+      "priceGbp": 1250,
+      "priceLabel": "From £1,250",
+      "description": "Seamless 25-year weatherproof flat roofing for extensions, porches, and garages.",
+      "duration": "1–2 days"
+    },
+    {
+      "name": "Chimney Repointing & Lead Flashing",
+      "priceGbp": 380,
+      "priceLabel": "From £380",
+      "description": "Code 4 lead dressing, flaunching, and lime mortar repointing to stop loft damp.",
+      "duration": "Half day"
+    },
+    {
+      "name": "UPVC Fascia, Soffit & Guttering",
+      "priceGbp": 690,
+      "priceLabel": "From £690",
+      "description": "Full roofline replacement with deep-flow guttering and leaf guards.",
+      "duration": "1 day"
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Sarah T.",
+      "area": "Sheffield (S1)",
+      "rating": 5,
+      "text": "Phoned Steel City Slate & Flat Roofing Ltd on a rainy Tuesday morning when we had an urgent roofing issue. Clear £ price upfront, turned up on time, and left everything spotless.",
+      "date": "2 weeks ago"
+    },
+    {
+      "author": "Mark H.",
+      "area": "Sheffield",
+      "rating": 5,
+      "text": "Proper local firm—no pushy sales talk, fair quote, and sent our certificate the same evening. Already recommended them to my brother.",
+      "date": "1 month ago"
+    },
+    {
+      "author": "Claire D.",
+      "area": "Sheffield",
+      "rating": 5,
+      "text": "Used Steel City Slate & Flat Roofing Ltd twice now. Quick replies on WhatsApp and showed up exactly when they said they would.",
+      "date": "2 months ago"
+    }
+  ],
+  "aiReceptionist": {
+    "greeting": "Hi! You've reached Steel City Slate & Flat Roofing Ltd's 24/7 assistant for Sheffield across S1–S17. Tell me what you need help with and your postcode—I can give a rough £ guide price or book you straight in.",
+    "tone": "professional-friendly-uk",
+    "emergencyFeeGbp": 110,
+    "hours": "Mon–Sat 07:30–19:00 (24/7 AI emergency triage & callback booking)"
+  },
+  "generatedBy": "preview-generator",
+  "generatedAt": "2026-12-04T08:41:23.652Z"
+}

@@ -1,0 +1,82 @@
+{
+  "slug": "dublin-spark-electrical-ltd",
+  "templateId": "tpl-017",
+  "businessName": "Dublin Spark Electrical Ltd",
+  "trade": "Electrical Services",
+  "city": "Dublin",
+  "country": "IE",
+  "postcodeArea": "D01–D16",
+  "phone": "+353 1 654 2810",
+  "whatsapp": "+353871234810",
+  "email": "office@dublinsparkelectrical.ie",
+  "estimatedAnnualGbp": 223500,
+  "entityType": "corporate_ltd",
+  "accreditations": [
+    "Safe Electric Registered",
+    "RECI Certified",
+    "SEAI EV Charger Approved"
+  ],
+  "heroHeadline": "Trusted Electrical Services Experts in Dublin — Fast Callouts, Upfront £ Pricing",
+  "heroSubheadline": "Dublin Spark Electrical Ltd delivers reliable local electrical services across D01–D16. Message our 24/7 AI receptionist below for an instant ballpark quote or callback slot.",
+  "services": [
+    {
+      "name": "Emergency Fault Finding",
+      "priceGbp": 90,
+      "priceLabel": "From £90",
+      "description": "Tripping fuse boards, burning smells, and dead circuits diagnosed and made safe fast.",
+      "duration": "60 mins"
+    },
+    {
+      "name": "Consumer Unit (Fuse Board) Upgrade",
+      "priceGbp": 550,
+      "priceLabel": "From £550",
+      "description": "18th Edition metal RCBO consumer unit with SPD surge protection and full certification.",
+      "duration": "Half day"
+    },
+    {
+      "name": "EICR Landlord Electrical Certificate",
+      "priceGbp": 140,
+      "priceLabel": "£140 fixed",
+      "description": "Comprehensive periodic inspection and digital report for homeowners and landlords.",
+      "duration": "2 hours"
+    },
+    {
+      "name": "Home EV Charger Installation",
+      "priceGbp": 895,
+      "priceLabel": "From £895",
+      "description": "Tidy 7kW smart charger fit (Zappi, Ohme, Pod Point) with DNO notification handled.",
+      "duration": "Half day"
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Sarah T.",
+      "area": "Dublin (D01)",
+      "rating": 5,
+      "text": "Phoned Dublin Spark Electrical Ltd on a rainy Tuesday morning when we had an urgent electrical services issue. Clear £ price upfront, turned up on time, and left everything spotless.",
+      "date": "2 weeks ago"
+    },
+    {
+      "author": "Mark H.",
+      "area": "Dublin",
+      "rating": 5,
+      "text": "Proper local firm—no pushy sales talk, fair quote, and sent our certificate the same evening. Already recommended them to my brother.",
+      "date": "1 month ago"
+    },
+    {
+      "author": "Claire D.",
+      "area": "Dublin",
+      "rating": 5,
+      "text": "Used Dublin Spark Electrical Ltd twice now. Quick replies on WhatsApp and showed up exactly when they said they would.",
+      "date": "2 months ago"
+    }
+  ],
+  "aiReceptionist": {
+    "greeting": "Hi! You've reached Dublin Spark Electrical Ltd's 24/7 assistant for Dublin across D01–D16. Tell me what you need help with and your postcode—I can give a rough £ guide price or book you straight in.",
+    "tone": "professional-friendly-uk",
+    "emergencyFeeGbp": 90,
+    "hours": "Mon–Sat 07:30–19:00 (24/7 AI emergency triage & callback booking)"
+  },
+  "generatedBy": "preview-generator",
+  "generatedAt": "2026-12-04T08:41:23.652Z"
+}

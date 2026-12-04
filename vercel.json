@@ -4,11 +4,33 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!assets/|robots\\.txt|sitemap\\.xml|favicon\\.svg|og-cover\\.svg|google47ae96e4e8bddf85\\.html).*)",
+      "source": "/api/(.*)",
+      "destination": "/api/ops?route=$1"
+    },
+    {
+      "source": "/((?!assets/|api/|previews/|icons/|manifest\\.webmanifest|sw\\.js|robots\\.txt|sitemap\\.xml|favicon\\.svg|og-cover\\.png|og-cover\\.svg|google47ae96e4e8bddf85\\.html|.*\\.png$).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
     {
       "source": "/assets/(.*)",
       "headers": [

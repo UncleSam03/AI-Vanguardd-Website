@@ -1,0 +1,135 @@
+{
+  "tenant_id": "manchester-boiler-plumbing",
+  "business_name": "Manchester Boiler & Heating Ltd",
+  "trade": "Plumbing & Heating",
+  "country": "UK",
+  "currency": "GBP",
+  "currency_symbol": "£",
+  "city": "Manchester",
+  "service_postcodes": [
+    "M1", "M2", "M3", "M4", "M8", "M9", "M11", "M12", "M13", "M14",
+    "M15", "M16", "M19", "M20", "M21", "M22", "M23", "M33",
+    "SK1", "SK2", "SK3", "SK4", "SK8", "WA14", "WA15"
+  ],
+  "phone": "+44 161 555 0192",
+  "whatsapp_number": "+447700900192",
+  "escalation_phone": "+447700900199",
+  "email": "bookings@manchesterboilerheating.co.uk",
+  "website": "https://aivanguardd.com/sites/manchester-boiler-plumbing",
+  "accreditations": [
+    "Gas Safe Registered (#654321)",
+    "Worcester Bosch Accredited Installer",
+    "Checkatrade Verified (4.9/5)",
+    "£5M Public Liability Insured"
+  ],
+  "business_hours": {
+    "timezone": "Europe/London",
+    "summary": "Mon-Fri 08:00-18:00, Sat 09:00-14:00 (24/7 Emergency Callout)",
+    "standard": {
+      "mon": ["08:00", "18:00"],
+      "tue": ["08:00", "18:00"],
+      "wed": ["08:00", "18:00"],
+      "thu": ["08:00", "18:00"],
+      "fri": ["08:00", "18:00"],
+      "sat": ["09:00", "14:00"],
+      "sun": null
+    },
+    "emergency_24_7": true,
+    "slot_duration_minutes": 60,
+    "available_slots": [
+      "08:00",
+      "09:00",
+      "10:00",
+      "11:00",
+      "13:00",
+      "14:00",
+      "15:00",
+      "16:00",
+      "17:00"
+    ]
+  },
+  "pricing": {
+    "callout_standard_gbp": 75,
+    "callout_emergency_gbp": 120,
+    "hourly_rate_gbp": 70,
+    "vat_included": true,
+    "services": [
+      {
+        "id": "boiler-repair",
+        "name": "Boiler Breakdown & Diagnostic Repair",
+        "keywords": ["boiler", "no hot water", "no heating", "fault code", "pressure", "pilot", "kettling", "combi"],
+        "min_gbp": 95,
+        "max_gbp": 240,
+        "duration_minutes": 60,
+        "description": "Full Gas Safe fault diagnosis and repair on combi, system, and regular boilers."
+      },
+      {
+        "id": "boiler-service",
+        "name": "Annual Boiler Service",
+        "keywords": ["boiler service", "annual boiler service", "service", "annual service", "boiler check", "maintenance", "tune up"],
+        "min_gbp": 85,
+        "max_gbp": 110,
+        "duration_minutes": 60,
+        "description": "Manufacturer-compliant safety, combustion, and efficiency check with digital service record."
+      },
+      {
+        "id": "cp12-certificate",
+        "name": "Landlord Gas Safety Certificate (CP12)",
+        "keywords": ["cp12", "landlord", "gas safety", "certificate", "gas cert"],
+        "min_gbp": 75,
+        "max_gbp": 95,
+        "duration_minutes": 45,
+        "description": "Gas Safe CP12 inspection for up to 2 appliances, issued same-day as PDF."
+      },
+      {
+        "id": "burst-pipe-leak",
+        "name": "Emergency Burst Pipe / Leak Repair",
+        "keywords": ["burst", "leak", "leaking", "dripping", "pipe", "water", "flood"],
+        "min_gbp": 120,
+        "max_gbp": 220,
+        "duration_minutes": 60,
+        "description": "Rapid isolation, pipe repair, and pressure test for active leaks."
+      },
+      {
+        "id": "radiator-heating",
+        "name": "Radiator Repair / Power Flush",
+        "keywords": ["radiator", "cold rad", "bleed", "valve", "trv", "power flush", "sludge", "heating"],
+        "min_gbp": 90,
+        "max_gbp": 350,
+        "duration_minutes": 90,
+        "description": "Thermostatic valve replacement, radiator balancing, or full central heating flush."
+      },
+      {
+        "id": "new-boiler",
+        "name": "New Combi Boiler Installation",
+        "keywords": ["new boiler", "replace boiler", "replacement", "install boiler", "upgrade boiler"],
+        "min_gbp": 1850,
+        "max_gbp": 2900,
+        "duration_minutes": 120,
+        "description": "Free on-site survey and fixed quote with up to 10-year manufacturer warranty."
+      },
+      {
+        "id": "general-plumbing",
+        "name": "Tap, Toilet & General Plumbing",
+        "keywords": ["tap", "toilet", "cistern", "sink", "shower", "stopcock", "drain", "blocked"],
+        "min_gbp": 75,
+        "max_gbp": 145,
+        "duration_minutes": 60,
+        "description": "Repairs and replacements for taps, toilets, ballcocks, showers, and stopcocks."
+      }
+    ]
+  },
+  "ai_persona": {
+    "name": "Sam",
+    "tone": "Friendly, plain-spoken UK trades receptionist. Concise, reassuring, practical, zero corporate jargon.",
+    "greeting": "Hi! Thanks for messaging Manchester Boiler & Heating Ltd (Gas Safe Registered). I'm Sam, our 24/7 digital receptionist. Tell me what's gone wrong or what you need a quote for, plus your postcode, and I'll get you sorted right away.",
+    "gdpr_opt_out_notice": "Reply STOP at any time to opt out of messages."
+  },
+  "emergency_keywords": [
+    "smell gas",
+    "gas leak",
+    "burst pipe",
+    "water pouring",
+    "flooding"
+  ]
+}

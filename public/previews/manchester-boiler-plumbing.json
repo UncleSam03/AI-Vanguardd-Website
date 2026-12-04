@@ -1,0 +1,109 @@
+{
+  "slug": "manchester-boiler-plumbing",
+  "templateId": "tpl-001",
+  "businessName": "Manchester Boiler & Plumbing Ltd",
+  "trade": "Plumbing & Heating",
+  "city": "Manchester",
+  "postcodeArea": "M1–M45 & Stockport",
+  "phone": "0161 555 0148",
+  "whatsapp": "+441615550148",
+  "email": "dispatch@manchesterboilerplumbing.co.uk",
+  "estimatedAnnualGbp": 245000,
+  "entityType": "corporate_ltd",
+  "yearsInBusiness": 14,
+  "rating": "4.9",
+  "reviewCount": 214,
+  "responseTime": "45–60 mins",
+  "accreditations": [
+    "Gas Safe Registered #648921",
+    "Worcester Bosch Diamond Installer",
+    "CIPHE Registered Heating Engineers",
+    "Which? Trusted Trader 2026"
+  ],
+  "heroHeadline": "Emergency Boiler & Heating Engineers Across Greater Manchester",
+  "heroSubheadline": "Gas Safe Registered (#648921). No-heating & burst pipe callouts from £85 GBP with 60-minute dispatch across M1–M45 and instant 24/7 AI booking.",
+  "tagline": "Fixed GBP quotes upfront · Zero hidden callout fees · 10-year boiler warranties",
+  "services": [
+    {
+      "name": "Emergency Boiler Breakdown & No-Heat Fix",
+      "priceGbp": 85,
+      "priceLabel": "From £85",
+      "duration": "60 min ETA",
+      "description": "Fast fault-code diagnostics on Worcester, Vaillant, Baxi & Ideal combis with van-stocked spare parts.",
+      "emergency": true
+    },
+    {
+      "name": "Burst Pipe & Stopcock Leak Isolation",
+      "priceGbp": 85,
+      "priceLabel": "From £85",
+      "duration": "45–60 min ETA",
+      "description": "Immediate emergency leak containment, copper press-fit repair, and full system pressure check.",
+      "emergency": true
+    },
+    {
+      "name": "Annual Boiler Service & Landlord CP12",
+      "priceGbp": 79,
+      "priceLabel": "£79 Fixed",
+      "duration": "45 mins",
+      "description": "Full flue gas analysis, burner safety check, and instant digital Gas Safe PDF sent to your inbox.",
+      "emergency": false
+    },
+    {
+      "name": "A-Rated Combi Boiler Upgrade (Installed)",
+      "priceGbp": 2195,
+      "priceLabel": "From £2,195",
+      "duration": "1 Day Install",
+      "description": "Supplied & fitted with Adey magnetic filter, Hive/Nest smart thermostat, and 10-year warranty.",
+      "emergency": false
+    },
+    {
+      "name": "Central Heating Powerflush (Up to 10 Rads)",
+      "priceGbp": 395,
+      "priceLabel": "£395 Fixed",
+      "duration": "Half Day",
+      "description": "Removes black magnetite sludge, restores hot radiators, and protects your boiler heat exchanger.",
+      "emergency": false
+    },
+    {
+      "name": "Unvented Megaflo Cylinder Servicing & Installs",
+      "priceGbp": 145,
+      "priceLabel": "From £145",
+      "duration": "90 mins",
+      "description": "G3 certified hot water cylinder repairs, expansion vessel recharge, and immersion replacements.",
+      "emergency": false
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Claire Henderson",
+      "location": "Didsbury, M20",
+      "rating": 5,
+      "jobType": "Emergency Boiler Repair",
+      "date": "3 days ago",
+      "text": "Lost heating at 6:30am in freezing rain. Chatted to their 24/7 AI receptionist, got a 9am slot locked in immediately, and the engineer fixed our fan assembly for £145."
+    },
+    {
+      "author": "Gareth Pritchard",
+      "location": "Salford Quays, M5",
+      "rating": 5,
+      "jobType": "Worcester Combi Install",
+      "date": "2 weeks ago",
+      "text": "Spotless copper pipework, dust sheets down everywhere, and 10-year warranty registered before they even left."
+    },
+    {
+      "author": "Nadia Patel",
+      "location": "Chorlton, M21",
+      "rating": 5,
+      "jobType": "Landlord CP12 + Service",
+      "date": "3 weeks ago",
+      "text": "Best plumbing team in Manchester. Fixed £79 price with zero upsell and instant digital certificate."
+    }
+  ],
+  "aiReceptionist": {
+    "agentName": "Manchester Heating AI Desk",
+    "greeting": "Hi! I’m the 24/7 AI Receptionist for Manchester Boiler & Plumbing Ltd. Have a boiler fault, leak, or need a CP12/new boiler quote? Tell me your postcode (M1–M45) and issue — I’ll give you an instant £ estimate and book an engineer.",
+    "tone": "urgent",
+    "emergencyFeeGbp": 85,
+    "hours": "24/7 Emergency Callout & Same-Day Boiler Slots"
+  }
+}

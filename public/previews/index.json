@@ -1,0 +1,161 @@
+{
+  "generatedAt": "2026-12-04T10:30:00.000Z",
+  "currency": "GBP",
+  "showcase": [
+    "manchester-boiler-plumbing",
+    "dublin-spark-electrical",
+    "bristol-apex-roofing"
+  ],
+  "previews": [
+    {
+      "slug": "manchester-boiler-plumbing",
+      "businessName": "Manchester Boiler & Plumbing Ltd",
+      "trade": "Plumbing & Heating",
+      "city": "Manchester",
+      "postcodeArea": "M1–M45 & Stockport",
+      "templateId": "tpl-001",
+      "entityType": "corporate_ltd",
+      "estimatedAnnualGbp": 245000,
+      "featured": true,
+      "previewPath": "/sites/manchester-boiler-plumbing",
+      "studioPath": "/studio?slug=manchester-boiler-plumbing"
+    },
+    {
+      "slug": "dublin-spark-electrical",
+      "businessName": "Dublin Spark Electrical Ltd",
+      "trade": "Electrical Services",
+      "city": "Dublin",
+      "postcodeArea": "D1–D24 & North Wicklow",
+      "templateId": "tpl-013",
+      "entityType": "corporate_ltd",
+      "estimatedAnnualGbp": 185000,
+      "featured": true,
+      "previewPath": "/sites/dublin-spark-electrical",
+      "studioPath": "/studio?slug=dublin-spark-electrical"
+    },
+    {
+      "slug": "bristol-apex-roofing",
+      "businessName": "Bristol Apex Roofing",
+      "trade": "Roofing & Guttering",
+      "city": "Bristol",
+      "postcodeArea": "BS1–BS49 & Bath",
+      "templateId": "tpl-022",
+      "entityType": "corporate_ltd",
+      "estimatedAnnualGbp": 162000,
+      "featured": true,
+      "previewPath": "/sites/bristol-apex-roofing",
+      "studioPath": "/studio?slug=bristol-apex-roofing"
+    },
+    {
+      "slug": "tyne-24hr-locksmiths",
+      "businessName": "Tyne 24hr Locksmiths",
+      "trade": "Locksmith & Security",
+      "city": "Newcastle",
+      "templateId": "tpl-050",
+      "entityType": "sole_trader",
+      "estimatedAnnualGbp": 85000,
+      "showcase": false
+    },
+    {
+      "slug": "dublin-spark-electrical-ltd",
+      "businessName": "Dublin Spark Electrical Ltd",
+      "trade": "Electrical Services",
+      "city": "Dublin",
+      "templateId": "tpl-017",
+      "entityType": "corporate_ltd",
+      "estimatedAnnualGbp": 223500,
+      "showcase": false
+    },
+    {
+      "slug": "steel-city-slate-and-flat-roofing-ltd",
+      "businessName": "Steel City Slate & Flat Roofing Ltd",
+      "trade": "Roofing & Guttering",
+      "city": "Sheffield",
+      "templateId": "tpl-027",
+      "entityType": "corporate_ltd",
+      "estimatedAnnualGbp": 215500,
+      "showcase": false
+    },
+    {
+      "slug": "leeds-rapid-plumbing-and-gas",
+      "businessName": "Leeds Rapid Plumbing & Gas",
+      "trade": "Plumbing & Heating",
+      "city": "Leeds",
+      "templateId": "tpl-005",
+      "entityType": "sole_trader",
+      "estimatedAnnualGbp": 89500,
+      "showcase": false
+    },
+    {
+      "slug": "clyde-valley-rewire-and-electrical-ltd",
+      "businessName": "Clyde Valley Rewire & Electrical Ltd",
+      "trade": "Electrical Services",
+      "city": "Glasgow",
+      "templateId": "tpl-017",
+      "entityType": "corporate_ltd",
+      "estimatedAnnualGbp": 254500,
+      "showcase": false
+    },
+    {
+      "slug": "manchester-boiler-and-heating-ltd",
+      "businessName": "Manchester Boiler & Heating Ltd",
+      "trade": "Plumbing & Heating",
+      "city": "Manchester",
+      "templateId": "tpl-007",
+      "entityType": "corporate_ltd",
+      "estimatedAnnualGbp": 231000,
+      "showcase": false
+    },
+    {
+      "slug": "mersey-clear-drains",
+      "businessName": "Mersey Clear Drains",
+      "trade": "Drainage & Jetting",
+      "city": "Liverpool",
+      "templateId": "tpl-110",
+      "entityType": "sole_trader",
+      "estimatedAnnualGbp": 82000,
+      "showcase": false
+    },
+    {
+      "slug": "munster-heat-and-boiler-services-ltd",
+      "businessName": "Munster Heat & Boiler Services Ltd",
+      "trade": "Plumbing & Heating",
+      "city": "Cork",
+      "templateId": "tpl-007",
+      "entityType": "corporate_ltd",
+      "estimatedAnnualGbp": 208500,
+      "showcase": false
+    },
+    {
+      "slug": "avon-apex-roofing",
+      "businessName": "Avon Apex Roofing",
+      "trade": "Roofing & Guttering",
+      "city": "Bristol",
+      "templateId": "tpl-025",
+      "entityType": "sole_trader",
+      "estimatedAnnualGbp": 108500,
+      "showcase": false
+    },
+    {
+      "slug": "birmingham-coolair-hvac-ltd",
+      "businessName": "Birmingham CoolAir HVAC Ltd",
+      "trade": "HVAC & Air Conditioning",
+      "city": "Birmingham",
+      "templateId": "tpl-037",
+      "entityType": "corporate_ltd",
+      "estimatedAnnualGbp": 360500,
+      "showcase": false
+    },
+    {
+      "slug": "valleys-solar-and-ev-charge-ltd",
+      "businessName": "Valleys Solar & EV Charge Ltd",
+      "trade": "Solar & EV Chargers",
+      "city": "Cardiff",
+      "templateId": "tpl-117",
+      "entityType": "corporate_ltd",
+      "estimatedAnnualGbp": 197500,
+      "showcase": false
+    }
+  ],
+  "updatedAt": "2026-12-04T08:41:23.655Z"
+}

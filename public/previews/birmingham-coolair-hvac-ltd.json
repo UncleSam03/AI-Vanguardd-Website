@@ -1,0 +1,82 @@
+{
+  "slug": "birmingham-coolair-hvac-ltd",
+  "templateId": "tpl-037",
+  "businessName": "Birmingham CoolAir HVAC Ltd",
+  "trade": "HVAC & Air Conditioning",
+  "city": "Birmingham",
+  "country": "UK",
+  "postcodeArea": "B1–B38",
+  "phone": "+44 121 496 0945",
+  "whatsapp": "+447700900945",
+  "email": "service@birminghamcoolair.co.uk",
+  "estimatedAnnualGbp": 360500,
+  "entityType": "corporate_ltd",
+  "accreditations": [
+    "F-Gas REFCOM Certified",
+    "Daikin D1 Partner",
+    "SafeContractor"
+  ],
+  "heroHeadline": "Trusted HVAC Experts in Birmingham — Fast Callouts, Upfront £ Pricing",
+  "heroSubheadline": "Birmingham CoolAir HVAC Ltd delivers reliable local hvac & air conditioning across B1–B38. Message our 24/7 AI receptionist below for an instant ballpark quote or callback slot.",
+  "services": [
+    {
+      "name": "Split AC Supply & Install",
+      "priceGbp": 1450,
+      "priceLabel": "From £1,450",
+      "description": "Whisper-quiet inverter cooling & heating system installed cleanly in homes or offices.",
+      "duration": "1 day"
+    },
+    {
+      "name": "Commercial HVAC Breakdown Callout",
+      "priceGbp": 95,
+      "priceLabel": "£95 callout",
+      "description": "Fast diagnostics for server rooms, retail units, and VRF/VRV commercial chillers.",
+      "duration": "90 mins"
+    },
+    {
+      "name": "Annual F-Gas Service & Sanitise",
+      "priceGbp": 120,
+      "priceLabel": "£120 per unit",
+      "description": "Filter deep clean, coil sanitisation, pressure test, and F-Gas compliance log.",
+      "duration": "60 mins"
+    },
+    {
+      "name": "Air Source Heat Pump Maintenance",
+      "priceGbp": 165,
+      "priceLabel": "£165 fixed",
+      "description": "Glycol check, efficiency tuning, and winter readiness inspection.",
+      "duration": "90 mins"
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Sarah T.",
+      "area": "Birmingham (B1)",
+      "rating": 5,
+      "text": "Phoned Birmingham CoolAir HVAC Ltd on a rainy Tuesday morning when we had an urgent hvac issue. Clear £ price upfront, turned up on time, and left everything spotless.",
+      "date": "2 weeks ago"
+    },
+    {
+      "author": "Mark H.",
+      "area": "Birmingham",
+      "rating": 5,
+      "text": "Proper local firm—no pushy sales talk, fair quote, and sent our certificate the same evening. Already recommended them to my brother.",
+      "date": "1 month ago"
+    },
+    {
+      "author": "Claire D.",
+      "area": "Birmingham",
+      "rating": 5,
+      "text": "Used Birmingham CoolAir HVAC Ltd twice now. Quick replies on WhatsApp and showed up exactly when they said they would.",
+      "date": "2 months ago"
+    }
+  ],
+  "aiReceptionist": {
+    "greeting": "Hi! You've reached Birmingham CoolAir HVAC Ltd's 24/7 assistant for Birmingham across B1–B38. Tell me what you need help with and your postcode—I can give a rough £ guide price or book you straight in.",
+    "tone": "professional-friendly-uk",
+    "emergencyFeeGbp": 95,
+    "hours": "Mon–Sat 07:30–19:00 (24/7 AI emergency triage & callback booking)"
+  },
+  "generatedBy": "preview-generator",
+  "generatedAt": "2026-12-04T08:41:23.654Z"
+}

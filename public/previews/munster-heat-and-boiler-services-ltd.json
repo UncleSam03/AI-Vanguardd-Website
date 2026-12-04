@@ -1,0 +1,81 @@
+{
+  "slug": "munster-heat-and-boiler-services-ltd",
+  "templateId": "tpl-007",
+  "businessName": "Munster Heat & Boiler Services Ltd",
+  "trade": "Plumbing & Heating",
+  "city": "Cork",
+  "country": "IE",
+  "postcodeArea": "T12–T23",
+  "phone": "+353 21 496 0190",
+  "whatsapp": "+353861230190",
+  "email": "info@munsterheatboilers.ie",
+  "estimatedAnnualGbp": 208500,
+  "entityType": "corporate_ltd",
+  "accreditations": [
+    "RGII Registered Gas Installer",
+    "SEAI Registered"
+  ],
+  "heroHeadline": "Trusted Plumbing Experts in Cork — Fast Callouts, Upfront £ Pricing",
+  "heroSubheadline": "Munster Heat & Boiler Services Ltd delivers reliable local plumbing & heating across T12–T23. Message our 24/7 AI receptionist below for an instant ballpark quote or callback slot.",
+  "services": [
+    {
+      "name": "Emergency Boiler Repair",
+      "priceGbp": 95,
+      "priceLabel": "From £95",
+      "description": "Same-day fault diagnosis and repair on Worcester Bosch, Vaillant, Ideal, and Baxi boilers.",
+      "duration": "60–90 mins"
+    },
+    {
+      "name": "Annual Boiler Service & CP12",
+      "priceGbp": 75,
+      "priceLabel": "£75 fixed",
+      "description": "Full safety inspection, flue gas analysis, and landlord Gas Safety certificate.",
+      "duration": "45 mins"
+    },
+    {
+      "name": "Combi Boiler Replacement",
+      "priceGbp": 1850,
+      "priceLabel": "From £1,850",
+      "description": "Supply, flush, and installation with up to 10-year manufacturer warranty.",
+      "duration": "1 day"
+    },
+    {
+      "name": "Burst Pipe & Leak Callout",
+      "priceGbp": 85,
+      "priceLabel": "£85 callout",
+      "description": "Rapid isolation and permanent copper or speedfit repair with zero hidden charges.",
+      "duration": "1 hour"
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Sarah T.",
+      "area": "Cork (T12)",
+      "rating": 5,
+      "text": "Phoned Munster Heat & Boiler Services Ltd on a rainy Tuesday morning when we had an urgent plumbing issue. Clear £ price upfront, turned up on time, and left everything spotless.",
+      "date": "2 weeks ago"
+    },
+    {
+      "author": "Mark H.",
+      "area": "Cork",
+      "rating": 5,
+      "text": "Proper local firm—no pushy sales talk, fair quote, and sent our certificate the same evening. Already recommended them to my brother.",
+      "date": "1 month ago"
+    },
+    {
+      "author": "Claire D.",
+      "area": "Cork",
+      "rating": 5,
+      "text": "Used Munster Heat & Boiler Services Ltd twice now. Quick replies on WhatsApp and showed up exactly when they said they would.",
+      "date": "2 months ago"
+    }
+  ],
+  "aiReceptionist": {
+    "greeting": "Hi! You've reached Munster Heat & Boiler Services Ltd's 24/7 assistant for Cork across T12–T23. Tell me what you need help with and your postcode—I can give a rough £ guide price or book you straight in.",
+    "tone": "professional-friendly-uk",
+    "emergencyFeeGbp": 85,
+    "hours": "Mon–Sat 07:30–19:00 (24/7 AI emergency triage & callback booking)"
+  },
+  "generatedBy": "preview-generator",
+  "generatedAt": "2026-12-04T08:41:23.654Z"
+}

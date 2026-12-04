@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Moon, Sun, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Moon, Sun, ArrowRight, Menu, X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { OFFER_CONFIG } from '../config/offer';
 import { CLIENT_CONFIG } from '../config/client';
+import { cn } from '../lib/cn';
 
 function BrandMark() {
   return (
@@ -23,15 +24,62 @@ function BrandMark() {
 export default function Navbar({ onOpenBooking }) {
   const { isDark, toggleTheme } = useTheme();
   const location = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   const isClientMode = CLIENT_CONFIG.mode === 'client';
-  const isAppRoute = location.pathname.startsWith('/app') || location.pathname.startsWith('/demo');
+  const pathname = location.pathname;
+  const isTradesRoute = pathname.startsWith('/trades');
+  const isAppRoute = pathname.startsWith('/app') || pathname.startsWith('/demo');
+  const isOpsRoute = pathname.startsWith('/ops');
+  const isHomeRoute = pathname === '/';
+
+  const navItems = [
+    {
+      label: 'CSV Sprint',
+      to: isHomeRoute ? '/#csv-sprint' : '/',
+      isAnchor: isHomeRoute,
+      href: '#csv-sprint',
+      active: isHomeRoute,
+    },
+    {
+      label: 'Trades AI',
+      to: '/trades',
+      active: isTradesRoute,
+    },
+    {
+      label: 'Vision Studio',
+      to: '/studio',
+      badge: '150',
+      active: pathname.startsWith('/studio'),
+    },
+    {
+      label: 'Live Engine',
+      to: '/app',
+      active: isAppRoute,
+    },
+    {
+      label: 'Monitor',
+      to: '/ops',
+      active: isOpsRoute,
+    },
+  ];
+
+  const handleBookingClick = () => {
+    setMobileOpen(false);
+    if (isTradesRoute) {
+      onOpenBooking?.({ tab: 'invoice', service: 'trades', plan: 'starter' });
+    } else {
+      onOpenBooking?.({ tab: 'invoice', service: 'csv' });
+    }
+  };
 
   return (
     <header className="no-print sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur-sm dark:bg-[#111113]/95">
-      <div className="mx-auto flex h-[52px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[54px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Brand Lockup */}
         <Link
           to="/"
+          onClick={() => setMobileOpen(false)}
           className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-fg transition-opacity hover:opacity-85"
         >
           {isClientMode && CLIENT_CONFIG.logoUrl ? (
@@ -68,59 +116,36 @@ export default function Navbar({ onOpenBooking }) {
         {!isClientMode && (
           <nav
             aria-label="Primary"
-            className="hidden items-center gap-6 text-[13px] font-medium text-fg-muted md:flex"
+            className="hidden items-center gap-5 text-[13px] font-medium text-fg-muted md:flex"
           >
-            {!isAppRoute ? (
-              <>
-                <a
-                  href="#live-proof"
-                  className="shrink-0 whitespace-nowrap transition-colors hover:text-fg"
-                >
-                  Proof
-                </a>
-                <a
-                  href="#process"
-                  className="shrink-0 whitespace-nowrap transition-colors hover:text-fg"
-                >
-                  Process
-                </a>
-                <a
-                  href="#pricing"
-                  className="shrink-0 whitespace-nowrap transition-colors hover:text-fg"
-                >
-                  Pricing
-                </a>
-                <a
-                  href="#faq"
-                  className="shrink-0 whitespace-nowrap transition-colors hover:text-fg"
-                >
-                  FAQ
-                </a>
-              </>
-            ) : (
-              <Link
-                to="/"
-                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap transition-colors hover:text-fg"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Storefront
-              </Link>
-            )}
+            {navItems.map((item) => {
+              const classes = cn(
+                'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap transition-colors hover:text-fg',
+                item.active && 'text-fg'
+              );
+              if (item.isAnchor) {
+                return (
+                  <a key={item.label} href={item.href} className={classes}>
+                    <span>{item.label}</span>
+                  </a>
+                );
+              }
+              return (
+                <Link key={item.label} to={item.to} className={classes}>
+                  <span>{item.label}</span>
+                  {item.badge && (
+                    <span className="rounded border border-line bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] leading-none text-accent">
+                      {item.badge}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
           </nav>
         )}
 
         {/* Right Actions */}
         <div className="flex shrink-0 items-center gap-2">
-          {!isClientMode && isAppRoute && (
-            <Link
-              to="/"
-              className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-fg-muted transition-colors hover:border-line-strong hover:text-fg md:hidden"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Storefront
-            </Link>
-          )}
-
           <button
             type="button"
             onClick={toggleTheme}
@@ -133,30 +158,72 @@ export default function Navbar({ onOpenBooking }) {
 
           {!isClientMode && (
             <>
-              {!isAppRoute && (
-                <Link
-                  to="/app"
-                  className="hidden h-8 shrink-0 items-center whitespace-nowrap rounded-md border border-line bg-surface px-3 text-xs font-medium text-fg transition-colors hover:border-line-strong hover:bg-surface-subtle sm:inline-flex"
-                >
-                  Live Engine
-                </Link>
-              )}
+              <button
+                type="button"
+                onClick={handleBookingClick}
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-fg px-3 text-xs font-medium text-canvas transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-fg/20"
+              >
+                <span>{isTradesRoute ? 'Book Trades AI' : 'Book Build'}</span>
+                <span className="hidden font-mono tabular-nums sm:inline">
+                  · {isTradesRoute ? `${OFFER_CONFIG.trades.tiers.starter.priceFormatted}/mo` : OFFER_CONFIG.offer.priceFormatted}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
 
               <button
                 type="button"
-                onClick={() => onOpenBooking?.('invoice')}
-                className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-fg px-3 text-xs font-medium text-canvas transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-fg/20"
+                onClick={() => setMobileOpen((prev) => !prev)}
+                aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={mobileOpen}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-fg-muted transition-colors hover:border-line-strong hover:text-fg md:hidden"
               >
-                <span>Book Sprint</span>
-                <span className="hidden font-mono tabular-nums sm:inline">
-                  · {OFFER_CONFIG.offer.priceFormatted}
-                </span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
               </button>
             </>
           )}
         </div>
       </div>
+
+      {/* Mobile Drawer */}
+      {!isClientMode && mobileOpen && (
+        <div className="border-t border-line bg-surface px-4 py-3 md:hidden">
+          <nav aria-label="Mobile Primary" className="grid grid-cols-2 gap-2">
+            {navItems.map((item) => {
+              const classes = cn(
+                'flex items-center justify-between rounded-md border border-line px-3 py-2 text-xs font-medium transition-colors',
+                item.active
+                  ? 'border-fg bg-surface-subtle text-fg'
+                  : 'bg-canvas text-fg-muted hover:text-fg'
+              );
+              if (item.isAnchor) {
+                return (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={classes}
+                  >
+                    <span>{item.label}</span>
+                  </a>
+                );
+              }
+              return (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  onClick={() => setMobileOpen(false)}
+                  className={classes}
+                >
+                  <span>{item.label}</span>
+                  {item.badge && (
+                    <span className="font-mono text-[10px] text-accent">{item.badge}</span>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      )}
     </header>
   );
 }

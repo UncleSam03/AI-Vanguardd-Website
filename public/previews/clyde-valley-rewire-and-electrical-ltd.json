@@ -1,0 +1,82 @@
+{
+  "slug": "clyde-valley-rewire-and-electrical-ltd",
+  "templateId": "tpl-017",
+  "businessName": "Clyde Valley Rewire & Electrical Ltd",
+  "trade": "Electrical Services",
+  "city": "Glasgow",
+  "country": "UK",
+  "postcodeArea": "G1–G53",
+  "phone": "+44 141 496 0629",
+  "whatsapp": "+447700900629",
+  "email": "enquiries@clydevalleyelectrical.co.uk",
+  "estimatedAnnualGbp": 254500,
+  "entityType": "corporate_ltd",
+  "accreditations": [
+    "SELECT Approved",
+    "NICEIC Domestic Installer",
+    "OZEV EV Approved"
+  ],
+  "heroHeadline": "Trusted Electrical Services Experts in Glasgow — Fast Callouts, Upfront £ Pricing",
+  "heroSubheadline": "Clyde Valley Rewire & Electrical Ltd delivers reliable local electrical services across G1–G53. Message our 24/7 AI receptionist below for an instant ballpark quote or callback slot.",
+  "services": [
+    {
+      "name": "Emergency Fault Finding",
+      "priceGbp": 90,
+      "priceLabel": "From £90",
+      "description": "Tripping fuse boards, burning smells, and dead circuits diagnosed and made safe fast.",
+      "duration": "60 mins"
+    },
+    {
+      "name": "Consumer Unit (Fuse Board) Upgrade",
+      "priceGbp": 550,
+      "priceLabel": "From £550",
+      "description": "18th Edition metal RCBO consumer unit with SPD surge protection and full certification.",
+      "duration": "Half day"
+    },
+    {
+      "name": "EICR Landlord Electrical Certificate",
+      "priceGbp": 140,
+      "priceLabel": "£140 fixed",
+      "description": "Comprehensive periodic inspection and digital report for homeowners and landlords.",
+      "duration": "2 hours"
+    },
+    {
+      "name": "Home EV Charger Installation",
+      "priceGbp": 895,
+      "priceLabel": "From £895",
+      "description": "Tidy 7kW smart charger fit (Zappi, Ohme, Pod Point) with DNO notification handled.",
+      "duration": "Half day"
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Sarah T.",
+      "area": "Glasgow (G1)",
+      "rating": 5,
+      "text": "Phoned Clyde Valley Rewire & Electrical Ltd on a rainy Tuesday morning when we had an urgent electrical services issue. Clear £ price upfront, turned up on time, and left everything spotless.",
+      "date": "2 weeks ago"
+    },
+    {
+      "author": "Mark H.",
+      "area": "Glasgow",
+      "rating": 5,
+      "text": "Proper local firm—no pushy sales talk, fair quote, and sent our certificate the same evening. Already recommended them to my brother.",
+      "date": "1 month ago"
+    },
+    {
+      "author": "Claire D.",
+      "area": "Glasgow",
+      "rating": 5,
+      "text": "Used Clyde Valley Rewire & Electrical Ltd twice now. Quick replies on WhatsApp and showed up exactly when they said they would.",
+      "date": "2 months ago"
+    }
+  ],
+  "aiReceptionist": {
+    "greeting": "Hi! You've reached Clyde Valley Rewire & Electrical Ltd's 24/7 assistant for Glasgow across G1–G53. Tell me what you need help with and your postcode—I can give a rough £ guide price or book you straight in.",
+    "tone": "professional-friendly-uk",
+    "emergencyFeeGbp": 90,
+    "hours": "Mon–Sat 07:30–19:00 (24/7 AI emergency triage & callback booking)"
+  },
+  "generatedBy": "preview-generator",
+  "generatedAt": "2026-12-04T08:41:23.653Z"
+}

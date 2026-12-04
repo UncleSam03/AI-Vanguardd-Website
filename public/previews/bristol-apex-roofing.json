@@ -1,0 +1,109 @@
+{
+  "slug": "bristol-apex-roofing",
+  "templateId": "tpl-022",
+  "businessName": "Bristol Apex Roofing",
+  "trade": "Roofing & Guttering",
+  "city": "Bristol",
+  "postcodeArea": "BS1–BS49 & Bath",
+  "phone": "0117 555 0163",
+  "whatsapp": "+441175550163",
+  "email": "estimates@bristolapexroofing.co.uk",
+  "estimatedAnnualGbp": 162000,
+  "entityType": "corporate_ltd",
+  "yearsInBusiness": 16,
+  "rating": "4.9",
+  "reviewCount": 143,
+  "responseTime": "Same Day",
+  "accreditations": [
+    "NFRC Competent Person",
+    "TrustMark Government Endorsed",
+    "Confederation of Roofing Contractors",
+    "20-Year Workmanship Guarantee"
+  ],
+  "heroHeadline": "Master Roofing, Slate Craft & Flat Roof Specialists in Bristol",
+  "heroSubheadline": "NFRC & TrustMark accredited roofers serving BS1–BS49. Emergency storm leak repairs from £95 GBP, 25-year EPDM flat roofs, and 4K drone roof inspections.",
+  "tagline": "Before & after photo proof · Written GBP fixed quotes · Zero deposit on minor repairs",
+  "services": [
+    {
+      "name": "Emergency Storm Leak & Slipped Tile Repair",
+      "priceGbp": 95,
+      "priceLabel": "From £95",
+      "duration": "Same Day",
+      "description": "Fast make-safe weatherproofing, slate/double-Roman tile replacement, and insurer photo report.",
+      "emergency": true
+    },
+    {
+      "name": "Firestone EPDM & GRP Fibreglass Flat Roofs",
+      "priceGbp": 1450,
+      "priceLabel": "From £1,450",
+      "duration": "1–2 Days",
+      "description": "Seamless 25-year guaranteed flat roof upgrades for extensions, garages, and dormers.",
+      "emergency": false
+    },
+    {
+      "name": "Chimney Stack Repointing & Code 5 Leadwork",
+      "priceGbp": 340,
+      "priceLabel": "From £340",
+      "duration": "Half Day",
+      "description": "Milled lead step-flashing, lime mortar bed repointing, flaunching, and terracotta cowls.",
+      "emergency": false
+    },
+    {
+      "name": "uPVC Fascias, Soffits & Deep-Flow Guttering",
+      "priceGbp": 690,
+      "priceLabel": "From £690",
+      "duration": "1 Day",
+      "description": "Full timber fascia removal, ventilated eaves trays, dry verge caps, and gutter guard protection.",
+      "emergency": false
+    },
+    {
+      "name": "Complete Pitched Re-Roof & Breathable Membrane",
+      "priceGbp": 4950,
+      "priceLabel": "From £4,950",
+      "duration": "4–6 Days",
+      "description": "Natural Welsh slate or clay tile re-roofs with dry ridge systems and 20-year NFRC warranty.",
+      "emergency": false
+    },
+    {
+      "name": "4K Drone Roof Survey & Moss Biocide Clean",
+      "priceGbp": 140,
+      "priceLabel": "£140 Fixed",
+      "duration": "2 Hours",
+      "description": "Close-up roof health report with clear video footage before you spend a penny on scaffolding.",
+      "emergency": false
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Martin Holloway",
+      "location": "Clifton, BS8",
+      "rating": 5,
+      "jobType": "Lead Valley & Storm Fix",
+      "date": "5 days ago",
+      "text": "Water was dripping into our Victorian attic. Showed me drone photos of the split lead valley and repaired it cleanly that same afternoon."
+    },
+    {
+      "author": "Rachel Greening",
+      "location": "Redland, BS6",
+      "rating": 5,
+      "jobType": "EPDM Extension Flat Roof",
+      "date": "2 weeks ago",
+      "text": "Replaced our bubbling old felt roof with EPDM rubber in a single day. Tidy, polite, and £600 less than another Bristol quote."
+    },
+    {
+      "author": "Tom Aldridge",
+      "location": "Bedminster, BS3",
+      "rating": 5,
+      "jobType": "Chimney & Guttering",
+      "date": "1 month ago",
+      "text": "Honest craftspeople. Fixed quote in GBP held to the penny and left the driveway cleaner than they found it."
+    }
+  ],
+  "aiReceptionist": {
+    "agentName": "Bristol Apex Roofing Desk",
+    "greeting": "Hi there! I’m the 24/7 AI Receptionist for Bristol Apex Roofing. Dealing with a roof leak, slipped tiles, or planning a flat roof or gutter upgrade in BS1–BS49? Share your postcode and I’ll estimate the cost in £ and book a free survey.",
+    "tone": "consultative",
+    "emergencyFeeGbp": 95,
+    "hours": "Same-Day Storm Response · Mon–Sat 07:30–19:00"
+  }
+}

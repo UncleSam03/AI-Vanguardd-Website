@@ -1,0 +1,8 @@
+# Core lightweight web runtime ($0-cost starter — works on 512MB RAM / Hetzner €4/mo VPS)
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.30.0,<1.0.0
+pydantic>=2.7.0,<3.0.0
+httpx>=0.27.0,<1.0.0
+
+# Optional local CPU Speech-to-Text (uncomment for on-box voice-note transcription)
+# faster-whisper>=1.1.0

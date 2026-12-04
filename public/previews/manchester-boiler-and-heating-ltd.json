@@ -1,0 +1,82 @@
+{
+  "slug": "manchester-boiler-and-heating-ltd",
+  "templateId": "tpl-007",
+  "businessName": "Manchester Boiler & Heating Ltd",
+  "trade": "Plumbing & Heating",
+  "city": "Manchester",
+  "country": "UK",
+  "postcodeArea": "M1–M20",
+  "phone": "+44 161 496 0421",
+  "whatsapp": "+447700900421",
+  "email": "bookings@manchesterboilerheating.co.uk",
+  "estimatedAnnualGbp": 231000,
+  "entityType": "corporate_ltd",
+  "accreditations": [
+    "Gas Safe Registered",
+    "Worcester Bosch Accredited",
+    "Checkatrade Verified"
+  ],
+  "heroHeadline": "Trusted Plumbing Experts in Manchester — Fast Callouts, Upfront £ Pricing",
+  "heroSubheadline": "Manchester Boiler & Heating Ltd delivers reliable local plumbing & heating across M1–M20. Message our 24/7 AI receptionist below for an instant ballpark quote or callback slot.",
+  "services": [
+    {
+      "name": "Emergency Boiler Repair",
+      "priceGbp": 95,
+      "priceLabel": "From £95",
+      "description": "Same-day fault diagnosis and repair on Worcester Bosch, Vaillant, Ideal, and Baxi boilers.",
+      "duration": "60–90 mins"
+    },
+    {
+      "name": "Annual Boiler Service & CP12",
+      "priceGbp": 75,
+      "priceLabel": "£75 fixed",
+      "description": "Full safety inspection, flue gas analysis, and landlord Gas Safety certificate.",
+      "duration": "45 mins"
+    },
+    {
+      "name": "Combi Boiler Replacement",
+      "priceGbp": 1850,
+      "priceLabel": "From £1,850",
+      "description": "Supply, flush, and installation with up to 10-year manufacturer warranty.",
+      "duration": "1 day"
+    },
+    {
+      "name": "Burst Pipe & Leak Callout",
+      "priceGbp": 85,
+      "priceLabel": "£85 callout",
+      "description": "Rapid isolation and permanent copper or speedfit repair with zero hidden charges.",
+      "duration": "1 hour"
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Sarah T.",
+      "area": "Manchester (M1)",
+      "rating": 5,
+      "text": "Phoned Manchester Boiler & Heating Ltd on a rainy Tuesday morning when we had an urgent plumbing issue. Clear £ price upfront, turned up on time, and left everything spotless.",
+      "date": "2 weeks ago"
+    },
+    {
+      "author": "Mark H.",
+      "area": "Manchester",
+      "rating": 5,
+      "text": "Proper local firm—no pushy sales talk, fair quote, and sent our certificate the same evening. Already recommended them to my brother.",
+      "date": "1 month ago"
+    },
+    {
+      "author": "Claire D.",
+      "area": "Manchester",
+      "rating": 5,
+      "text": "Used Manchester Boiler & Heating Ltd twice now. Quick replies on WhatsApp and showed up exactly when they said they would.",
+      "date": "2 months ago"
+    }
+  ],
+  "aiReceptionist": {
+    "greeting": "Hi! You've reached Manchester Boiler & Heating Ltd's 24/7 assistant for Manchester across M1–M20. Tell me what you need help with and your postcode—I can give a rough £ guide price or book you straight in.",
+    "tone": "professional-friendly-uk",
+    "emergencyFeeGbp": 85,
+    "hours": "Mon–Sat 07:30–19:00 (24/7 AI emergency triage & callback booking)"
+  },
+  "generatedBy": "preview-generator",
+  "generatedAt": "2026-12-04T08:41:23.653Z"
+}

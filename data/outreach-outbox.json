@@ -1,0 +1,549 @@
+[
+  {
+    "id": "outbox-tyne-24hr-locksmiths",
+    "leadId": "fix-newcastle-locksmith-10",
+    "slug": "tyne-24hr-locksmiths",
+    "businessName": "Tyne 24hr Locksmiths",
+    "trade": "Locksmith & Security",
+    "city": "Newcastle",
+    "entityType": "sole_trader",
+    "pecrEmailPermitted": false,
+    "estimatedAnnualGbp": 85000,
+    "gapScore": 100,
+    "previewUrl": "https://aivanguardd.com/sites/tyne-24hr-locksmiths",
+    "studioUrl": "https://aivanguardd.com/studio?slug=tyne-24hr-locksmiths",
+    "status": "queued",
+    "facebookDm": "Hi Tyne 24hr Locksmiths team — noticed you've got strong local reviews in Newcastle but no standalone website yet. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 locksmith jobs while you're on the tools:\nhttps://aivanguardd.com/sites/tyne-24hr-locksmiths\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=tyne-24hr-locksmiths\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?",
+    "facebookDeepLink": "https://m.me/tyne24locksmiths",
+    "instagramDm": "Hey Tyne 24hr Locksmiths — put together a quick live demo site + 24/7 missed-call AI helper for your Newcastle locksmith jobs: https://aivanguardd.com/sites/tyne-24hr-locksmiths (you can test-drive 150 styles in our studio too: https://aivanguardd.com/studio?slug=tyne-24hr-locksmiths). Built for trades at £149/mo — happy to tweak anything if you like it.",
+    "instagramDeepLink": "https://ig.me/m/tyne24locks",
+    "whatsappMsg": "Hi Tyne 24hr Locksmiths, quick one — noticed you've got strong local reviews in Newcastle but no standalone website yet, so I built a free live preview website + 24/7 AI receptionist for your Newcastle jobs: https://aivanguardd.com/sites/tyne-24hr-locksmiths\nTry the chat box on the page — it quotes rough £ prices and catches leads when you can't answer the phone.\nWant to change the style? Pick from 150 templates here: https://aivanguardd.com/studio?slug=tyne-24hr-locksmiths\nIf you'd like it live on your own domain, it's £149/mo (£0 setup). No worries if not — just reply STOP and I won't message again.",
+    "whatsappDeepLink": "https://wa.me/447700900277?text=Hi%20Tyne%2024hr%20Locksmiths%2C%20quick%20one%20%E2%80%94%20noticed%20you've%20got%20strong%20local%20reviews%20in%20Newcastle%20but%20no%20standalone%20website%20yet%2C%20so%20I%20built%20a%20free%20live%20preview%20website%20%2B%2024%2F7%20AI%20receptionist%20for%20your%20Newcastle%20jobs%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Ftyne-24hr-locksmiths%0ATry%20the%20chat%20box%20on%20the%20page%20%E2%80%94%20it%20quotes%20rough%20%C2%A3%20prices%20and%20catches%20leads%20when%20you%20can't%20answer%20the%20phone.%0AWant%20to%20change%20the%20style%3F%20Pick%20from%20150%20templates%20here%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Dtyne-24hr-locksmiths%0AIf%20you'd%20like%20it%20live%20on%20your%20own%20domain%2C%20it's%20%C2%A3149%2Fmo%20(%C2%A30%20setup).%20No%20worries%20if%20not%20%E2%80%94%20just%20reply%20STOP%20and%20I%20won't%20message%20again.",
+    "b2bEmail": null,
+    "emailBlockedReason": "PECR_SOLE_TRADER_PROTECTION",
+    "followUpSequence": [
+      {
+        "day": 0,
+        "label": "Day 0 — Live Preview Drop",
+        "channel": "facebook_dm_hitl",
+        "message": "Hi Tyne 24hr Locksmiths team — noticed you've got strong local reviews in Newcastle but no standalone website yet. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 locksmith jobs while you're on the tools:\nhttps://aivanguardd.com/sites/tyne-24hr-locksmiths\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=tyne-24hr-locksmiths\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?"
+      },
+      {
+        "day": 3,
+        "label": "Day 3 — Quick Check-In",
+        "channel": "whatsapp_or_instagram_dm",
+        "message": "Hey Tyne 24hr Locksmiths, just bumping the live preview I made for your Newcastle locksmith jobs in case you were flat out on site: https://aivanguardd.com/sites/tyne-24hr-locksmiths Takes 30 seconds to tap through on your phone. Want me to swap any services or £ prices on it?"
+      },
+      {
+        "day": 7,
+        "label": "Day 7 — Final Friendly Close",
+        "channel": "facebook_dm_hitl",
+        "message": "Last message from me on this one — I'll keep your Tyne 24hr Locksmiths preview link live here (https://aivanguardd.com/sites/tyne-24hr-locksmiths) and the 150-template studio here (https://aivanguardd.com/studio?slug=tyne-24hr-locksmiths) if you ever get tired of missing calls while on the tools. All the best with the jobs this week!"
+      }
+    ],
+    "draftedAt": "2026-12-04T08:41:23.760Z"
+  },
+  {
+    "id": "outbox-dublin-spark-electrical-ltd",
+    "leadId": "fix-dublin-electrical-02",
+    "slug": "dublin-spark-electrical-ltd",
+    "businessName": "Dublin Spark Electrical Ltd",
+    "trade": "Electrical Services",
+    "city": "Dublin",
+    "entityType": "corporate_ltd",
+    "pecrEmailPermitted": true,
+    "estimatedAnnualGbp": 223500,
+    "gapScore": 100,
+    "previewUrl": "https://aivanguardd.com/sites/dublin-spark-electrical-ltd",
+    "studioUrl": "https://aivanguardd.com/studio?slug=dublin-spark-electrical-ltd",
+    "status": "queued",
+    "facebookDm": "Hi Dublin Spark Electrical Ltd team — noticed you've got strong local reviews in Dublin but no standalone website yet. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 electrical services jobs while you're on the tools:\nhttps://aivanguardd.com/sites/dublin-spark-electrical-ltd\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=dublin-spark-electrical-ltd\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?",
+    "facebookDeepLink": "https://m.me/dublinsparkelectrical",
+    "instagramDm": "Hey Dublin Spark Electrical Ltd — put together a quick live demo site + 24/7 missed-call AI helper for your Dublin electrical services jobs: https://aivanguardd.com/sites/dublin-spark-electrical-ltd (you can test-drive 150 styles in our studio too: https://aivanguardd.com/studio?slug=dublin-spark-electrical-ltd). Built for trades at £149/mo — happy to tweak anything if you like it.",
+    "instagramDeepLink": "https://ig.me/m/dublinspark.ie",
+    "whatsappMsg": "Hi Dublin Spark Electrical Ltd, quick one — noticed you've got strong local reviews in Dublin but no standalone website yet, so I built a free live preview website + 24/7 AI receptionist for your Dublin jobs: https://aivanguardd.com/sites/dublin-spark-electrical-ltd\nTry the chat box on the page — it quotes rough £ prices and catches leads when you can't answer the phone.\nWant to change the style? Pick from 150 templates here: https://aivanguardd.com/studio?slug=dublin-spark-electrical-ltd\nIf you'd like it live on your own domain, it's £149/mo (£0 setup). No worries if not — just reply STOP and I won't message again.",
+    "whatsappDeepLink": "https://wa.me/353871234810?text=Hi%20Dublin%20Spark%20Electrical%20Ltd%2C%20quick%20one%20%E2%80%94%20noticed%20you've%20got%20strong%20local%20reviews%20in%20Dublin%20but%20no%20standalone%20website%20yet%2C%20so%20I%20built%20a%20free%20live%20preview%20website%20%2B%2024%2F7%20AI%20receptionist%20for%20your%20Dublin%20jobs%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Fdublin-spark-electrical-ltd%0ATry%20the%20chat%20box%20on%20the%20page%20%E2%80%94%20it%20quotes%20rough%20%C2%A3%20prices%20and%20catches%20leads%20when%20you%20can't%20answer%20the%20phone.%0AWant%20to%20change%20the%20style%3F%20Pick%20from%20150%20templates%20here%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Ddublin-spark-electrical-ltd%0AIf%20you'd%20like%20it%20live%20on%20your%20own%20domain%2C%20it's%20%C2%A3149%2Fmo%20(%C2%A30%20setup).%20No%20worries%20if%20not%20%E2%80%94%20just%20reply%20STOP%20and%20I%20won't%20message%20again.",
+    "b2bEmail": {
+      "to": "office@dublinsparkelectrical.ie",
+      "subject": "Built a free live site + 24/7 AI receptionist preview for Dublin Spark Electrical Ltd",
+      "body": "Hi team at Dublin Spark Electrical Ltd,\n\nI noticed you've got strong local reviews in Dublin but no standalone website yet. Most busy Dublin electrical services firms miss 4–6 calls a week while on a job — each one worth £250–£900.\n\nRather than send a sales pitch, I built a live working preview for Dublin Spark Electrical Ltd so you can test it yourself:\n• Live Preview: https://aivanguardd.com/sites/dublin-spark-electrical-ltd\n• Customize across 150 Trade Templates: https://aivanguardd.com/studio?slug=dublin-spark-electrical-ltd\n\nTry typing an emergency job into the chat widget on the preview page — that's the 24/7 AI receptionist that answers customers, checks postcodes, gives rough £ guide prices, and texts you the booking.\n\nIf you want us to put it live on your own domain:\n• Starter: £149/mo (£0 setup) — Live trade website + 24/7 web & WhatsApp AI receptionist\n• Growth: £249/mo — Adds automated calendar booking, voice-note replies & Google review booster\nSimple monthly GBP bank transfer invoice or Skrill — no long lock-in.\n\nWorth 5 minutes on WhatsApp, or shall I tweak anything on the preview?\n\nBest,\nSam — AI Vanguard (https://aivanguardd.com)\n\n---\nOne-click opt-out: Reply \"STOP\" or visit https://aivanguardd.com/opt-out?slug=dublin-spark-electrical-ltd and we will permanently suppress your details immediately.\nUK GDPR Article 14 Notice: AI Vanguard (https://aivanguardd.com, contact: samukeliso.mayabane@gmail.com) collected your corporate business contact details from public UK/IE trade listings and Companies House records under Legitimate Interests (UK GDPR Art. 6(1)(f) & UK PECR Reg. 22 corporate subscriber rules) to share a relevant B2B website demo for Dublin Spark Electrical Ltd. You have the right to object, request erasure, or opt out at any time with zero follow-up.",
+      "mailtoLink": "mailto:office%40dublinsparkelectrical.ie?subject=Built%20a%20free%20live%20site%20%2B%2024%2F7%20AI%20receptionist%20preview%20for%20Dublin%20Spark%20Electrical%20Ltd&body=Hi%20team%20at%20Dublin%20Spark%20Electrical%20Ltd%2C%0A%0AI%20noticed%20you've%20got%20strong%20local%20reviews%20in%20Dublin%20but%20no%20standalone%20website%20yet.%20Most%20busy%20Dublin%20electrical%20services%20firms%20miss%204%E2%80%936%20calls%20a%20week%20while%20on%20a%20job%20%E2%80%94%20each%20one%20worth%20%C2%A3250%E2%80%93%C2%A3900.%0A%0ARather%20than%20send%20a%20sales%20pitch%2C%20I%20built%20a%20live%20working%20preview%20for%20Dublin%20Spark%20Electrical%20Ltd%20so%20you%20can%20test%20it%20yourself%3A%0A%E2%80%A2%20Live%20Preview%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Fdublin-spark-electrical-ltd%0A%E2%80%A2%20Customize%20across%20150%20Trade%20Templates%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Ddublin-spark-electrical-ltd%0A%0ATry%20typing%20an%20emergency%20job%20into%20the%20chat%20widget%20on%20the%20preview%20page%20%E2%80%94%20that's%20the%2024%2F7%20AI%20receptionist%20that%20answers%20customers%2C%20checks%20postcodes%2C%20gives%20rough%20%C2%A3%20guide%20prices%2C%20and%20texts%20you%20the%20booking.%0A%0AIf%20you%20want%20us%20to%20put%20it%20live%20on%20your%20own%20domain%3A%0A%E2%80%A2%20Starter%3A%20%C2%A3149%2Fmo%20(%C2%A30%20setup)%20%E2%80%94%20Live%20trade%20website%20%2B%2024%2F7%20web%20%26%20WhatsApp%20AI%20receptionist%0A%E2%80%A2%20Growth%3A%20%C2%A3249%2Fmo%20%E2%80%94%20Adds%20automated%20calendar%20booking%2C%20voice-note%20replies%20%26%20Google%20review%20booster%0ASimple%20monthly%20GBP%20bank%20transfer%20invoice%20or%20Skrill%20%E2%80%94%20no%20long%20lock-in.%0A%0AWorth%205%20minutes%20on%20WhatsApp%2C%20or%20shall%20I%20tweak%20anything%20on%20the%20preview%3F%0A%0ABest%2C%0ASam%20%E2%80%94%20AI%20Vanguard%20(https%3A%2F%2Faivanguardd.com)%0A%0A---%0AOne-click%20opt-out%3A%20Reply%20%22STOP%22%20or%20visit%20https%3A%2F%2Faivanguardd.com%2Fopt-out%3Fslug%3Ddublin-spark-electrical-ltd%20and%20we%20will%20permanently%20suppress%20your%20details%20immediately.%0AUK%20GDPR%20Article%2014%20Notice%3A%20AI%20Vanguard%20(https%3A%2F%2Faivanguardd.com%2C%20contact%3A%20samukeliso.mayabane%40gmail.com)%20collected%20your%20corporate%20business%20contact%20details%20from%20public%20UK%2FIE%20trade%20listings%20and%20Companies%20House%20records%20under%20Legitimate%20Interests%20(UK%20GDPR%20Art.%206(1)(f)%20%26%20UK%20PECR%20Reg.%2022%20corporate%20subscriber%20rules)%20to%20share%20a%20relevant%20B2B%20website%20demo%20for%20Dublin%20Spark%20Electrical%20Ltd.%20You%20have%20the%20right%20to%20object%2C%20request%20erasure%2C%20or%20opt%20out%20at%20any%20time%20with%20zero%20follow-up.",
+      "gdprArt14Notice": "UK GDPR Article 14 Notice: AI Vanguard (https://aivanguardd.com, contact: samukeliso.mayabane@gmail.com) collected your corporate business contact details from public UK/IE trade listings and Companies House records under Legitimate Interests (UK GDPR Art. 6(1)(f) & UK PECR Reg. 22 corporate subscriber rules) to share a relevant B2B website demo for Dublin Spark Electrical Ltd. You have the right to object, request erasure, or opt out at any time with zero follow-up.",
+      "optOutLine": "One-click opt-out: Reply \"STOP\" or visit https://aivanguardd.com/opt-out?slug=dublin-spark-electrical-ltd and we will permanently suppress your details immediately.",
+      "optOutUrl": "https://aivanguardd.com/opt-out?slug=dublin-spark-electrical-ltd",
+      "lawfulBasis": "UK_PECR_CORPORATE_SUBSCRIBER_LEGITIMATE_INTEREST"
+    },
+    "emailBlockedReason": null,
+    "followUpSequence": [
+      {
+        "day": 0,
+        "label": "Day 0 — Live Preview Drop",
+        "channel": "b2b_email_or_facebook_dm",
+        "message": "Hi Dublin Spark Electrical Ltd team — noticed you've got strong local reviews in Dublin but no standalone website yet. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 electrical services jobs while you're on the tools:\nhttps://aivanguardd.com/sites/dublin-spark-electrical-ltd\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=dublin-spark-electrical-ltd\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?"
+      },
+      {
+        "day": 3,
+        "label": "Day 3 — Quick Check-In",
+        "channel": "whatsapp_or_instagram_dm",
+        "message": "Hey Dublin Spark Electrical Ltd, just bumping the live preview I made for your Dublin electrical services jobs in case you were flat out on site: https://aivanguardd.com/sites/dublin-spark-electrical-ltd Takes 30 seconds to tap through on your phone. Want me to swap any services or £ prices on it?"
+      },
+      {
+        "day": 7,
+        "label": "Day 7 — Final Friendly Close",
+        "channel": "facebook_dm_hitl",
+        "message": "Last message from me on this one — I'll keep your Dublin Spark Electrical Ltd preview link live here (https://aivanguardd.com/sites/dublin-spark-electrical-ltd) and the 150-template studio here (https://aivanguardd.com/studio?slug=dublin-spark-electrical-ltd) if you ever get tired of missing calls while on the tools. All the best with the jobs this week!"
+      }
+    ],
+    "draftedAt": "2026-12-04T08:41:23.765Z"
+  },
+  {
+    "id": "outbox-steel-city-slate-and-flat-roofing-ltd",
+    "leadId": "fix-sheffield-roofing-07",
+    "slug": "steel-city-slate-and-flat-roofing-ltd",
+    "businessName": "Steel City Slate & Flat Roofing Ltd",
+    "trade": "Roofing & Guttering",
+    "city": "Sheffield",
+    "entityType": "corporate_ltd",
+    "pecrEmailPermitted": true,
+    "estimatedAnnualGbp": 215500,
+    "gapScore": 100,
+    "previewUrl": "https://aivanguardd.com/sites/steel-city-slate-and-flat-roofing-ltd",
+    "studioUrl": "https://aivanguardd.com/studio?slug=steel-city-slate-and-flat-roofing-ltd",
+    "status": "queued",
+    "facebookDm": "Hi Steel City Slate & Flat Roofing Ltd team — noticed you've got strong local reviews in Sheffield but no standalone website yet. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 roofing jobs while you're on the tools:\nhttps://aivanguardd.com/sites/steel-city-slate-and-flat-roofing-ltd\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=steel-city-slate-and-flat-roofing-ltd\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?",
+    "facebookDeepLink": "https://m.me/steelcityroofing",
+    "instagramDm": "Hey Steel City Slate & Flat Roofing Ltd — put together a quick live demo site + 24/7 missed-call AI helper for your Sheffield roofing jobs: https://aivanguardd.com/sites/steel-city-slate-and-flat-roofing-ltd (you can test-drive 150 styles in our studio too: https://aivanguardd.com/studio?slug=steel-city-slate-and-flat-roofing-ltd). Built for trades at £149/mo — happy to tweak anything if you like it.",
+    "instagramDeepLink": "https://ig.me/m/steelcityslate",
+    "whatsappMsg": "Hi Steel City Slate & Flat Roofing Ltd, quick one — noticed you've got strong local reviews in Sheffield but no standalone website yet, so I built a free live preview website + 24/7 AI receptionist for your Sheffield jobs: https://aivanguardd.com/sites/steel-city-slate-and-flat-roofing-ltd\nTry the chat box on the page — it quotes rough £ prices and catches leads when you can't answer the phone.\nWant to change the style? Pick from 150 templates here: https://aivanguardd.com/studio?slug=steel-city-slate-and-flat-roofing-ltd\nIf you'd like it live on your own domain, it's £149/mo (£0 setup). No worries if not — just reply STOP and I won't message again.",
+    "whatsappDeepLink": "https://wa.me/447700900503?text=Hi%20Steel%20City%20Slate%20%26%20Flat%20Roofing%20Ltd%2C%20quick%20one%20%E2%80%94%20noticed%20you've%20got%20strong%20local%20reviews%20in%20Sheffield%20but%20no%20standalone%20website%20yet%2C%20so%20I%20built%20a%20free%20live%20preview%20website%20%2B%2024%2F7%20AI%20receptionist%20for%20your%20Sheffield%20jobs%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Fsteel-city-slate-and-flat-roofing-ltd%0ATry%20the%20chat%20box%20on%20the%20page%20%E2%80%94%20it%20quotes%20rough%20%C2%A3%20prices%20and%20catches%20leads%20when%20you%20can't%20answer%20the%20phone.%0AWant%20to%20change%20the%20style%3F%20Pick%20from%20150%20templates%20here%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Dsteel-city-slate-and-flat-roofing-ltd%0AIf%20you'd%20like%20it%20live%20on%20your%20own%20domain%2C%20it's%20%C2%A3149%2Fmo%20(%C2%A30%20setup).%20No%20worries%20if%20not%20%E2%80%94%20just%20reply%20STOP%20and%20I%20won't%20message%20again.",
+    "b2bEmail": {
+      "to": "quotes@steelcityroofing.co.uk",
+      "subject": "Built a free live site + 24/7 AI receptionist preview for Steel City Slate & Flat Roofing Ltd",
+      "body": "Hi team at Steel City Slate & Flat Roofing Ltd,\n\nI noticed you've got strong local reviews in Sheffield but no standalone website yet. Most busy Sheffield roofing firms miss 4–6 calls a week while on a job — each one worth £250–£900.\n\nRather than send a sales pitch, I built a live working preview for Steel City Slate & Flat Roofing Ltd so you can test it yourself:\n• Live Preview: https://aivanguardd.com/sites/steel-city-slate-and-flat-roofing-ltd\n• Customize across 150 Trade Templates: https://aivanguardd.com/studio?slug=steel-city-slate-and-flat-roofing-ltd\n\nTry typing an emergency job into the chat widget on the preview page — that's the 24/7 AI receptionist that answers customers, checks postcodes, gives rough £ guide prices, and texts you the booking.\n\nIf you want us to put it live on your own domain:\n• Starter: £149/mo (£0 setup) — Live trade website + 24/7 web & WhatsApp AI receptionist\n• Growth: £249/mo — Adds automated calendar booking, voice-note replies & Google review booster\nSimple monthly GBP bank transfer invoice or Skrill — no long lock-in.\n\nWorth 5 minutes on WhatsApp, or shall I tweak anything on the preview?\n\nBest,\nSam — AI Vanguard (https://aivanguardd.com)\n\n---\nOne-click opt-out: Reply \"STOP\" or visit https://aivanguardd.com/opt-out?slug=steel-city-slate-and-flat-roofing-ltd and we will permanently suppress your details immediately.\nUK GDPR Article 14 Notice: AI Vanguard (https://aivanguardd.com, contact: samukeliso.mayabane@gmail.com) collected your corporate business contact details from public UK/IE trade listings and Companies House records under Legitimate Interests (UK GDPR Art. 6(1)(f) & UK PECR Reg. 22 corporate subscriber rules) to share a relevant B2B website demo for Steel City Slate & Flat Roofing Ltd. You have the right to object, request erasure, or opt out at any time with zero follow-up.",
+      "mailtoLink": "mailto:quotes%40steelcityroofing.co.uk?subject=Built%20a%20free%20live%20site%20%2B%2024%2F7%20AI%20receptionist%20preview%20for%20Steel%20City%20Slate%20%26%20Flat%20Roofing%20Ltd&body=Hi%20team%20at%20Steel%20City%20Slate%20%26%20Flat%20Roofing%20Ltd%2C%0A%0AI%20noticed%20you've%20got%20strong%20local%20reviews%20in%20Sheffield%20but%20no%20standalone%20website%20yet.%20Most%20busy%20Sheffield%20roofing%20firms%20miss%204%E2%80%936%20calls%20a%20week%20while%20on%20a%20job%20%E2%80%94%20each%20one%20worth%20%C2%A3250%E2%80%93%C2%A3900.%0A%0ARather%20than%20send%20a%20sales%20pitch%2C%20I%20built%20a%20live%20working%20preview%20for%20Steel%20City%20Slate%20%26%20Flat%20Roofing%20Ltd%20so%20you%20can%20test%20it%20yourself%3A%0A%E2%80%A2%20Live%20Preview%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Fsteel-city-slate-and-flat-roofing-ltd%0A%E2%80%A2%20Customize%20across%20150%20Trade%20Templates%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Dsteel-city-slate-and-flat-roofing-ltd%0A%0ATry%20typing%20an%20emergency%20job%20into%20the%20chat%20widget%20on%20the%20preview%20page%20%E2%80%94%20that's%20the%2024%2F7%20AI%20receptionist%20that%20answers%20customers%2C%20checks%20postcodes%2C%20gives%20rough%20%C2%A3%20guide%20prices%2C%20and%20texts%20you%20the%20booking.%0A%0AIf%20you%20want%20us%20to%20put%20it%20live%20on%20your%20own%20domain%3A%0A%E2%80%A2%20Starter%3A%20%C2%A3149%2Fmo%20(%C2%A30%20setup)%20%E2%80%94%20Live%20trade%20website%20%2B%2024%2F7%20web%20%26%20WhatsApp%20AI%20receptionist%0A%E2%80%A2%20Growth%3A%20%C2%A3249%2Fmo%20%E2%80%94%20Adds%20automated%20calendar%20booking%2C%20voice-note%20replies%20%26%20Google%20review%20booster%0ASimple%20monthly%20GBP%20bank%20transfer%20invoice%20or%20Skrill%20%E2%80%94%20no%20long%20lock-in.%0A%0AWorth%205%20minutes%20on%20WhatsApp%2C%20or%20shall%20I%20tweak%20anything%20on%20the%20preview%3F%0A%0ABest%2C%0ASam%20%E2%80%94%20AI%20Vanguard%20(https%3A%2F%2Faivanguardd.com)%0A%0A---%0AOne-click%20opt-out%3A%20Reply%20%22STOP%22%20or%20visit%20https%3A%2F%2Faivanguardd.com%2Fopt-out%3Fslug%3Dsteel-city-slate-and-flat-roofing-ltd%20and%20we%20will%20permanently%20suppress%20your%20details%20immediately.%0AUK%20GDPR%20Article%2014%20Notice%3A%20AI%20Vanguard%20(https%3A%2F%2Faivanguardd.com%2C%20contact%3A%20samukeliso.mayabane%40gmail.com)%20collected%20your%20corporate%20business%20contact%20details%20from%20public%20UK%2FIE%20trade%20listings%20and%20Companies%20House%20records%20under%20Legitimate%20Interests%20(UK%20GDPR%20Art.%206(1)(f)%20%26%20UK%20PECR%20Reg.%2022%20corporate%20subscriber%20rules)%20to%20share%20a%20relevant%20B2B%20website%20demo%20for%20Steel%20City%20Slate%20%26%20Flat%20Roofing%20Ltd.%20You%20have%20the%20right%20to%20object%2C%20request%20erasure%2C%20or%20opt%20out%20at%20any%20time%20with%20zero%20follow-up.",
+      "gdprArt14Notice": "UK GDPR Article 14 Notice: AI Vanguard (https://aivanguardd.com, contact: samukeliso.mayabane@gmail.com) collected your corporate business contact details from public UK/IE trade listings and Companies House records under Legitimate Interests (UK GDPR Art. 6(1)(f) & UK PECR Reg. 22 corporate subscriber rules) to share a relevant B2B website demo for Steel City Slate & Flat Roofing Ltd. You have the right to object, request erasure, or opt out at any time with zero follow-up.",
+      "optOutLine": "One-click opt-out: Reply \"STOP\" or visit https://aivanguardd.com/opt-out?slug=steel-city-slate-and-flat-roofing-ltd and we will permanently suppress your details immediately.",
+      "optOutUrl": "https://aivanguardd.com/opt-out?slug=steel-city-slate-and-flat-roofing-ltd",
+      "lawfulBasis": "UK_PECR_CORPORATE_SUBSCRIBER_LEGITIMATE_INTEREST"
+    },
+    "emailBlockedReason": null,
+    "followUpSequence": [
+      {
+        "day": 0,
+        "label": "Day 0 — Live Preview Drop",
+        "channel": "b2b_email_or_facebook_dm",
+        "message": "Hi Steel City Slate & Flat Roofing Ltd team — noticed you've got strong local reviews in Sheffield but no standalone website yet. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 roofing jobs while you're on the tools:\nhttps://aivanguardd.com/sites/steel-city-slate-and-flat-roofing-ltd\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=steel-city-slate-and-flat-roofing-ltd\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?"
+      },
+      {
+        "day": 3,
+        "label": "Day 3 — Quick Check-In",
+        "channel": "whatsapp_or_instagram_dm",
+        "message": "Hey Steel City Slate & Flat Roofing Ltd, just bumping the live preview I made for your Sheffield roofing jobs in case you were flat out on site: https://aivanguardd.com/sites/steel-city-slate-and-flat-roofing-ltd Takes 30 seconds to tap through on your phone. Want me to swap any services or £ prices on it?"
+      },
+      {
+        "day": 7,
+        "label": "Day 7 — Final Friendly Close",
+        "channel": "facebook_dm_hitl",
+        "message": "Last message from me on this one — I'll keep your Steel City Slate & Flat Roofing Ltd preview link live here (https://aivanguardd.com/sites/steel-city-slate-and-flat-roofing-ltd) and the 150-template studio here (https://aivanguardd.com/studio?slug=steel-city-slate-and-flat-roofing-ltd) if you ever get tired of missing calls while on the tools. All the best with the jobs this week!"
+      }
+    ],
+    "draftedAt": "2026-12-04T08:41:23.765Z"
+  },
+  {
+    "id": "outbox-leeds-rapid-plumbing-and-gas",
+    "leadId": "fix-leeds-plumbing-04",
+    "slug": "leeds-rapid-plumbing-and-gas",
+    "businessName": "Leeds Rapid Plumbing & Gas",
+    "trade": "Plumbing & Heating",
+    "city": "Leeds",
+    "entityType": "sole_trader",
+    "pecrEmailPermitted": false,
+    "estimatedAnnualGbp": 89500,
+    "gapScore": 100,
+    "previewUrl": "https://aivanguardd.com/sites/leeds-rapid-plumbing-and-gas",
+    "studioUrl": "https://aivanguardd.com/studio?slug=leeds-rapid-plumbing-and-gas",
+    "status": "queued",
+    "facebookDm": "Hi Leeds Rapid Plumbing & Gas team — noticed you've got strong local reviews in Leeds but no standalone website yet. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 plumbing jobs while you're on the tools:\nhttps://aivanguardd.com/sites/leeds-rapid-plumbing-and-gas\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=leeds-rapid-plumbing-and-gas\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?",
+    "facebookDeepLink": "https://m.me/leedsrapidplumbing",
+    "instagramDm": "Hey Leeds Rapid Plumbing & Gas — put together a quick live demo site + 24/7 missed-call AI helper for your Leeds plumbing jobs: https://aivanguardd.com/sites/leeds-rapid-plumbing-and-gas (you can test-drive 150 styles in our studio too: https://aivanguardd.com/studio?slug=leeds-rapid-plumbing-and-gas). Built for trades at £149/mo — happy to tweak anything if you like it.",
+    "instagramDeepLink": "https://ig.me/m/leedsrapidplumbing",
+    "whatsappMsg": "Hi Leeds Rapid Plumbing & Gas, quick one — noticed you've got strong local reviews in Leeds but no standalone website yet, so I built a free live preview website + 24/7 AI receptionist for your Leeds jobs: https://aivanguardd.com/sites/leeds-rapid-plumbing-and-gas\nTry the chat box on the page — it quotes rough £ prices and catches leads when you can't answer the phone.\nWant to change the style? Pick from 150 templates here: https://aivanguardd.com/studio?slug=leeds-rapid-plumbing-and-gas\nIf you'd like it live on your own domain, it's £149/mo (£0 setup). No worries if not — just reply STOP and I won't message again.",
+    "whatsappDeepLink": "https://wa.me/447700900312?text=Hi%20Leeds%20Rapid%20Plumbing%20%26%20Gas%2C%20quick%20one%20%E2%80%94%20noticed%20you've%20got%20strong%20local%20reviews%20in%20Leeds%20but%20no%20standalone%20website%20yet%2C%20so%20I%20built%20a%20free%20live%20preview%20website%20%2B%2024%2F7%20AI%20receptionist%20for%20your%20Leeds%20jobs%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Fleeds-rapid-plumbing-and-gas%0ATry%20the%20chat%20box%20on%20the%20page%20%E2%80%94%20it%20quotes%20rough%20%C2%A3%20prices%20and%20catches%20leads%20when%20you%20can't%20answer%20the%20phone.%0AWant%20to%20change%20the%20style%3F%20Pick%20from%20150%20templates%20here%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Dleeds-rapid-plumbing-and-gas%0AIf%20you'd%20like%20it%20live%20on%20your%20own%20domain%2C%20it's%20%C2%A3149%2Fmo%20(%C2%A30%20setup).%20No%20worries%20if%20not%20%E2%80%94%20just%20reply%20STOP%20and%20I%20won't%20message%20again.",
+    "b2bEmail": null,
+    "emailBlockedReason": "PECR_SOLE_TRADER_PROTECTION",
+    "followUpSequence": [
+      {
+        "day": 0,
+        "label": "Day 0 — Live Preview Drop",
+        "channel": "facebook_dm_hitl",
+        "message": "Hi Leeds Rapid Plumbing & Gas team — noticed you've got strong local reviews in Leeds but no standalone website yet. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 plumbing jobs while you're on the tools:\nhttps://aivanguardd.com/sites/leeds-rapid-plumbing-and-gas\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=leeds-rapid-plumbing-and-gas\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?"
+      },
+      {
+        "day": 3,
+        "label": "Day 3 — Quick Check-In",
+        "channel": "whatsapp_or_instagram_dm",
+        "message": "Hey Leeds Rapid Plumbing & Gas, just bumping the live preview I made for your Leeds plumbing jobs in case you were flat out on site: https://aivanguardd.com/sites/leeds-rapid-plumbing-and-gas Takes 30 seconds to tap through on your phone. Want me to swap any services or £ prices on it?"
+      },
+      {
+        "day": 7,
+        "label": "Day 7 — Final Friendly Close",
+        "channel": "facebook_dm_hitl",
+        "message": "Last message from me on this one — I'll keep your Leeds Rapid Plumbing & Gas preview link live here (https://aivanguardd.com/sites/leeds-rapid-plumbing-and-gas) and the 150-template studio here (https://aivanguardd.com/studio?slug=leeds-rapid-plumbing-and-gas) if you ever get tired of missing calls while on the tools. All the best with the jobs this week!"
+      }
+    ],
+    "draftedAt": "2026-12-04T08:41:23.765Z"
+  },
+  {
+    "id": "outbox-clyde-valley-rewire-and-electrical-ltd",
+    "leadId": "fix-glasgow-electrical-06",
+    "slug": "clyde-valley-rewire-and-electrical-ltd",
+    "businessName": "Clyde Valley Rewire & Electrical Ltd",
+    "trade": "Electrical Services",
+    "city": "Glasgow",
+    "entityType": "corporate_ltd",
+    "pecrEmailPermitted": true,
+    "estimatedAnnualGbp": 254500,
+    "gapScore": 90,
+    "previewUrl": "https://aivanguardd.com/sites/clyde-valley-rewire-and-electrical-ltd",
+    "studioUrl": "https://aivanguardd.com/studio?slug=clyde-valley-rewire-and-electrical-ltd",
+    "status": "queued",
+    "facebookDm": "Hi Clyde Valley Rewire & Electrical Ltd team — saw you're running everything off your Facebook page in Glasgow without your own site. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 electrical services jobs while you're on the tools:\nhttps://aivanguardd.com/sites/clyde-valley-rewire-and-electrical-ltd\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=clyde-valley-rewire-and-electrical-ltd\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?",
+    "facebookDeepLink": "https://m.me/clydevalleyelectrical",
+    "instagramDm": "Hey Clyde Valley Rewire & Electrical Ltd — put together a quick live demo site + 24/7 missed-call AI helper for your Glasgow electrical services jobs: https://aivanguardd.com/sites/clyde-valley-rewire-and-electrical-ltd (you can test-drive 150 styles in our studio too: https://aivanguardd.com/studio?slug=clyde-valley-rewire-and-electrical-ltd). Built for trades at £149/mo — happy to tweak anything if you like it.",
+    "instagramDeepLink": "https://ig.me/m/clydevalleyelectrical",
+    "whatsappMsg": "Hi Clyde Valley Rewire & Electrical Ltd, quick one — saw you're running everything off your Facebook page in Glasgow without your own site, so I built a free live preview website + 24/7 AI receptionist for your Glasgow jobs: https://aivanguardd.com/sites/clyde-valley-rewire-and-electrical-ltd\nTry the chat box on the page — it quotes rough £ prices and catches leads when you can't answer the phone.\nWant to change the style? Pick from 150 templates here: https://aivanguardd.com/studio?slug=clyde-valley-rewire-and-electrical-ltd\nIf you'd like it live on your own domain, it's £149/mo (£0 setup). No worries if not — just reply STOP and I won't message again.",
+    "whatsappDeepLink": "https://wa.me/447700900629?text=Hi%20Clyde%20Valley%20Rewire%20%26%20Electrical%20Ltd%2C%20quick%20one%20%E2%80%94%20saw%20you're%20running%20everything%20off%20your%20Facebook%20page%20in%20Glasgow%20without%20your%20own%20site%2C%20so%20I%20built%20a%20free%20live%20preview%20website%20%2B%2024%2F7%20AI%20receptionist%20for%20your%20Glasgow%20jobs%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Fclyde-valley-rewire-and-electrical-ltd%0ATry%20the%20chat%20box%20on%20the%20page%20%E2%80%94%20it%20quotes%20rough%20%C2%A3%20prices%20and%20catches%20leads%20when%20you%20can't%20answer%20the%20phone.%0AWant%20to%20change%20the%20style%3F%20Pick%20from%20150%20templates%20here%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Dclyde-valley-rewire-and-electrical-ltd%0AIf%20you'd%20like%20it%20live%20on%20your%20own%20domain%2C%20it's%20%C2%A3149%2Fmo%20(%C2%A30%20setup).%20No%20worries%20if%20not%20%E2%80%94%20just%20reply%20STOP%20and%20I%20won't%20message%20again.",
+    "b2bEmail": {
+      "to": "enquiries@clydevalleyelectrical.co.uk",
+      "subject": "Built a free live site + 24/7 AI receptionist preview for Clyde Valley Rewire & Electrical Ltd",
+      "body": "Hi team at Clyde Valley Rewire & Electrical Ltd,\n\nI saw you're running everything off your Facebook page in Glasgow without your own site. Most busy Glasgow electrical services firms miss 4–6 calls a week while on a job — each one worth £250–£900.\n\nRather than send a sales pitch, I built a live working preview for Clyde Valley Rewire & Electrical Ltd so you can test it yourself:\n• Live Preview: https://aivanguardd.com/sites/clyde-valley-rewire-and-electrical-ltd\n• Customize across 150 Trade Templates: https://aivanguardd.com/studio?slug=clyde-valley-rewire-and-electrical-ltd\n\nTry typing an emergency job into the chat widget on the preview page — that's the 24/7 AI receptionist that answers customers, checks postcodes, gives rough £ guide prices, and texts you the booking.\n\nIf you want us to put it live on your own domain:\n• Starter: £149/mo (£0 setup) — Live trade website + 24/7 web & WhatsApp AI receptionist\n• Growth: £249/mo — Adds automated calendar booking, voice-note replies & Google review booster\nSimple monthly GBP bank transfer invoice or Skrill — no long lock-in.\n\nWorth 5 minutes on WhatsApp, or shall I tweak anything on the preview?\n\nBest,\nSam — AI Vanguard (https://aivanguardd.com)\n\n---\nOne-click opt-out: Reply \"STOP\" or visit https://aivanguardd.com/opt-out?slug=clyde-valley-rewire-and-electrical-ltd and we will permanently suppress your details immediately.\nUK GDPR Article 14 Notice: AI Vanguard (https://aivanguardd.com, contact: samukeliso.mayabane@gmail.com) collected your corporate business contact details from public UK/IE trade listings and Companies House records under Legitimate Interests (UK GDPR Art. 6(1)(f) & UK PECR Reg. 22 corporate subscriber rules) to share a relevant B2B website demo for Clyde Valley Rewire & Electrical Ltd. You have the right to object, request erasure, or opt out at any time with zero follow-up.",
+      "mailtoLink": "mailto:enquiries%40clydevalleyelectrical.co.uk?subject=Built%20a%20free%20live%20site%20%2B%2024%2F7%20AI%20receptionist%20preview%20for%20Clyde%20Valley%20Rewire%20%26%20Electrical%20Ltd&body=Hi%20team%20at%20Clyde%20Valley%20Rewire%20%26%20Electrical%20Ltd%2C%0A%0AI%20saw%20you're%20running%20everything%20off%20your%20Facebook%20page%20in%20Glasgow%20without%20your%20own%20site.%20Most%20busy%20Glasgow%20electrical%20services%20firms%20miss%204%E2%80%936%20calls%20a%20week%20while%20on%20a%20job%20%E2%80%94%20each%20one%20worth%20%C2%A3250%E2%80%93%C2%A3900.%0A%0ARather%20than%20send%20a%20sales%20pitch%2C%20I%20built%20a%20live%20working%20preview%20for%20Clyde%20Valley%20Rewire%20%26%20Electrical%20Ltd%20so%20you%20can%20test%20it%20yourself%3A%0A%E2%80%A2%20Live%20Preview%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Fclyde-valley-rewire-and-electrical-ltd%0A%E2%80%A2%20Customize%20across%20150%20Trade%20Templates%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Dclyde-valley-rewire-and-electrical-ltd%0A%0ATry%20typing%20an%20emergency%20job%20into%20the%20chat%20widget%20on%20the%20preview%20page%20%E2%80%94%20that's%20the%2024%2F7%20AI%20receptionist%20that%20answers%20customers%2C%20checks%20postcodes%2C%20gives%20rough%20%C2%A3%20guide%20prices%2C%20and%20texts%20you%20the%20booking.%0A%0AIf%20you%20want%20us%20to%20put%20it%20live%20on%20your%20own%20domain%3A%0A%E2%80%A2%20Starter%3A%20%C2%A3149%2Fmo%20(%C2%A30%20setup)%20%E2%80%94%20Live%20trade%20website%20%2B%2024%2F7%20web%20%26%20WhatsApp%20AI%20receptionist%0A%E2%80%A2%20Growth%3A%20%C2%A3249%2Fmo%20%E2%80%94%20Adds%20automated%20calendar%20booking%2C%20voice-note%20replies%20%26%20Google%20review%20booster%0ASimple%20monthly%20GBP%20bank%20transfer%20invoice%20or%20Skrill%20%E2%80%94%20no%20long%20lock-in.%0A%0AWorth%205%20minutes%20on%20WhatsApp%2C%20or%20shall%20I%20tweak%20anything%20on%20the%20preview%3F%0A%0ABest%2C%0ASam%20%E2%80%94%20AI%20Vanguard%20(https%3A%2F%2Faivanguardd.com)%0A%0A---%0AOne-click%20opt-out%3A%20Reply%20%22STOP%22%20or%20visit%20https%3A%2F%2Faivanguardd.com%2Fopt-out%3Fslug%3Dclyde-valley-rewire-and-electrical-ltd%20and%20we%20will%20permanently%20suppress%20your%20details%20immediately.%0AUK%20GDPR%20Article%2014%20Notice%3A%20AI%20Vanguard%20(https%3A%2F%2Faivanguardd.com%2C%20contact%3A%20samukeliso.mayabane%40gmail.com)%20collected%20your%20corporate%20business%20contact%20details%20from%20public%20UK%2FIE%20trade%20listings%20and%20Companies%20House%20records%20under%20Legitimate%20Interests%20(UK%20GDPR%20Art.%206(1)(f)%20%26%20UK%20PECR%20Reg.%2022%20corporate%20subscriber%20rules)%20to%20share%20a%20relevant%20B2B%20website%20demo%20for%20Clyde%20Valley%20Rewire%20%26%20Electrical%20Ltd.%20You%20have%20the%20right%20to%20object%2C%20request%20erasure%2C%20or%20opt%20out%20at%20any%20time%20with%20zero%20follow-up.",
+      "gdprArt14Notice": "UK GDPR Article 14 Notice: AI Vanguard (https://aivanguardd.com, contact: samukeliso.mayabane@gmail.com) collected your corporate business contact details from public UK/IE trade listings and Companies House records under Legitimate Interests (UK GDPR Art. 6(1)(f) & UK PECR Reg. 22 corporate subscriber rules) to share a relevant B2B website demo for Clyde Valley Rewire & Electrical Ltd. You have the right to object, request erasure, or opt out at any time with zero follow-up.",
+      "optOutLine": "One-click opt-out: Reply \"STOP\" or visit https://aivanguardd.com/opt-out?slug=clyde-valley-rewire-and-electrical-ltd and we will permanently suppress your details immediately.",
+      "optOutUrl": "https://aivanguardd.com/opt-out?slug=clyde-valley-rewire-and-electrical-ltd",
+      "lawfulBasis": "UK_PECR_CORPORATE_SUBSCRIBER_LEGITIMATE_INTEREST"
+    },
+    "emailBlockedReason": null,
+    "followUpSequence": [
+      {
+        "day": 0,
+        "label": "Day 0 — Live Preview Drop",
+        "channel": "b2b_email_or_facebook_dm",
+        "message": "Hi Clyde Valley Rewire & Electrical Ltd team — saw you're running everything off your Facebook page in Glasgow without your own site. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 electrical services jobs while you're on the tools:\nhttps://aivanguardd.com/sites/clyde-valley-rewire-and-electrical-ltd\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=clyde-valley-rewire-and-electrical-ltd\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?"
+      },
+      {
+        "day": 3,
+        "label": "Day 3 — Quick Check-In",
+        "channel": "whatsapp_or_instagram_dm",
+        "message": "Hey Clyde Valley Rewire & Electrical Ltd, just bumping the live preview I made for your Glasgow electrical services jobs in case you were flat out on site: https://aivanguardd.com/sites/clyde-valley-rewire-and-electrical-ltd Takes 30 seconds to tap through on your phone. Want me to swap any services or £ prices on it?"
+      },
+      {
+        "day": 7,
+        "label": "Day 7 — Final Friendly Close",
+        "channel": "facebook_dm_hitl",
+        "message": "Last message from me on this one — I'll keep your Clyde Valley Rewire & Electrical Ltd preview link live here (https://aivanguardd.com/sites/clyde-valley-rewire-and-electrical-ltd) and the 150-template studio here (https://aivanguardd.com/studio?slug=clyde-valley-rewire-and-electrical-ltd) if you ever get tired of missing calls while on the tools. All the best with the jobs this week!"
+      }
+    ],
+    "draftedAt": "2026-12-04T08:41:23.765Z"
+  },
+  {
+    "id": "outbox-manchester-boiler-and-heating-ltd",
+    "leadId": "fix-manchester-plumbing-01",
+    "slug": "manchester-boiler-and-heating-ltd",
+    "businessName": "Manchester Boiler & Heating Ltd",
+    "trade": "Plumbing & Heating",
+    "city": "Manchester",
+    "entityType": "corporate_ltd",
+    "pecrEmailPermitted": true,
+    "estimatedAnnualGbp": 231000,
+    "gapScore": 90,
+    "previewUrl": "https://aivanguardd.com/sites/manchester-boiler-and-heating-ltd",
+    "studioUrl": "https://aivanguardd.com/studio?slug=manchester-boiler-and-heating-ltd",
+    "status": "queued",
+    "facebookDm": "Hi Manchester Boiler & Heating Ltd team — saw you're running everything off your Facebook page in Manchester without your own site. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 plumbing jobs while you're on the tools:\nhttps://aivanguardd.com/sites/manchester-boiler-and-heating-ltd\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=manchester-boiler-and-heating-ltd\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?",
+    "facebookDeepLink": "https://m.me/manchesterboilerheating",
+    "instagramDm": "Hey Manchester Boiler & Heating Ltd — put together a quick live demo site + 24/7 missed-call AI helper for your Manchester plumbing jobs: https://aivanguardd.com/sites/manchester-boiler-and-heating-ltd (you can test-drive 150 styles in our studio too: https://aivanguardd.com/studio?slug=manchester-boiler-and-heating-ltd). Built for trades at £149/mo — happy to tweak anything if you like it.",
+    "instagramDeepLink": "https://ig.me/m/manchesterboilerheating",
+    "whatsappMsg": "Hi Manchester Boiler & Heating Ltd, quick one — saw you're running everything off your Facebook page in Manchester without your own site, so I built a free live preview website + 24/7 AI receptionist for your Manchester jobs: https://aivanguardd.com/sites/manchester-boiler-and-heating-ltd\nTry the chat box on the page — it quotes rough £ prices and catches leads when you can't answer the phone.\nWant to change the style? Pick from 150 templates here: https://aivanguardd.com/studio?slug=manchester-boiler-and-heating-ltd\nIf you'd like it live on your own domain, it's £149/mo (£0 setup). No worries if not — just reply STOP and I won't message again.",
+    "whatsappDeepLink": "https://wa.me/447700900421?text=Hi%20Manchester%20Boiler%20%26%20Heating%20Ltd%2C%20quick%20one%20%E2%80%94%20saw%20you're%20running%20everything%20off%20your%20Facebook%20page%20in%20Manchester%20without%20your%20own%20site%2C%20so%20I%20built%20a%20free%20live%20preview%20website%20%2B%2024%2F7%20AI%20receptionist%20for%20your%20Manchester%20jobs%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Fmanchester-boiler-and-heating-ltd%0ATry%20the%20chat%20box%20on%20the%20page%20%E2%80%94%20it%20quotes%20rough%20%C2%A3%20prices%20and%20catches%20leads%20when%20you%20can't%20answer%20the%20phone.%0AWant%20to%20change%20the%20style%3F%20Pick%20from%20150%20templates%20here%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Dmanchester-boiler-and-heating-ltd%0AIf%20you'd%20like%20it%20live%20on%20your%20own%20domain%2C%20it's%20%C2%A3149%2Fmo%20(%C2%A30%20setup).%20No%20worries%20if%20not%20%E2%80%94%20just%20reply%20STOP%20and%20I%20won't%20message%20again.",
+    "b2bEmail": {
+      "to": "bookings@manchesterboilerheating.co.uk",
+      "subject": "Built a free live site + 24/7 AI receptionist preview for Manchester Boiler & Heating Ltd",
+      "body": "Hi team at Manchester Boiler & Heating Ltd,\n\nI saw you're running everything off your Facebook page in Manchester without your own site. Most busy Manchester plumbing firms miss 4–6 calls a week while on a job — each one worth £250–£900.\n\nRather than send a sales pitch, I built a live working preview for Manchester Boiler & Heating Ltd so you can test it yourself:\n• Live Preview: https://aivanguardd.com/sites/manchester-boiler-and-heating-ltd\n• Customize across 150 Trade Templates: https://aivanguardd.com/studio?slug=manchester-boiler-and-heating-ltd\n\nTry typing an emergency job into the chat widget on the preview page — that's the 24/7 AI receptionist that answers customers, checks postcodes, gives rough £ guide prices, and texts you the booking.\n\nIf you want us to put it live on your own domain:\n• Starter: £149/mo (£0 setup) — Live trade website + 24/7 web & WhatsApp AI receptionist\n• Growth: £249/mo — Adds automated calendar booking, voice-note replies & Google review booster\nSimple monthly GBP bank transfer invoice or Skrill — no long lock-in.\n\nWorth 5 minutes on WhatsApp, or shall I tweak anything on the preview?\n\nBest,\nSam — AI Vanguard (https://aivanguardd.com)\n\n---\nOne-click opt-out: Reply \"STOP\" or visit https://aivanguardd.com/opt-out?slug=manchester-boiler-and-heating-ltd and we will permanently suppress your details immediately.\nUK GDPR Article 14 Notice: AI Vanguard (https://aivanguardd.com, contact: samukeliso.mayabane@gmail.com) collected your corporate business contact details from public UK/IE trade listings and Companies House records under Legitimate Interests (UK GDPR Art. 6(1)(f) & UK PECR Reg. 22 corporate subscriber rules) to share a relevant B2B website demo for Manchester Boiler & Heating Ltd. You have the right to object, request erasure, or opt out at any time with zero follow-up.",
+      "mailtoLink": "mailto:bookings%40manchesterboilerheating.co.uk?subject=Built%20a%20free%20live%20site%20%2B%2024%2F7%20AI%20receptionist%20preview%20for%20Manchester%20Boiler%20%26%20Heating%20Ltd&body=Hi%20team%20at%20Manchester%20Boiler%20%26%20Heating%20Ltd%2C%0A%0AI%20saw%20you're%20running%20everything%20off%20your%20Facebook%20page%20in%20Manchester%20without%20your%20own%20site.%20Most%20busy%20Manchester%20plumbing%20firms%20miss%204%E2%80%936%20calls%20a%20week%20while%20on%20a%20job%20%E2%80%94%20each%20one%20worth%20%C2%A3250%E2%80%93%C2%A3900.%0A%0ARather%20than%20send%20a%20sales%20pitch%2C%20I%20built%20a%20live%20working%20preview%20for%20Manchester%20Boiler%20%26%20Heating%20Ltd%20so%20you%20can%20test%20it%20yourself%3A%0A%E2%80%A2%20Live%20Preview%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Fmanchester-boiler-and-heating-ltd%0A%E2%80%A2%20Customize%20across%20150%20Trade%20Templates%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Dmanchester-boiler-and-heating-ltd%0A%0ATry%20typing%20an%20emergency%20job%20into%20the%20chat%20widget%20on%20the%20preview%20page%20%E2%80%94%20that's%20the%2024%2F7%20AI%20receptionist%20that%20answers%20customers%2C%20checks%20postcodes%2C%20gives%20rough%20%C2%A3%20guide%20prices%2C%20and%20texts%20you%20the%20booking.%0A%0AIf%20you%20want%20us%20to%20put%20it%20live%20on%20your%20own%20domain%3A%0A%E2%80%A2%20Starter%3A%20%C2%A3149%2Fmo%20(%C2%A30%20setup)%20%E2%80%94%20Live%20trade%20website%20%2B%2024%2F7%20web%20%26%20WhatsApp%20AI%20receptionist%0A%E2%80%A2%20Growth%3A%20%C2%A3249%2Fmo%20%E2%80%94%20Adds%20automated%20calendar%20booking%2C%20voice-note%20replies%20%26%20Google%20review%20booster%0ASimple%20monthly%20GBP%20bank%20transfer%20invoice%20or%20Skrill%20%E2%80%94%20no%20long%20lock-in.%0A%0AWorth%205%20minutes%20on%20WhatsApp%2C%20or%20shall%20I%20tweak%20anything%20on%20the%20preview%3F%0A%0ABest%2C%0ASam%20%E2%80%94%20AI%20Vanguard%20(https%3A%2F%2Faivanguardd.com)%0A%0A---%0AOne-click%20opt-out%3A%20Reply%20%22STOP%22%20or%20visit%20https%3A%2F%2Faivanguardd.com%2Fopt-out%3Fslug%3Dmanchester-boiler-and-heating-ltd%20and%20we%20will%20permanently%20suppress%20your%20details%20immediately.%0AUK%20GDPR%20Article%2014%20Notice%3A%20AI%20Vanguard%20(https%3A%2F%2Faivanguardd.com%2C%20contact%3A%20samukeliso.mayabane%40gmail.com)%20collected%20your%20corporate%20business%20contact%20details%20from%20public%20UK%2FIE%20trade%20listings%20and%20Companies%20House%20records%20under%20Legitimate%20Interests%20(UK%20GDPR%20Art.%206(1)(f)%20%26%20UK%20PECR%20Reg.%2022%20corporate%20subscriber%20rules)%20to%20share%20a%20relevant%20B2B%20website%20demo%20for%20Manchester%20Boiler%20%26%20Heating%20Ltd.%20You%20have%20the%20right%20to%20object%2C%20request%20erasure%2C%20or%20opt%20out%20at%20any%20time%20with%20zero%20follow-up.",
+      "gdprArt14Notice": "UK GDPR Article 14 Notice: AI Vanguard (https://aivanguardd.com, contact: samukeliso.mayabane@gmail.com) collected your corporate business contact details from public UK/IE trade listings and Companies House records under Legitimate Interests (UK GDPR Art. 6(1)(f) & UK PECR Reg. 22 corporate subscriber rules) to share a relevant B2B website demo for Manchester Boiler & Heating Ltd. You have the right to object, request erasure, or opt out at any time with zero follow-up.",
+      "optOutLine": "One-click opt-out: Reply \"STOP\" or visit https://aivanguardd.com/opt-out?slug=manchester-boiler-and-heating-ltd and we will permanently suppress your details immediately.",
+      "optOutUrl": "https://aivanguardd.com/opt-out?slug=manchester-boiler-and-heating-ltd",
+      "lawfulBasis": "UK_PECR_CORPORATE_SUBSCRIBER_LEGITIMATE_INTEREST"
+    },
+    "emailBlockedReason": null,
+    "followUpSequence": [
+      {
+        "day": 0,
+        "label": "Day 0 — Live Preview Drop",
+        "channel": "b2b_email_or_facebook_dm",
+        "message": "Hi Manchester Boiler & Heating Ltd team — saw you're running everything off your Facebook page in Manchester without your own site. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 plumbing jobs while you're on the tools:\nhttps://aivanguardd.com/sites/manchester-boiler-and-heating-ltd\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=manchester-boiler-and-heating-ltd\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?"
+      },
+      {
+        "day": 3,
+        "label": "Day 3 — Quick Check-In",
+        "channel": "whatsapp_or_instagram_dm",
+        "message": "Hey Manchester Boiler & Heating Ltd, just bumping the live preview I made for your Manchester plumbing jobs in case you were flat out on site: https://aivanguardd.com/sites/manchester-boiler-and-heating-ltd Takes 30 seconds to tap through on your phone. Want me to swap any services or £ prices on it?"
+      },
+      {
+        "day": 7,
+        "label": "Day 7 — Final Friendly Close",
+        "channel": "facebook_dm_hitl",
+        "message": "Last message from me on this one — I'll keep your Manchester Boiler & Heating Ltd preview link live here (https://aivanguardd.com/sites/manchester-boiler-and-heating-ltd) and the 150-template studio here (https://aivanguardd.com/studio?slug=manchester-boiler-and-heating-ltd) if you ever get tired of missing calls while on the tools. All the best with the jobs this week!"
+      }
+    ],
+    "draftedAt": "2026-12-04T08:41:23.765Z"
+  },
+  {
+    "id": "outbox-mersey-clear-drains",
+    "leadId": "fix-liverpool-drainage-08",
+    "slug": "mersey-clear-drains",
+    "businessName": "Mersey Clear Drains",
+    "trade": "Drainage & Jetting",
+    "city": "Liverpool",
+    "entityType": "sole_trader",
+    "pecrEmailPermitted": false,
+    "estimatedAnnualGbp": 82000,
+    "gapScore": 90,
+    "previewUrl": "https://aivanguardd.com/sites/mersey-clear-drains",
+    "studioUrl": "https://aivanguardd.com/studio?slug=mersey-clear-drains",
+    "status": "queued",
+    "facebookDm": "Hi Mersey Clear Drains team — saw you're running everything off your Facebook page in Liverpool without your own site. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 drainage jobs while you're on the tools:\nhttps://aivanguardd.com/sites/mersey-clear-drains\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=mersey-clear-drains\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?",
+    "facebookDeepLink": "https://m.me/merseycleardrains",
+    "instagramDm": "Hey Mersey Clear Drains — put together a quick live demo site + 24/7 missed-call AI helper for your Liverpool drainage jobs: https://aivanguardd.com/sites/mersey-clear-drains (you can test-drive 150 styles in our studio too: https://aivanguardd.com/studio?slug=mersey-clear-drains). Built for trades at £149/mo — happy to tweak anything if you like it.",
+    "instagramDeepLink": "https://ig.me/m/merseycleardrains",
+    "whatsappMsg": "Hi Mersey Clear Drains, quick one — saw you're running everything off your Facebook page in Liverpool without your own site, so I built a free live preview website + 24/7 AI receptionist for your Liverpool jobs: https://aivanguardd.com/sites/mersey-clear-drains\nTry the chat box on the page — it quotes rough £ prices and catches leads when you can't answer the phone.\nWant to change the style? Pick from 150 templates here: https://aivanguardd.com/studio?slug=mersey-clear-drains\nIf you'd like it live on your own domain, it's £149/mo (£0 setup). No worries if not — just reply STOP and I won't message again.",
+    "whatsappDeepLink": "https://wa.me/447700900811?text=Hi%20Mersey%20Clear%20Drains%2C%20quick%20one%20%E2%80%94%20saw%20you're%20running%20everything%20off%20your%20Facebook%20page%20in%20Liverpool%20without%20your%20own%20site%2C%20so%20I%20built%20a%20free%20live%20preview%20website%20%2B%2024%2F7%20AI%20receptionist%20for%20your%20Liverpool%20jobs%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Fmersey-clear-drains%0ATry%20the%20chat%20box%20on%20the%20page%20%E2%80%94%20it%20quotes%20rough%20%C2%A3%20prices%20and%20catches%20leads%20when%20you%20can't%20answer%20the%20phone.%0AWant%20to%20change%20the%20style%3F%20Pick%20from%20150%20templates%20here%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Dmersey-clear-drains%0AIf%20you'd%20like%20it%20live%20on%20your%20own%20domain%2C%20it's%20%C2%A3149%2Fmo%20(%C2%A30%20setup).%20No%20worries%20if%20not%20%E2%80%94%20just%20reply%20STOP%20and%20I%20won't%20message%20again.",
+    "b2bEmail": null,
+    "emailBlockedReason": "PECR_SOLE_TRADER_PROTECTION",
+    "followUpSequence": [
+      {
+        "day": 0,
+        "label": "Day 0 — Live Preview Drop",
+        "channel": "facebook_dm_hitl",
+        "message": "Hi Mersey Clear Drains team — saw you're running everything off your Facebook page in Liverpool without your own site. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 drainage jobs while you're on the tools:\nhttps://aivanguardd.com/sites/mersey-clear-drains\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=mersey-clear-drains\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?"
+      },
+      {
+        "day": 3,
+        "label": "Day 3 — Quick Check-In",
+        "channel": "whatsapp_or_instagram_dm",
+        "message": "Hey Mersey Clear Drains, just bumping the live preview I made for your Liverpool drainage jobs in case you were flat out on site: https://aivanguardd.com/sites/mersey-clear-drains Takes 30 seconds to tap through on your phone. Want me to swap any services or £ prices on it?"
+      },
+      {
+        "day": 7,
+        "label": "Day 7 — Final Friendly Close",
+        "channel": "facebook_dm_hitl",
+        "message": "Last message from me on this one — I'll keep your Mersey Clear Drains preview link live here (https://aivanguardd.com/sites/mersey-clear-drains) and the 150-template studio here (https://aivanguardd.com/studio?slug=mersey-clear-drains) if you ever get tired of missing calls while on the tools. All the best with the jobs this week!"
+      }
+    ],
+    "draftedAt": "2026-12-04T08:41:23.765Z"
+  },
+  {
+    "id": "outbox-munster-heat-and-boiler-services-ltd",
+    "leadId": "fix-cork-plumbing-09",
+    "slug": "munster-heat-and-boiler-services-ltd",
+    "businessName": "Munster Heat & Boiler Services Ltd",
+    "trade": "Plumbing & Heating",
+    "city": "Cork",
+    "entityType": "corporate_ltd",
+    "pecrEmailPermitted": true,
+    "estimatedAnnualGbp": 208500,
+    "gapScore": 85,
+    "previewUrl": "https://aivanguardd.com/sites/munster-heat-and-boiler-services-ltd",
+    "studioUrl": "https://aivanguardd.com/studio?slug=munster-heat-and-boiler-services-ltd",
+    "status": "queued",
+    "facebookDm": "Hi Munster Heat & Boiler Services Ltd team — tried opening your website for Munster Heat & Boiler Services Ltd and saw it was throwing an error / showing as Not Secure. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 plumbing jobs while you're on the tools:\nhttps://aivanguardd.com/sites/munster-heat-and-boiler-services-ltd\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=munster-heat-and-boiler-services-ltd\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?",
+    "facebookDeepLink": "https://m.me/munsterheatboilers",
+    "instagramDm": "Hey Munster Heat & Boiler Services Ltd — put together a quick live demo site + 24/7 missed-call AI helper for your Cork plumbing jobs: https://aivanguardd.com/sites/munster-heat-and-boiler-services-ltd (you can test-drive 150 styles in our studio too: https://aivanguardd.com/studio?slug=munster-heat-and-boiler-services-ltd). Built for trades at £149/mo — happy to tweak anything if you like it.",
+    "instagramDeepLink": "https://ig.me/m/munsterheat.ie",
+    "whatsappMsg": "Hi Munster Heat & Boiler Services Ltd, quick one — tried opening your website for Munster Heat & Boiler Services Ltd and saw it was throwing an error / showing as Not Secure, so I built a free live preview website + 24/7 AI receptionist for your Cork jobs: https://aivanguardd.com/sites/munster-heat-and-boiler-services-ltd\nTry the chat box on the page — it quotes rough £ prices and catches leads when you can't answer the phone.\nWant to change the style? Pick from 150 templates here: https://aivanguardd.com/studio?slug=munster-heat-and-boiler-services-ltd\nIf you'd like it live on your own domain, it's £149/mo (£0 setup). No worries if not — just reply STOP and I won't message again.",
+    "whatsappDeepLink": "https://wa.me/353861230190?text=Hi%20Munster%20Heat%20%26%20Boiler%20Services%20Ltd%2C%20quick%20one%20%E2%80%94%20tried%20opening%20your%20website%20for%20Munster%20Heat%20%26%20Boiler%20Services%20Ltd%20and%20saw%20it%20was%20throwing%20an%20error%20%2F%20showing%20as%20Not%20Secure%2C%20so%20I%20built%20a%20free%20live%20preview%20website%20%2B%2024%2F7%20AI%20receptionist%20for%20your%20Cork%20jobs%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Fmunster-heat-and-boiler-services-ltd%0ATry%20the%20chat%20box%20on%20the%20page%20%E2%80%94%20it%20quotes%20rough%20%C2%A3%20prices%20and%20catches%20leads%20when%20you%20can't%20answer%20the%20phone.%0AWant%20to%20change%20the%20style%3F%20Pick%20from%20150%20templates%20here%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Dmunster-heat-and-boiler-services-ltd%0AIf%20you'd%20like%20it%20live%20on%20your%20own%20domain%2C%20it's%20%C2%A3149%2Fmo%20(%C2%A30%20setup).%20No%20worries%20if%20not%20%E2%80%94%20just%20reply%20STOP%20and%20I%20won't%20message%20again.",
+    "b2bEmail": {
+      "to": "info@munsterheatboilers.ie",
+      "subject": "Built a free live site + 24/7 AI receptionist preview for Munster Heat & Boiler Services Ltd",
+      "body": "Hi team at Munster Heat & Boiler Services Ltd,\n\nI tried opening your website for Munster Heat & Boiler Services Ltd and saw it was throwing an error / showing as Not Secure. Most busy Cork plumbing firms miss 4–6 calls a week while on a job — each one worth £250–£900.\n\nRather than send a sales pitch, I built a live working preview for Munster Heat & Boiler Services Ltd so you can test it yourself:\n• Live Preview: https://aivanguardd.com/sites/munster-heat-and-boiler-services-ltd\n• Customize across 150 Trade Templates: https://aivanguardd.com/studio?slug=munster-heat-and-boiler-services-ltd\n\nTry typing an emergency job into the chat widget on the preview page — that's the 24/7 AI receptionist that answers customers, checks postcodes, gives rough £ guide prices, and texts you the booking.\n\nIf you want us to put it live on your own domain:\n• Starter: £149/mo (£0 setup) — Live trade website + 24/7 web & WhatsApp AI receptionist\n• Growth: £249/mo — Adds automated calendar booking, voice-note replies & Google review booster\nSimple monthly GBP bank transfer invoice or Skrill — no long lock-in.\n\nWorth 5 minutes on WhatsApp, or shall I tweak anything on the preview?\n\nBest,\nSam — AI Vanguard (https://aivanguardd.com)\n\n---\nOne-click opt-out: Reply \"STOP\" or visit https://aivanguardd.com/opt-out?slug=munster-heat-and-boiler-services-ltd and we will permanently suppress your details immediately.\nUK GDPR Article 14 Notice: AI Vanguard (https://aivanguardd.com, contact: samukeliso.mayabane@gmail.com) collected your corporate business contact details from public UK/IE trade listings and Companies House records under Legitimate Interests (UK GDPR Art. 6(1)(f) & UK PECR Reg. 22 corporate subscriber rules) to share a relevant B2B website demo for Munster Heat & Boiler Services Ltd. You have the right to object, request erasure, or opt out at any time with zero follow-up.",
+      "mailtoLink": "mailto:info%40munsterheatboilers.ie?subject=Built%20a%20free%20live%20site%20%2B%2024%2F7%20AI%20receptionist%20preview%20for%20Munster%20Heat%20%26%20Boiler%20Services%20Ltd&body=Hi%20team%20at%20Munster%20Heat%20%26%20Boiler%20Services%20Ltd%2C%0A%0AI%20tried%20opening%20your%20website%20for%20Munster%20Heat%20%26%20Boiler%20Services%20Ltd%20and%20saw%20it%20was%20throwing%20an%20error%20%2F%20showing%20as%20Not%20Secure.%20Most%20busy%20Cork%20plumbing%20firms%20miss%204%E2%80%936%20calls%20a%20week%20while%20on%20a%20job%20%E2%80%94%20each%20one%20worth%20%C2%A3250%E2%80%93%C2%A3900.%0A%0ARather%20than%20send%20a%20sales%20pitch%2C%20I%20built%20a%20live%20working%20preview%20for%20Munster%20Heat%20%26%20Boiler%20Services%20Ltd%20so%20you%20can%20test%20it%20yourself%3A%0A%E2%80%A2%20Live%20Preview%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Fmunster-heat-and-boiler-services-ltd%0A%E2%80%A2%20Customize%20across%20150%20Trade%20Templates%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Dmunster-heat-and-boiler-services-ltd%0A%0ATry%20typing%20an%20emergency%20job%20into%20the%20chat%20widget%20on%20the%20preview%20page%20%E2%80%94%20that's%20the%2024%2F7%20AI%20receptionist%20that%20answers%20customers%2C%20checks%20postcodes%2C%20gives%20rough%20%C2%A3%20guide%20prices%2C%20and%20texts%20you%20the%20booking.%0A%0AIf%20you%20want%20us%20to%20put%20it%20live%20on%20your%20own%20domain%3A%0A%E2%80%A2%20Starter%3A%20%C2%A3149%2Fmo%20(%C2%A30%20setup)%20%E2%80%94%20Live%20trade%20website%20%2B%2024%2F7%20web%20%26%20WhatsApp%20AI%20receptionist%0A%E2%80%A2%20Growth%3A%20%C2%A3249%2Fmo%20%E2%80%94%20Adds%20automated%20calendar%20booking%2C%20voice-note%20replies%20%26%20Google%20review%20booster%0ASimple%20monthly%20GBP%20bank%20transfer%20invoice%20or%20Skrill%20%E2%80%94%20no%20long%20lock-in.%0A%0AWorth%205%20minutes%20on%20WhatsApp%2C%20or%20shall%20I%20tweak%20anything%20on%20the%20preview%3F%0A%0ABest%2C%0ASam%20%E2%80%94%20AI%20Vanguard%20(https%3A%2F%2Faivanguardd.com)%0A%0A---%0AOne-click%20opt-out%3A%20Reply%20%22STOP%22%20or%20visit%20https%3A%2F%2Faivanguardd.com%2Fopt-out%3Fslug%3Dmunster-heat-and-boiler-services-ltd%20and%20we%20will%20permanently%20suppress%20your%20details%20immediately.%0AUK%20GDPR%20Article%2014%20Notice%3A%20AI%20Vanguard%20(https%3A%2F%2Faivanguardd.com%2C%20contact%3A%20samukeliso.mayabane%40gmail.com)%20collected%20your%20corporate%20business%20contact%20details%20from%20public%20UK%2FIE%20trade%20listings%20and%20Companies%20House%20records%20under%20Legitimate%20Interests%20(UK%20GDPR%20Art.%206(1)(f)%20%26%20UK%20PECR%20Reg.%2022%20corporate%20subscriber%20rules)%20to%20share%20a%20relevant%20B2B%20website%20demo%20for%20Munster%20Heat%20%26%20Boiler%20Services%20Ltd.%20You%20have%20the%20right%20to%20object%2C%20request%20erasure%2C%20or%20opt%20out%20at%20any%20time%20with%20zero%20follow-up.",
+      "gdprArt14Notice": "UK GDPR Article 14 Notice: AI Vanguard (https://aivanguardd.com, contact: samukeliso.mayabane@gmail.com) collected your corporate business contact details from public UK/IE trade listings and Companies House records under Legitimate Interests (UK GDPR Art. 6(1)(f) & UK PECR Reg. 22 corporate subscriber rules) to share a relevant B2B website demo for Munster Heat & Boiler Services Ltd. You have the right to object, request erasure, or opt out at any time with zero follow-up.",
+      "optOutLine": "One-click opt-out: Reply \"STOP\" or visit https://aivanguardd.com/opt-out?slug=munster-heat-and-boiler-services-ltd and we will permanently suppress your details immediately.",
+      "optOutUrl": "https://aivanguardd.com/opt-out?slug=munster-heat-and-boiler-services-ltd",
+      "lawfulBasis": "UK_PECR_CORPORATE_SUBSCRIBER_LEGITIMATE_INTEREST"
+    },
+    "emailBlockedReason": null,
+    "followUpSequence": [
+      {
+        "day": 0,
+        "label": "Day 0 — Live Preview Drop",
+        "channel": "b2b_email_or_facebook_dm",
+        "message": "Hi Munster Heat & Boiler Services Ltd team — tried opening your website for Munster Heat & Boiler Services Ltd and saw it was throwing an error / showing as Not Secure. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 plumbing jobs while you're on the tools:\nhttps://aivanguardd.com/sites/munster-heat-and-boiler-services-ltd\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=munster-heat-and-boiler-services-ltd\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?"
+      },
+      {
+        "day": 3,
+        "label": "Day 3 — Quick Check-In",
+        "channel": "whatsapp_or_instagram_dm",
+        "message": "Hey Munster Heat & Boiler Services Ltd, just bumping the live preview I made for your Cork plumbing jobs in case you were flat out on site: https://aivanguardd.com/sites/munster-heat-and-boiler-services-ltd Takes 30 seconds to tap through on your phone. Want me to swap any services or £ prices on it?"
+      },
+      {
+        "day": 7,
+        "label": "Day 7 — Final Friendly Close",
+        "channel": "facebook_dm_hitl",
+        "message": "Last message from me on this one — I'll keep your Munster Heat & Boiler Services Ltd preview link live here (https://aivanguardd.com/sites/munster-heat-and-boiler-services-ltd) and the 150-template studio here (https://aivanguardd.com/studio?slug=munster-heat-and-boiler-services-ltd) if you ever get tired of missing calls while on the tools. All the best with the jobs this week!"
+      }
+    ],
+    "draftedAt": "2026-12-04T08:41:23.765Z"
+  },
+  {
+    "id": "outbox-avon-apex-roofing",
+    "leadId": "fix-bristol-roofing-03",
+    "slug": "avon-apex-roofing",
+    "businessName": "Avon Apex Roofing",
+    "trade": "Roofing & Guttering",
+    "city": "Bristol",
+    "entityType": "sole_trader",
+    "pecrEmailPermitted": false,
+    "estimatedAnnualGbp": 108500,
+    "gapScore": 85,
+    "previewUrl": "https://aivanguardd.com/sites/avon-apex-roofing",
+    "studioUrl": "https://aivanguardd.com/studio?slug=avon-apex-roofing",
+    "status": "queued",
+    "facebookDm": "Hi Avon Apex Roofing team — tried opening your website for Avon Apex Roofing and saw it was throwing an error / showing as Not Secure. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 roofing jobs while you're on the tools:\nhttps://aivanguardd.com/sites/avon-apex-roofing\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=avon-apex-roofing\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?",
+    "facebookDeepLink": "https://m.me/avonapexroofing",
+    "instagramDm": "Hey Avon Apex Roofing — put together a quick live demo site + 24/7 missed-call AI helper for your Bristol roofing jobs: https://aivanguardd.com/sites/avon-apex-roofing (you can test-drive 150 styles in our studio too: https://aivanguardd.com/studio?slug=avon-apex-roofing). Built for trades at £149/mo — happy to tweak anything if you like it.",
+    "instagramDeepLink": "https://ig.me/m/avonapexroofs",
+    "whatsappMsg": "Hi Avon Apex Roofing, quick one — tried opening your website for Avon Apex Roofing and saw it was throwing an error / showing as Not Secure, so I built a free live preview website + 24/7 AI receptionist for your Bristol jobs: https://aivanguardd.com/sites/avon-apex-roofing\nTry the chat box on the page — it quotes rough £ prices and catches leads when you can't answer the phone.\nWant to change the style? Pick from 150 templates here: https://aivanguardd.com/studio?slug=avon-apex-roofing\nIf you'd like it live on your own domain, it's £149/mo (£0 setup). No worries if not — just reply STOP and I won't message again.",
+    "whatsappDeepLink": "https://wa.me/447700900784?text=Hi%20Avon%20Apex%20Roofing%2C%20quick%20one%20%E2%80%94%20tried%20opening%20your%20website%20for%20Avon%20Apex%20Roofing%20and%20saw%20it%20was%20throwing%20an%20error%20%2F%20showing%20as%20Not%20Secure%2C%20so%20I%20built%20a%20free%20live%20preview%20website%20%2B%2024%2F7%20AI%20receptionist%20for%20your%20Bristol%20jobs%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Favon-apex-roofing%0ATry%20the%20chat%20box%20on%20the%20page%20%E2%80%94%20it%20quotes%20rough%20%C2%A3%20prices%20and%20catches%20leads%20when%20you%20can't%20answer%20the%20phone.%0AWant%20to%20change%20the%20style%3F%20Pick%20from%20150%20templates%20here%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Davon-apex-roofing%0AIf%20you'd%20like%20it%20live%20on%20your%20own%20domain%2C%20it's%20%C2%A3149%2Fmo%20(%C2%A30%20setup).%20No%20worries%20if%20not%20%E2%80%94%20just%20reply%20STOP%20and%20I%20won't%20message%20again.",
+    "b2bEmail": null,
+    "emailBlockedReason": "PECR_SOLE_TRADER_PROTECTION",
+    "followUpSequence": [
+      {
+        "day": 0,
+        "label": "Day 0 — Live Preview Drop",
+        "channel": "facebook_dm_hitl",
+        "message": "Hi Avon Apex Roofing team — tried opening your website for Avon Apex Roofing and saw it was throwing an error / showing as Not Secure. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 roofing jobs while you're on the tools:\nhttps://aivanguardd.com/sites/avon-apex-roofing\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=avon-apex-roofing\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?"
+      },
+      {
+        "day": 3,
+        "label": "Day 3 — Quick Check-In",
+        "channel": "whatsapp_or_instagram_dm",
+        "message": "Hey Avon Apex Roofing, just bumping the live preview I made for your Bristol roofing jobs in case you were flat out on site: https://aivanguardd.com/sites/avon-apex-roofing Takes 30 seconds to tap through on your phone. Want me to swap any services or £ prices on it?"
+      },
+      {
+        "day": 7,
+        "label": "Day 7 — Final Friendly Close",
+        "channel": "facebook_dm_hitl",
+        "message": "Last message from me on this one — I'll keep your Avon Apex Roofing preview link live here (https://aivanguardd.com/sites/avon-apex-roofing) and the 150-template studio here (https://aivanguardd.com/studio?slug=avon-apex-roofing) if you ever get tired of missing calls while on the tools. All the best with the jobs this week!"
+      }
+    ],
+    "draftedAt": "2026-12-04T08:41:23.765Z"
+  },
+  {
+    "id": "outbox-birmingham-coolair-hvac-ltd",
+    "leadId": "fix-birmingham-hvac-05",
+    "slug": "birmingham-coolair-hvac-ltd",
+    "businessName": "Birmingham CoolAir HVAC Ltd",
+    "trade": "HVAC & Air Conditioning",
+    "city": "Birmingham",
+    "entityType": "corporate_ltd",
+    "pecrEmailPermitted": true,
+    "estimatedAnnualGbp": 360500,
+    "gapScore": 75,
+    "previewUrl": "https://aivanguardd.com/sites/birmingham-coolair-hvac-ltd",
+    "studioUrl": "https://aivanguardd.com/studio?slug=birmingham-coolair-hvac-ltd",
+    "status": "queued",
+    "facebookDm": "Hi Birmingham CoolAir HVAC Ltd team — tried opening your website for Birmingham CoolAir HVAC Ltd and saw it was throwing an error / showing as Not Secure. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 hvac jobs while you're on the tools:\nhttps://aivanguardd.com/sites/birmingham-coolair-hvac-ltd\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=birmingham-coolair-hvac-ltd\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?",
+    "facebookDeepLink": "https://m.me/birminghamcoolairhvac",
+    "instagramDm": "Hey Birmingham CoolAir HVAC Ltd — put together a quick live demo site + 24/7 missed-call AI helper for your Birmingham hvac jobs: https://aivanguardd.com/sites/birmingham-coolair-hvac-ltd (you can test-drive 150 styles in our studio too: https://aivanguardd.com/studio?slug=birmingham-coolair-hvac-ltd). Built for trades at £149/mo — happy to tweak anything if you like it.",
+    "instagramDeepLink": "https://ig.me/m/bhamcoolair",
+    "whatsappMsg": "Hi Birmingham CoolAir HVAC Ltd, quick one — tried opening your website for Birmingham CoolAir HVAC Ltd and saw it was throwing an error / showing as Not Secure, so I built a free live preview website + 24/7 AI receptionist for your Birmingham jobs: https://aivanguardd.com/sites/birmingham-coolair-hvac-ltd\nTry the chat box on the page — it quotes rough £ prices and catches leads when you can't answer the phone.\nWant to change the style? Pick from 150 templates here: https://aivanguardd.com/studio?slug=birmingham-coolair-hvac-ltd\nIf you'd like it live on your own domain, it's £149/mo (£0 setup). No worries if not — just reply STOP and I won't message again.",
+    "whatsappDeepLink": "https://wa.me/447700900945?text=Hi%20Birmingham%20CoolAir%20HVAC%20Ltd%2C%20quick%20one%20%E2%80%94%20tried%20opening%20your%20website%20for%20Birmingham%20CoolAir%20HVAC%20Ltd%20and%20saw%20it%20was%20throwing%20an%20error%20%2F%20showing%20as%20Not%20Secure%2C%20so%20I%20built%20a%20free%20live%20preview%20website%20%2B%2024%2F7%20AI%20receptionist%20for%20your%20Birmingham%20jobs%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Fbirmingham-coolair-hvac-ltd%0ATry%20the%20chat%20box%20on%20the%20page%20%E2%80%94%20it%20quotes%20rough%20%C2%A3%20prices%20and%20catches%20leads%20when%20you%20can't%20answer%20the%20phone.%0AWant%20to%20change%20the%20style%3F%20Pick%20from%20150%20templates%20here%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Dbirmingham-coolair-hvac-ltd%0AIf%20you'd%20like%20it%20live%20on%20your%20own%20domain%2C%20it's%20%C2%A3149%2Fmo%20(%C2%A30%20setup).%20No%20worries%20if%20not%20%E2%80%94%20just%20reply%20STOP%20and%20I%20won't%20message%20again.",
+    "b2bEmail": {
+      "to": "service@birminghamcoolair.co.uk",
+      "subject": "Built a free live site + 24/7 AI receptionist preview for Birmingham CoolAir HVAC Ltd",
+      "body": "Hi team at Birmingham CoolAir HVAC Ltd,\n\nI tried opening your website for Birmingham CoolAir HVAC Ltd and saw it was throwing an error / showing as Not Secure. Most busy Birmingham hvac firms miss 4–6 calls a week while on a job — each one worth £250–£900.\n\nRather than send a sales pitch, I built a live working preview for Birmingham CoolAir HVAC Ltd so you can test it yourself:\n• Live Preview: https://aivanguardd.com/sites/birmingham-coolair-hvac-ltd\n• Customize across 150 Trade Templates: https://aivanguardd.com/studio?slug=birmingham-coolair-hvac-ltd\n\nTry typing an emergency job into the chat widget on the preview page — that's the 24/7 AI receptionist that answers customers, checks postcodes, gives rough £ guide prices, and texts you the booking.\n\nIf you want us to put it live on your own domain:\n• Starter: £149/mo (£0 setup) — Live trade website + 24/7 web & WhatsApp AI receptionist\n• Growth: £249/mo — Adds automated calendar booking, voice-note replies & Google review booster\nSimple monthly GBP bank transfer invoice or Skrill — no long lock-in.\n\nWorth 5 minutes on WhatsApp, or shall I tweak anything on the preview?\n\nBest,\nSam — AI Vanguard (https://aivanguardd.com)\n\n---\nOne-click opt-out: Reply \"STOP\" or visit https://aivanguardd.com/opt-out?slug=birmingham-coolair-hvac-ltd and we will permanently suppress your details immediately.\nUK GDPR Article 14 Notice: AI Vanguard (https://aivanguardd.com, contact: samukeliso.mayabane@gmail.com) collected your corporate business contact details from public UK/IE trade listings and Companies House records under Legitimate Interests (UK GDPR Art. 6(1)(f) & UK PECR Reg. 22 corporate subscriber rules) to share a relevant B2B website demo for Birmingham CoolAir HVAC Ltd. You have the right to object, request erasure, or opt out at any time with zero follow-up.",
+      "mailtoLink": "mailto:service%40birminghamcoolair.co.uk?subject=Built%20a%20free%20live%20site%20%2B%2024%2F7%20AI%20receptionist%20preview%20for%20Birmingham%20CoolAir%20HVAC%20Ltd&body=Hi%20team%20at%20Birmingham%20CoolAir%20HVAC%20Ltd%2C%0A%0AI%20tried%20opening%20your%20website%20for%20Birmingham%20CoolAir%20HVAC%20Ltd%20and%20saw%20it%20was%20throwing%20an%20error%20%2F%20showing%20as%20Not%20Secure.%20Most%20busy%20Birmingham%20hvac%20firms%20miss%204%E2%80%936%20calls%20a%20week%20while%20on%20a%20job%20%E2%80%94%20each%20one%20worth%20%C2%A3250%E2%80%93%C2%A3900.%0A%0ARather%20than%20send%20a%20sales%20pitch%2C%20I%20built%20a%20live%20working%20preview%20for%20Birmingham%20CoolAir%20HVAC%20Ltd%20so%20you%20can%20test%20it%20yourself%3A%0A%E2%80%A2%20Live%20Preview%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Fbirmingham-coolair-hvac-ltd%0A%E2%80%A2%20Customize%20across%20150%20Trade%20Templates%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Dbirmingham-coolair-hvac-ltd%0A%0ATry%20typing%20an%20emergency%20job%20into%20the%20chat%20widget%20on%20the%20preview%20page%20%E2%80%94%20that's%20the%2024%2F7%20AI%20receptionist%20that%20answers%20customers%2C%20checks%20postcodes%2C%20gives%20rough%20%C2%A3%20guide%20prices%2C%20and%20texts%20you%20the%20booking.%0A%0AIf%20you%20want%20us%20to%20put%20it%20live%20on%20your%20own%20domain%3A%0A%E2%80%A2%20Starter%3A%20%C2%A3149%2Fmo%20(%C2%A30%20setup)%20%E2%80%94%20Live%20trade%20website%20%2B%2024%2F7%20web%20%26%20WhatsApp%20AI%20receptionist%0A%E2%80%A2%20Growth%3A%20%C2%A3249%2Fmo%20%E2%80%94%20Adds%20automated%20calendar%20booking%2C%20voice-note%20replies%20%26%20Google%20review%20booster%0ASimple%20monthly%20GBP%20bank%20transfer%20invoice%20or%20Skrill%20%E2%80%94%20no%20long%20lock-in.%0A%0AWorth%205%20minutes%20on%20WhatsApp%2C%20or%20shall%20I%20tweak%20anything%20on%20the%20preview%3F%0A%0ABest%2C%0ASam%20%E2%80%94%20AI%20Vanguard%20(https%3A%2F%2Faivanguardd.com)%0A%0A---%0AOne-click%20opt-out%3A%20Reply%20%22STOP%22%20or%20visit%20https%3A%2F%2Faivanguardd.com%2Fopt-out%3Fslug%3Dbirmingham-coolair-hvac-ltd%20and%20we%20will%20permanently%20suppress%20your%20details%20immediately.%0AUK%20GDPR%20Article%2014%20Notice%3A%20AI%20Vanguard%20(https%3A%2F%2Faivanguardd.com%2C%20contact%3A%20samukeliso.mayabane%40gmail.com)%20collected%20your%20corporate%20business%20contact%20details%20from%20public%20UK%2FIE%20trade%20listings%20and%20Companies%20House%20records%20under%20Legitimate%20Interests%20(UK%20GDPR%20Art.%206(1)(f)%20%26%20UK%20PECR%20Reg.%2022%20corporate%20subscriber%20rules)%20to%20share%20a%20relevant%20B2B%20website%20demo%20for%20Birmingham%20CoolAir%20HVAC%20Ltd.%20You%20have%20the%20right%20to%20object%2C%20request%20erasure%2C%20or%20opt%20out%20at%20any%20time%20with%20zero%20follow-up.",
+      "gdprArt14Notice": "UK GDPR Article 14 Notice: AI Vanguard (https://aivanguardd.com, contact: samukeliso.mayabane@gmail.com) collected your corporate business contact details from public UK/IE trade listings and Companies House records under Legitimate Interests (UK GDPR Art. 6(1)(f) & UK PECR Reg. 22 corporate subscriber rules) to share a relevant B2B website demo for Birmingham CoolAir HVAC Ltd. You have the right to object, request erasure, or opt out at any time with zero follow-up.",
+      "optOutLine": "One-click opt-out: Reply \"STOP\" or visit https://aivanguardd.com/opt-out?slug=birmingham-coolair-hvac-ltd and we will permanently suppress your details immediately.",
+      "optOutUrl": "https://aivanguardd.com/opt-out?slug=birmingham-coolair-hvac-ltd",
+      "lawfulBasis": "UK_PECR_CORPORATE_SUBSCRIBER_LEGITIMATE_INTEREST"
+    },
+    "emailBlockedReason": null,
+    "followUpSequence": [
+      {
+        "day": 0,
+        "label": "Day 0 — Live Preview Drop",
+        "channel": "b2b_email_or_facebook_dm",
+        "message": "Hi Birmingham CoolAir HVAC Ltd team — tried opening your website for Birmingham CoolAir HVAC Ltd and saw it was throwing an error / showing as Not Secure. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 hvac jobs while you're on the tools:\nhttps://aivanguardd.com/sites/birmingham-coolair-hvac-ltd\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=birmingham-coolair-hvac-ltd\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?"
+      },
+      {
+        "day": 3,
+        "label": "Day 3 — Quick Check-In",
+        "channel": "whatsapp_or_instagram_dm",
+        "message": "Hey Birmingham CoolAir HVAC Ltd, just bumping the live preview I made for your Birmingham hvac jobs in case you were flat out on site: https://aivanguardd.com/sites/birmingham-coolair-hvac-ltd Takes 30 seconds to tap through on your phone. Want me to swap any services or £ prices on it?"
+      },
+      {
+        "day": 7,
+        "label": "Day 7 — Final Friendly Close",
+        "channel": "facebook_dm_hitl",
+        "message": "Last message from me on this one — I'll keep your Birmingham CoolAir HVAC Ltd preview link live here (https://aivanguardd.com/sites/birmingham-coolair-hvac-ltd) and the 150-template studio here (https://aivanguardd.com/studio?slug=birmingham-coolair-hvac-ltd) if you ever get tired of missing calls while on the tools. All the best with the jobs this week!"
+      }
+    ],
+    "draftedAt": "2026-12-04T08:41:23.765Z"
+  },
+  {
+    "id": "outbox-valleys-solar-and-ev-charge-ltd",
+    "leadId": "fix-cardiff-solar-11",
+    "slug": "valleys-solar-and-ev-charge-ltd",
+    "businessName": "Valleys Solar & EV Charge Ltd",
+    "trade": "Solar & EV Chargers",
+    "city": "Cardiff",
+    "entityType": "corporate_ltd",
+    "pecrEmailPermitted": true,
+    "estimatedAnnualGbp": 197500,
+    "gapScore": 55,
+    "previewUrl": "https://aivanguardd.com/sites/valleys-solar-and-ev-charge-ltd",
+    "studioUrl": "https://aivanguardd.com/studio?slug=valleys-solar-and-ev-charge-ltd",
+    "status": "queued",
+    "facebookDm": "Hi Valleys Solar & EV Charge Ltd team — saw your site doesn't have an instant quote box or 24/7 missed-call WhatsApp catcher yet. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 solar jobs while you're on the tools:\nhttps://aivanguardd.com/sites/valleys-solar-and-ev-charge-ltd\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=valleys-solar-and-ev-charge-ltd\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?",
+    "facebookDeepLink": "https://m.me/valleyssolarev",
+    "instagramDm": "Hey Valleys Solar & EV Charge Ltd — put together a quick live demo site + 24/7 missed-call AI helper for your Cardiff solar jobs: https://aivanguardd.com/sites/valleys-solar-and-ev-charge-ltd (you can test-drive 150 styles in our studio too: https://aivanguardd.com/studio?slug=valleys-solar-and-ev-charge-ltd). Built for trades at £149/mo — happy to tweak anything if you like it.",
+    "instagramDeepLink": "https://ig.me/m/valleyssolarev",
+    "whatsappMsg": "Hi Valleys Solar & EV Charge Ltd, quick one — saw your site doesn't have an instant quote box or 24/7 missed-call WhatsApp catcher yet, so I built a free live preview website + 24/7 AI receptionist for your Cardiff jobs: https://aivanguardd.com/sites/valleys-solar-and-ev-charge-ltd\nTry the chat box on the page — it quotes rough £ prices and catches leads when you can't answer the phone.\nWant to change the style? Pick from 150 templates here: https://aivanguardd.com/studio?slug=valleys-solar-and-ev-charge-ltd\nIf you'd like it live on your own domain, it's £149/mo (£0 setup). No worries if not — just reply STOP and I won't message again.",
+    "whatsappDeepLink": "https://wa.me/447700900411?text=Hi%20Valleys%20Solar%20%26%20EV%20Charge%20Ltd%2C%20quick%20one%20%E2%80%94%20saw%20your%20site%20doesn't%20have%20an%20instant%20quote%20box%20or%2024%2F7%20missed-call%20WhatsApp%20catcher%20yet%2C%20so%20I%20built%20a%20free%20live%20preview%20website%20%2B%2024%2F7%20AI%20receptionist%20for%20your%20Cardiff%20jobs%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Fvalleys-solar-and-ev-charge-ltd%0ATry%20the%20chat%20box%20on%20the%20page%20%E2%80%94%20it%20quotes%20rough%20%C2%A3%20prices%20and%20catches%20leads%20when%20you%20can't%20answer%20the%20phone.%0AWant%20to%20change%20the%20style%3F%20Pick%20from%20150%20templates%20here%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Dvalleys-solar-and-ev-charge-ltd%0AIf%20you'd%20like%20it%20live%20on%20your%20own%20domain%2C%20it's%20%C2%A3149%2Fmo%20(%C2%A30%20setup).%20No%20worries%20if%20not%20%E2%80%94%20just%20reply%20STOP%20and%20I%20won't%20message%20again.",
+    "b2bEmail": {
+      "to": "hello@valleyssolarev.co.uk",
+      "subject": "Built a free live site + 24/7 AI receptionist preview for Valleys Solar & EV Charge Ltd",
+      "body": "Hi team at Valleys Solar & EV Charge Ltd,\n\nI saw your site doesn't have an instant quote box or 24/7 missed-call WhatsApp catcher yet. Most busy Cardiff solar firms miss 4–6 calls a week while on a job — each one worth £250–£900.\n\nRather than send a sales pitch, I built a live working preview for Valleys Solar & EV Charge Ltd so you can test it yourself:\n• Live Preview: https://aivanguardd.com/sites/valleys-solar-and-ev-charge-ltd\n• Customize across 150 Trade Templates: https://aivanguardd.com/studio?slug=valleys-solar-and-ev-charge-ltd\n\nTry typing an emergency job into the chat widget on the preview page — that's the 24/7 AI receptionist that answers customers, checks postcodes, gives rough £ guide prices, and texts you the booking.\n\nIf you want us to put it live on your own domain:\n• Starter: £149/mo (£0 setup) — Live trade website + 24/7 web & WhatsApp AI receptionist\n• Growth: £249/mo — Adds automated calendar booking, voice-note replies & Google review booster\nSimple monthly GBP bank transfer invoice or Skrill — no long lock-in.\n\nWorth 5 minutes on WhatsApp, or shall I tweak anything on the preview?\n\nBest,\nSam — AI Vanguard (https://aivanguardd.com)\n\n---\nOne-click opt-out: Reply \"STOP\" or visit https://aivanguardd.com/opt-out?slug=valleys-solar-and-ev-charge-ltd and we will permanently suppress your details immediately.\nUK GDPR Article 14 Notice: AI Vanguard (https://aivanguardd.com, contact: samukeliso.mayabane@gmail.com) collected your corporate business contact details from public UK/IE trade listings and Companies House records under Legitimate Interests (UK GDPR Art. 6(1)(f) & UK PECR Reg. 22 corporate subscriber rules) to share a relevant B2B website demo for Valleys Solar & EV Charge Ltd. You have the right to object, request erasure, or opt out at any time with zero follow-up.",
+      "mailtoLink": "mailto:hello%40valleyssolarev.co.uk?subject=Built%20a%20free%20live%20site%20%2B%2024%2F7%20AI%20receptionist%20preview%20for%20Valleys%20Solar%20%26%20EV%20Charge%20Ltd&body=Hi%20team%20at%20Valleys%20Solar%20%26%20EV%20Charge%20Ltd%2C%0A%0AI%20saw%20your%20site%20doesn't%20have%20an%20instant%20quote%20box%20or%2024%2F7%20missed-call%20WhatsApp%20catcher%20yet.%20Most%20busy%20Cardiff%20solar%20firms%20miss%204%E2%80%936%20calls%20a%20week%20while%20on%20a%20job%20%E2%80%94%20each%20one%20worth%20%C2%A3250%E2%80%93%C2%A3900.%0A%0ARather%20than%20send%20a%20sales%20pitch%2C%20I%20built%20a%20live%20working%20preview%20for%20Valleys%20Solar%20%26%20EV%20Charge%20Ltd%20so%20you%20can%20test%20it%20yourself%3A%0A%E2%80%A2%20Live%20Preview%3A%20https%3A%2F%2Faivanguardd.com%2Fsites%2Fvalleys-solar-and-ev-charge-ltd%0A%E2%80%A2%20Customize%20across%20150%20Trade%20Templates%3A%20https%3A%2F%2Faivanguardd.com%2Fstudio%3Fslug%3Dvalleys-solar-and-ev-charge-ltd%0A%0ATry%20typing%20an%20emergency%20job%20into%20the%20chat%20widget%20on%20the%20preview%20page%20%E2%80%94%20that's%20the%2024%2F7%20AI%20receptionist%20that%20answers%20customers%2C%20checks%20postcodes%2C%20gives%20rough%20%C2%A3%20guide%20prices%2C%20and%20texts%20you%20the%20booking.%0A%0AIf%20you%20want%20us%20to%20put%20it%20live%20on%20your%20own%20domain%3A%0A%E2%80%A2%20Starter%3A%20%C2%A3149%2Fmo%20(%C2%A30%20setup)%20%E2%80%94%20Live%20trade%20website%20%2B%2024%2F7%20web%20%26%20WhatsApp%20AI%20receptionist%0A%E2%80%A2%20Growth%3A%20%C2%A3249%2Fmo%20%E2%80%94%20Adds%20automated%20calendar%20booking%2C%20voice-note%20replies%20%26%20Google%20review%20booster%0ASimple%20monthly%20GBP%20bank%20transfer%20invoice%20or%20Skrill%20%E2%80%94%20no%20long%20lock-in.%0A%0AWorth%205%20minutes%20on%20WhatsApp%2C%20or%20shall%20I%20tweak%20anything%20on%20the%20preview%3F%0A%0ABest%2C%0ASam%20%E2%80%94%20AI%20Vanguard%20(https%3A%2F%2Faivanguardd.com)%0A%0A---%0AOne-click%20opt-out%3A%20Reply%20%22STOP%22%20or%20visit%20https%3A%2F%2Faivanguardd.com%2Fopt-out%3Fslug%3Dvalleys-solar-and-ev-charge-ltd%20and%20we%20will%20permanently%20suppress%20your%20details%20immediately.%0AUK%20GDPR%20Article%2014%20Notice%3A%20AI%20Vanguard%20(https%3A%2F%2Faivanguardd.com%2C%20contact%3A%20samukeliso.mayabane%40gmail.com)%20collected%20your%20corporate%20business%20contact%20details%20from%20public%20UK%2FIE%20trade%20listings%20and%20Companies%20House%20records%20under%20Legitimate%20Interests%20(UK%20GDPR%20Art.%206(1)(f)%20%26%20UK%20PECR%20Reg.%2022%20corporate%20subscriber%20rules)%20to%20share%20a%20relevant%20B2B%20website%20demo%20for%20Valleys%20Solar%20%26%20EV%20Charge%20Ltd.%20You%20have%20the%20right%20to%20object%2C%20request%20erasure%2C%20or%20opt%20out%20at%20any%20time%20with%20zero%20follow-up.",
+      "gdprArt14Notice": "UK GDPR Article 14 Notice: AI Vanguard (https://aivanguardd.com, contact: samukeliso.mayabane@gmail.com) collected your corporate business contact details from public UK/IE trade listings and Companies House records under Legitimate Interests (UK GDPR Art. 6(1)(f) & UK PECR Reg. 22 corporate subscriber rules) to share a relevant B2B website demo for Valleys Solar & EV Charge Ltd. You have the right to object, request erasure, or opt out at any time with zero follow-up.",
+      "optOutLine": "One-click opt-out: Reply \"STOP\" or visit https://aivanguardd.com/opt-out?slug=valleys-solar-and-ev-charge-ltd and we will permanently suppress your details immediately.",
+      "optOutUrl": "https://aivanguardd.com/opt-out?slug=valleys-solar-and-ev-charge-ltd",
+      "lawfulBasis": "UK_PECR_CORPORATE_SUBSCRIBER_LEGITIMATE_INTEREST"
+    },
+    "emailBlockedReason": null,
+    "followUpSequence": [
+      {
+        "day": 0,
+        "label": "Day 0 — Live Preview Drop",
+        "channel": "b2b_email_or_facebook_dm",
+        "message": "Hi Valleys Solar & EV Charge Ltd team — saw your site doesn't have an instant quote box or 24/7 missed-call WhatsApp catcher yet. I mocked up a working trade website + 24/7 AI receptionist preview for you so you stop losing £300–£900 solar jobs while you're on the tools:\nhttps://aivanguardd.com/sites/valleys-solar-and-ev-charge-ltd\n\nYou can even tweak colours/layouts across 150 trade templates here: https://aivanguardd.com/studio?slug=valleys-solar-and-ev-charge-ltd\nLive setup is £149/mo (£0 setup, no long contract). Worth a quick look?"
+      },
+      {
+        "day": 3,
+        "label": "Day 3 — Quick Check-In",
+        "channel": "whatsapp_or_instagram_dm",
+        "message": "Hey Valleys Solar & EV Charge Ltd, just bumping the live preview I made for your Cardiff solar jobs in case you were flat out on site: https://aivanguardd.com/sites/valleys-solar-and-ev-charge-ltd Takes 30 seconds to tap through on your phone. Want me to swap any services or £ prices on it?"
+      },
+      {
+        "day": 7,
+        "label": "Day 7 — Final Friendly Close",
+        "channel": "facebook_dm_hitl",
+        "message": "Last message from me on this one — I'll keep your Valleys Solar & EV Charge Ltd preview link live here (https://aivanguardd.com/sites/valleys-solar-and-ev-charge-ltd) and the 150-template studio here (https://aivanguardd.com/studio?slug=valleys-solar-and-ev-charge-ltd) if you ever get tired of missing calls while on the tools. All the best with the jobs this week!"
+      }
+    ],
+    "draftedAt": "2026-12-04T08:41:23.765Z"
+  }
+]

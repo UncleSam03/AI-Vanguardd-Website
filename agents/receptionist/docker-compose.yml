@@ -1,0 +1,90 @@
+# AI Vanguard — $0-Cost Local or €4/mo Hetzner EU VPS Receptionist Stack
+#
+# Quick start (core lightweight receptionist, ~120MB RAM):
+#   docker compose up -d --build
+#
+# With local Apache 2.0 Kokoro-82M voice replies:
+#   docker compose --profile voice up -d --build
+#
+# With local Ollama open-weight LLM (Mistral / Salamandra-7B / Llama 3.2):
+#   docker compose --profile local-llm up -d --build
+#
+# Full self-hosted EU-sovereign stack (Zero external API calls):
+#   docker compose --profile voice --profile local-llm up -d --build
+
+services:
+  receptionist:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aiv-trade-receptionist
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8000"
+      DATABASE_PATH: "/app/data/receptionist.db"
+      TENANT_CONFIG_PATH: "${TENANT_CONFIG_PATH:-/app/tenant_config.example.json}"
+      CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:5173,http://localhost:4173,https://aivanguardd.com}"
+      MONITOR_API_URL: "${MONITOR_API_URL:-http://host.docker.internal:4310/api/events}"
+      MONITOR_TELEMETRY_ENABLED: "${MONITOR_TELEMETRY_ENABLED:-true}"
+
+      # $0 Multi-Provider LLM Chain (leave blank to run offline deterministic fallback or Ollama)
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-2.0-flash}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      GROQ_MODEL: "${GROQ_MODEL:-llama-3.3-70b-versatile}"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
+      OPENROUTER_MODEL: "${OPENROUTER_MODEL:-meta-llama/llama-3.3-70b-instruct:free}"
+      OLLAMA_BASE_URL: "${OLLAMA_BASE_URL:-http://ollama:11434/v1}"
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-mistral}"
+      OLLAMA_ENABLED: "${OLLAMA_ENABLED:-true}"
+      HF_TOKEN: "${HF_TOKEN:-}"
+      HF_VLLM_BASE_URL: "${HF_VLLM_BASE_URL:-https://router.huggingface.co/v1}"
+      HF_MODEL: "${HF_MODEL:-mistralai/Mistral-Small-24B-Instruct-2501}"
+
+      # Open-Weight Voice Pipeline (STT + TTS)
+      STT_BACKEND: "${STT_BACKEND:-auto}"
+      WHISPER_MODEL: "${WHISPER_MODEL:-base.en}"
+      WHISPER_COMPUTE_TYPE: "${WHISPER_COMPUTE_TYPE:-int8}"
+      GROQ_WHISPER_MODEL: "${GROQ_WHISPER_MODEL:-whisper-large-v3-turbo}"
+      PARAKEET_API_URL: "${PARAKEET_API_URL:-}"
+      QWEN_ASR_API_URL: "${QWEN_ASR_API_URL:-}"
+      TTS_BACKEND: "${TTS_BACKEND:-auto}"
+      KOKORO_BASE_URL: "${KOKORO_BASE_URL:-http://kokoro-tts:8880/v1}"
+      KOKORO_VOICE: "${KOKORO_VOICE:-bf_emma}"
+      ZONOS_BASE_URL: "${ZONOS_BASE_URL:-}"
+
+      # Meta WhatsApp Cloud API
+      WHATSAPP_VERIFY_TOKEN: "${WHATSAPP_VERIFY_TOKEN:-aivanguard-verify-token}"
+      WHATSAPP_ACCESS_TOKEN: "${WHATSAPP_ACCESS_TOKEN:-}"
+      WHATSAPP_PHONE_NUMBER_ID: "${WHATSAPP_PHONE_NUMBER_ID:-}"
+    volumes:
+      - ./data:/app/data
+      - ./tenant_config.example.json:/app/tenant_config.example.json:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Optional Profile: Local Apache 2.0 Kokoro-82M TTS (OpenAI-compatible /v1/audio/speech)
+  kokoro-tts:
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:latest
+    container_name: aiv-kokoro-tts
+    profiles: ["voice"]
+    restart: unless-stopped
+    ports:
+      - "8880:8880"
+
+  # Optional Profile: Local Ollama LLM Server (EU-sovereign zero-API inference)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: aiv-ollama
+    profiles: ["local-llm"]
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+
+volumes:
+  ollama_models:

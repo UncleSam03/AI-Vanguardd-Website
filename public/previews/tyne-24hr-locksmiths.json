@@ -1,0 +1,81 @@
+{
+  "slug": "tyne-24hr-locksmiths",
+  "templateId": "tpl-050",
+  "businessName": "Tyne 24hr Locksmiths",
+  "trade": "Locksmith & Security",
+  "city": "Newcastle",
+  "country": "UK",
+  "postcodeArea": "NE1–NE16",
+  "phone": "+44 191 496 0277",
+  "whatsapp": "+447700900277",
+  "email": "paul@tyne24locksmiths.co.uk",
+  "estimatedAnnualGbp": 85000,
+  "entityType": "sole_trader",
+  "accreditations": [
+    "MLA Approved Locksmith",
+    "DBS Checked"
+  ],
+  "heroHeadline": "Trusted Locksmith Experts in Newcastle — Fast Callouts, Upfront £ Pricing",
+  "heroSubheadline": "Tyne 24hr Locksmiths delivers reliable local locksmith & security across NE1–NE16. Message our 24/7 AI receptionist below for an instant ballpark quote or callback slot.",
+  "services": [
+    {
+      "name": "24/7 Non-Destructive Lockout Entry",
+      "priceGbp": 75,
+      "priceLabel": "From £75",
+      "description": "Rapid 30-minute arrival using non-destructive picking wherever possible.",
+      "duration": "30 mins"
+    },
+    {
+      "name": "Anti-Snap Euro Cylinder Upgrade",
+      "priceGbp": 115,
+      "priceLabel": "£115 fitted",
+      "description": "TS007 3-Star British Standard Ultion / ABS anti-snap cylinder supplied and fitted.",
+      "duration": "30 mins"
+    },
+    {
+      "name": "UPVC Door Gearbox & Mechanism Repair",
+      "priceGbp": 135,
+      "priceLabel": "From £135",
+      "description": "Stiff handles, dropped doors, and jammed multipoint locks fixed on the spot.",
+      "duration": "45 mins"
+    },
+    {
+      "name": "Burglary Make-Safe & Lock Change",
+      "priceGbp": 160,
+      "priceLabel": "From £160",
+      "description": "Immediate door boarding, frame reinforcement, and insurance-approved BS3621 locks.",
+      "duration": "60 mins"
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Sarah T.",
+      "area": "Newcastle (NE1)",
+      "rating": 5,
+      "text": "Phoned Tyne 24hr Locksmiths on a rainy Tuesday morning when we had an urgent locksmith issue. Clear £ price upfront, turned up on time, and left everything spotless.",
+      "date": "2 weeks ago"
+    },
+    {
+      "author": "Mark H.",
+      "area": "Newcastle",
+      "rating": 5,
+      "text": "Proper local firm—no pushy sales talk, fair quote, and sent our certificate the same evening. Already recommended them to my brother.",
+      "date": "1 month ago"
+    },
+    {
+      "author": "Claire D.",
+      "area": "Newcastle",
+      "rating": 5,
+      "text": "Used Tyne 24hr Locksmiths twice now. Quick replies on WhatsApp and showed up exactly when they said they would.",
+      "date": "2 months ago"
+    }
+  ],
+  "aiReceptionist": {
+    "greeting": "Hi! You've reached Tyne 24hr Locksmiths's 24/7 assistant for Newcastle across NE1–NE16. Tell me what you need help with and your postcode—I can give a rough £ guide price or book you straight in.",
+    "tone": "warm-local-tradesman",
+    "emergencyFeeGbp": 75,
+    "hours": "Mon–Sat 07:30–19:00 (24/7 AI emergency triage & callback booking)"
+  },
+  "generatedBy": "preview-generator",
+  "generatedAt": "2026-12-04T08:41:23.649Z"
+}

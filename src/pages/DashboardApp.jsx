@@ -90,6 +90,7 @@ export default function DashboardApp({ onOpenBooking }) {
   const navigate = useNavigate();
   const snapshotRef = useRef(null);
   const toastTimerRef = useRef(null);
+  const datasetRef = useRef(null);
 
   const isClientMode = CLIENT_CONFIG.mode === 'client';
   const primaryColor = isClientMode
@@ -114,6 +115,19 @@ export default function DashboardApp({ onOpenBooking }) {
     startDate: '',
     endDate: '',
   });
+
+  useEffect(() => {
+    datasetRef.current = dataset;
+  }, [dataset]);
+
+  const isSampleDataset = Boolean(dataset?.source?.startsWith('sample:'));
+  const activeSample = useMemo(
+    () =>
+      isSampleDataset
+        ? SAMPLE_DATASETS.find((sample) => `sample:${sample.id}` === dataset?.source) || null
+        : null,
+    [isSampleDataset, dataset?.source]
+  );
 
   useEffect(() => {
     return () => {
@@ -170,7 +184,11 @@ export default function DashboardApp({ onOpenBooking }) {
     [applyParsedDataset]
   );
 
-  // Boot sequence: 1) Incoming handoff from `/`, 2) Dexie IndexedDB restore, 3) Client preloaded CSV
+  // Boot sequence:
+  // 1) Incoming handoff from `/`,
+  // 2) Preserve active/cached user CSV,
+  // 3) Auto-load `?sample=ecommerce|ngo|saas` or default E-Commerce sample on `/demo`,
+  // 4) Client preloaded CSV (client mode only)
   useEffect(() => {
     let cancelled = false;
     async function hydrate() {
@@ -187,23 +205,108 @@ export default function DashboardApp({ onOpenBooking }) {
               warnings: parsed.warnings,
             });
             // Clear router state so refresh uses IndexedDB cleanly
-            navigate(location.pathname, { replace: true, state: {} });
+            navigate(`${location.pathname}${location.search}`, { replace: true, state: {} });
           }
+          return;
+        }
+
+        const searchParams = new URLSearchParams(location.search);
+        const sampleParam = (searchParams.get('sample') || '').trim().toLowerCase();
+        const requestedSample = sampleParam
+          ? SAMPLE_DATASETS.find((sample) => sample.id === sampleParam) || null
+          : null;
+        const isDemoRoute =
+          location.pathname === '/demo' || location.pathname.startsWith('/demo/');
+
+        const current = datasetRef.current;
+        const currentIsUserDataset = Boolean(
+          current?.rows?.length && !String(current.source || '').startsWith('sample:')
+        );
+        if (currentIsUserDataset) {
           return;
         }
 
         const cached = await loadActiveDataset();
         if (cached?.rows?.length && !cancelled) {
-          await applyParsedDataset(
-            {
-              fileName: cached.fileName,
-              headers: cached.headers,
-              rows: cached.rows,
-              source: cached.source || 'indexeddb',
-            },
-            false
-          );
+          const cachedSource = cached.source || 'indexeddb';
+          const cachedIsSample = String(cachedSource).startsWith('sample:');
+
+          // Never overwrite a user's own saved CSV with a sample auto-load
+          if (!cachedIsSample) {
+            if (current?.fileName !== cached.fileName || current?.source !== cachedSource) {
+              await applyParsedDataset(
+                {
+                  fileName: cached.fileName,
+                  headers: cached.headers,
+                  rows: cached.rows,
+                  source: cachedSource,
+                },
+                false
+              );
+            }
+            return;
+          }
+
+          // If a specific `?sample=` was requested, prefer it over a previously cached sample
+          if (requestedSample && cachedSource !== `sample:${requestedSample.id}`) {
+            if (current?.source !== `sample:${requestedSample.id}`) {
+              const parsed = parseCsvText(requestedSample.csv);
+              if (!cancelled) {
+                await applyParsedDataset(
+                  {
+                    fileName: requestedSample.fileName,
+                    headers: parsed.headers,
+                    rows: parsed.rows,
+                    source: `sample:${requestedSample.id}`,
+                    warnings: parsed.warnings,
+                  },
+                  false
+                );
+              }
+            }
+            return;
+          }
+
+          if (current?.fileName !== cached.fileName || current?.source !== cachedSource) {
+            await applyParsedDataset(
+              {
+                fileName: cached.fileName,
+                headers: cached.headers,
+                rows: cached.rows,
+                source: cachedSource,
+              },
+              false
+            );
+          }
           return;
+        }
+
+        // Auto-load requested `?sample=` (on `/app` or `/demo`) or E-Commerce sample on `/demo`
+        if (!isClientMode && !cancelled) {
+          const autoSample =
+            requestedSample ||
+            (isDemoRoute
+              ? SAMPLE_DATASETS.find((sample) => sample.id === 'ecommerce') || SAMPLE_DATASETS[0]
+              : null);
+
+          if (autoSample) {
+            if (current?.source !== `sample:${autoSample.id}`) {
+              const parsed = parseCsvText(autoSample.csv);
+              if (!cancelled) {
+                await applyParsedDataset(
+                  {
+                    fileName: autoSample.fileName,
+                    headers: parsed.headers,
+                    rows: parsed.rows,
+                    source: `sample:${autoSample.id}`,
+                    warnings: parsed.warnings,
+                  },
+                  false
+                );
+              }
+            }
+            return;
+          }
         }
 
         if (isClientMode && CLIENT_CONFIG.preloadedCsvUrl && !cancelled) {
@@ -235,7 +338,7 @@ export default function DashboardApp({ onOpenBooking }) {
     return () => {
       cancelled = true;
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [location.pathname, location.search, location.state, isClientMode, applyParsedDataset, navigate]);
 
   const filteredRows = useMemo(() => {
     if (!dataset?.rows || !schema) return [];
@@ -437,18 +540,20 @@ export default function DashboardApp({ onOpenBooking }) {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              {/* Swap CSV Toggle */}
+              {/* Drop / Swap CSV Toggle */}
               <button
                 type="button"
                 onClick={() => setShowUploadPanel((v) => !v)}
                 className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors ${
                   showUploadPanel
                     ? 'border-fg bg-surface-subtle text-fg'
+                    : isSampleDataset
+                    ? 'border-accent/50 bg-accent-soft/60 text-accent hover:border-accent'
                     : 'border-line bg-surface text-fg-muted hover:border-line-strong hover:text-fg'
                 }`}
               >
                 <Upload className="h-3.5 w-3.5" />
-                Swap CSV
+                {isSampleDataset ? 'Drop Your Own CSV' : 'Swap CSV'}
               </button>
 
               {/* Subtle Clear Action */}
@@ -463,6 +568,33 @@ export default function DashboardApp({ onOpenBooking }) {
               </button>
             </div>
           </header>
+
+          {/* Live Demo Sample Banner: prominent 1-click switch to user's own CSV */}
+          {!isClientMode && isSampleDataset && (
+            <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-lg border border-accent/30 bg-accent-soft/40 px-4 py-2.5">
+              <div className="flex min-w-0 flex-wrap items-center gap-2.5 text-xs">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-accent/30 bg-surface px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  Live Demo
+                </span>
+                <p className="text-fg-muted">
+                  Viewing{' '}
+                  <span className="font-medium text-fg">
+                    {activeSample?.name || dataset.fileName}
+                  </span>{' '}
+                  sample data — 100% browser-local (0 bytes uploaded).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowUploadPanel((v) => !v)}
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-fg px-3 text-xs font-medium text-canvas transition-opacity hover:opacity-90"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                {showUploadPanel ? 'Close CSV Dropzone' : 'Drop Your Own CSV'}
+              </button>
+            </div>
+          )}
 
           {/* Export Toast Notification */}
           {exportStatus && (

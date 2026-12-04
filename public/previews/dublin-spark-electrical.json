@@ -1,0 +1,109 @@
+{
+  "slug": "dublin-spark-electrical",
+  "templateId": "tpl-013",
+  "businessName": "Dublin Spark Electrical Ltd",
+  "trade": "Electrical Services",
+  "city": "Dublin",
+  "postcodeArea": "D1–D24 & North Wicklow",
+  "phone": "+353 1 555 0182",
+  "whatsapp": "+35315550182",
+  "email": "bookings@dublinsparkelectrical.ie",
+  "estimatedAnnualGbp": 185000,
+  "entityType": "corporate_ltd",
+  "yearsInBusiness": 11,
+  "rating": "4.9",
+  "reviewCount": 168,
+  "responseTime": "60 mins",
+  "accreditations": [
+    "Safe Electric Registered #SE-4419",
+    "NICEIC & Part P Equivalent Certified",
+    "SEAI Approved EV Charger Installer",
+    "£5M Commercial Liability Cover"
+  ],
+  "heroHeadline": "Precision Electrical Contractors & 24/7 Fault Diagnostics in Dublin",
+  "heroSubheadline": "Safe Electric registered electricians across D1–D24. Emergency RCD fault-finding from £90, modern RCBO fuseboard upgrades, and SEAI-ready EV chargers.",
+  "tagline": "Certified test sheets · Transparent GBP/EUR fixed rates · 24/7 AI Dispatch",
+  "services": [
+    {
+      "name": "24/7 Emergency Power Loss & Tripping Fuseboard",
+      "priceGbp": 90,
+      "priceLabel": "From £90",
+      "duration": "60 min ETA",
+      "description": "Rapid earth-fault tracing, tripping RCBO isolation, and safe power restoration day or night.",
+      "emergency": true
+    },
+    {
+      "name": "RCBO Fuseboard Upgrade + Surge Protection",
+      "priceGbp": 560,
+      "priceLabel": "From £560",
+      "duration": "Half Day",
+      "description": "Replace old ceramic or split-load boards with individual RCBO circuits and full Safe Electric cert.",
+      "emergency": false
+    },
+    {
+      "name": "7kW Smart EV Charger (Ohme / Zappi) Install",
+      "priceGbp": 895,
+      "priceLabel": "From £895",
+      "duration": "Half Day",
+      "description": "Clean armoured cable run, CT clamp load balancing, and full grant certification paperwork.",
+      "emergency": false
+    },
+    {
+      "name": "Periodic Inspection & Landlord Safety Report",
+      "priceGbp": 155,
+      "priceLabel": "£155 Fixed",
+      "duration": "2 Hours",
+      "description": "Complete circuit testing, thermal imaging check, and insurer-accepted digital PDF report.",
+      "emergency": false
+    },
+    {
+      "name": "Full & Partial Rewiring + Smart LED Downlights",
+      "priceGbp": 3350,
+      "priceLabel": "From £3,350",
+      "duration": "3–5 Days",
+      "description": "Complete home rewires with fire-rated LEDs, brushed brass/matte black sockets, and interlinked alarms.",
+      "emergency": false
+    },
+    {
+      "name": "Commercial 3-Phase & Emergency Lighting Tests",
+      "priceGbp": 295,
+      "priceLabel": "From £295",
+      "duration": "Half Day",
+      "description": "Quarterly emergency exit lighting logs, office distribution upgrades, and shop-fit electrics.",
+      "emergency": false
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Sean Kavanagh",
+      "location": "Ranelagh, D6",
+      "rating": 5,
+      "jobType": "Emergency RCD Fault",
+      "date": "4 days ago",
+      "text": "Main switch kept tripping on Sunday night. Used their website AI chat, booked an emergency spark in 2 minutes, and he isolated the faulty garden circuit cleanly."
+    },
+    {
+      "author": "Orlaith Byrne",
+      "location": "Clontarf, D3",
+      "rating": 5,
+      "jobType": "Zappi EV Charger",
+      "date": "2 weeks ago",
+      "text": "Super tidy installation with hidden trunking and all paperwork submitted same day."
+    },
+    {
+      "author": "Declan Murphy",
+      "location": "Dundrum, D14",
+      "rating": 5,
+      "jobType": "Fuseboard Upgrade",
+      "date": "1 month ago",
+      "text": "Clearly labelled RCBO circuits, exact quoted price, and zero mess left behind."
+    }
+  ],
+  "aiReceptionist": {
+    "agentName": "Dublin Spark AI Desk",
+    "greeting": "Hello! I’m the 24/7 AI Receptionist for Dublin Spark Electrical Ltd. Need urgent fault finding, a fuseboard upgrade, or an EV charger quote across D1–D24? Tell me your postcode and job details for an instant guide price in £.",
+    "tone": "technical",
+    "emergencyFeeGbp": 90,
+    "hours": "24/7 Emergency Faults · Mon–Sat Standard Installs"
+  }
+}
