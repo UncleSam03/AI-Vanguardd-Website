@@ -34,12 +34,12 @@ export default function RetractableSidebar() {
 
   return (
     <>
-      {/* Mobile floating button */}
+      {/* Mobile floating button (above bottom nav) */}
       <button
         type="button"
         onClick={() => setMobileOpen(true)}
         aria-label="Open navigation sidebar"
-        className="no-print fixed bottom-5 left-5 z-50 flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-white/95 text-fg shadow-lg backdrop-blur-md md:hidden dark:bg-[#161619]/95"
+        className="no-print fixed bottom-20 right-4 z-50 flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-white/95 text-fg shadow-lg backdrop-blur-md md:hidden dark:bg-[#161619]/95"
       >
         <Menu className="h-5 w-5" />
       </button>
