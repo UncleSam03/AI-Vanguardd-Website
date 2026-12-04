@@ -67,9 +67,11 @@ class MainActivity : FragmentActivity() {
             MaterialTheme(
                 colorScheme = darkColorScheme(
                     primary = Color(0xFFE5A93C),
-                    onPrimary = Color(0xFF141416),
-                    background = Color(0xFF0E0E10),
-                    surface = Color(0xFF18181C)
+                    onPrimary = Color(0xFF111114),
+                    background = Color(0xFF050507),
+                    surface = Color(0xFF121216),
+                    surfaceVariant = Color(0xFF1C1C22),
+                    outline = Color(0x26FFFFFF)
                 )
             ) {
                 FidesApparellApp()
