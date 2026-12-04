@@ -2,8 +2,11 @@ package com.appareldrop.shop
 
 import android.content.Context
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -53,7 +56,7 @@ fun statusLabel(status: String): String = when (status) {
     else -> "In Stock"
 }
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -99,6 +102,35 @@ fun FidesApparellApp() {
     var ownerKey by remember { mutableStateOf(prefs.getString("ownerKey", "") ?: "") }
     var ownerUnlocked by remember { mutableStateOf(ownerKey.isNotBlank()) }
     var ownerStats by remember { mutableStateOf<OwnerStats?>(null) }
+    var biometricEnabled by remember { mutableStateOf(prefs.getBoolean("biometricEnabled", false)) }
+    var biometricLocked by remember { mutableStateOf(biometricEnabled && (sessionToken != null || ownerUnlocked)) }
+
+    fun triggerBiometricPrompt() {
+        val activity = context as? FragmentActivity ?: return
+        val executor = ContextCompat.getMainExecutor(activity)
+        val prompt = BiometricPrompt(
+            activity,
+            executor,
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    biometricLocked = false
+                }
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    statusMessage = errString.toString()
+                }
+            }
+        )
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle("Unlock Fides Apparell")
+            .setSubtitle("Use your fingerprint, face, or device PIN")
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+            .build()
+        prompt.authenticate(info)
+    }
+
+    LaunchedEffect(biometricLocked) {
+        if (biometricLocked) triggerBiometricPrompt()
+    }
 
     val scope = rememberCoroutineScope()
 
@@ -193,6 +225,20 @@ fun FidesApparellApp() {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(if (ownerUnlocked) ownerKey.substringBefore(":") else (currentUser?.email ?: ""))
                         currentUser?.phone?.takeIf { it.isNotBlank() }?.let { Text(it) }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Biometric Unlock")
+                            Switch(
+                                checked = biometricEnabled,
+                                onCheckedChange = { enabled ->
+                                    biometricEnabled = enabled
+                                    prefs.edit().putBoolean("biometricEnabled", enabled).apply()
+                                }
+                            )
+                        }
                     }
                 },
                 confirmButton = {
@@ -222,7 +268,19 @@ fun FidesApparellApp() {
                 }
             }
 
-            if (currentUser == null && !ownerUnlocked) {
+            if (biometricLocked) {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(24.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("Fides Apparell Locked", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(12.dp))
+                    Button(onClick = { triggerBiometricPrompt() }) {
+                        Text("Unlock with Biometrics")
+                    }
+                }
+            } else if (currentUser == null && !ownerUnlocked) {
                 AccountScreen(
                     currentUser = null,
                     onSignUp = { email, name, phone, pass ->
