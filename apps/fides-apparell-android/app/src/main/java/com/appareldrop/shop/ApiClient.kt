@@ -53,7 +53,9 @@ data class UserProfile(
 )
 
 data class AuthResult(
-    val token: String,
+    val role: String,
+    val token: String?,
+    val ownerKey: String?,
     val user: UserProfile
 )
 
@@ -186,7 +188,9 @@ object ApiClient {
         val json = request("/api/auth/signup", method = "POST", jsonBody = payload)
         val u = json.getJSONObject("user")
         return AuthResult(
+            role = "customer",
             token = json.getString("token"),
+            ownerKey = null,
             user = UserProfile(
                 id = u.getInt("id"),
                 fullName = u.getString("full_name"),
@@ -200,9 +204,12 @@ object ApiClient {
     suspend fun login(email: String, password: String): AuthResult {
         val payload = JSONObject().put("email", email).put("password", password)
         val json = request("/api/auth/login", method = "POST", jsonBody = payload)
+        val role = json.optString("role", "customer")
         val u = json.getJSONObject("user")
         return AuthResult(
-            token = json.getString("token"),
+            role = role,
+            token = if (json.isNull("token")) null else json.optString("token"),
+            ownerKey = if (json.isNull("ownerKey")) null else json.optString("ownerKey"),
             user = UserProfile(
                 id = u.getInt("id"),
                 fullName = u.getString("full_name"),

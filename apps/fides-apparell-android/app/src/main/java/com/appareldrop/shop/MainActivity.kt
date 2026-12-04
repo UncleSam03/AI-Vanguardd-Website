@@ -211,10 +211,18 @@ fun FidesApparellApp() {
                         scope.launch {
                             try {
                                 val res = ApiClient.login(email, pass)
-                                sessionToken = res.token
-                                currentUser = res.user
-                                selectedTab = 0
-                                statusMessage = "Signed in as ${res.user.fullName}"
+                                if (res.role == "owner" && !res.ownerKey.isNullOrBlank()) {
+                                    ownerKey = res.ownerKey
+                                    ownerUnlocked = true
+                                    ownerStats = ApiClient.fetchOwnerStats(res.ownerKey)
+                                    selectedTab = 4
+                                    statusMessage = "Welcome to your Owner Dashboard"
+                                } else {
+                                    sessionToken = res.token
+                                    currentUser = res.user
+                                    selectedTab = 0
+                                    statusMessage = "Signed in as ${res.user.fullName}"
+                                }
                             } catch (e: Exception) {
                                 statusMessage = e.message
                             }
@@ -628,24 +636,10 @@ fun AccountScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     FilterChip(selected = mode == "signup", onClick = { mode = "signup" }, label = { Text("Sign Up") }, modifier = Modifier.weight(1f))
                     FilterChip(selected = mode == "login", onClick = { mode = "login" }, label = { Text("Sign In") }, modifier = Modifier.weight(1f))
-                    FilterChip(selected = mode == "owner", onClick = { mode = "owner" }, label = { Text("Owner") }, modifier = Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(8.dp))
 
-                if (mode == "owner") {
-                    OutlinedTextField(
-                        value = ownerCreds,
-                        onValueChange = { ownerCreds = it },
-                        label = { Text("Owner Credentials") },
-                        visualTransformation = PasswordVisualTransformation(),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Button(
-                        onClick = { if (ownerCreds.isNotBlank()) onOwnerLogin(ownerCreds.trim()) },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Open Owner Dashboard") }
-                } else {
+                run {
                     OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email Address") }, modifier = Modifier.fillMaxWidth())
                     if (mode == "signup") {
                         Spacer(Modifier.height(8.dp))
