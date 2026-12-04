@@ -69,8 +69,9 @@ class MainActivity : FragmentActivity() {
             MaterialTheme(
                 colorScheme = if (isDarkTheme) {
                     darkColorScheme(
-                        primary = Color(0xFFE5A93C),
-                        onPrimary = Color(0xFF111114),
+                        primary = Color(0xFF3B82F6),
+                        onPrimary = Color.White,
+                        secondary = Color(0xFF1E3A8A),
                         background = Color(0xFF050507),
                         surface = Color(0xFF121216),
                         surfaceVariant = Color(0xFF1C1C22),
@@ -78,8 +79,9 @@ class MainActivity : FragmentActivity() {
                     )
                 } else {
                     lightColorScheme(
-                        primary = Color(0xFFC98A1C),
+                        primary = Color(0xFF1D4ED8),
                         onPrimary = Color.White,
+                        secondary = Color(0xFF0F172A),
                         background = Color(0xFFF2F3F7),
                         surface = Color(0xFFFFFFFF),
                         surfaceVariant = Color(0xFFE9EBF2),
