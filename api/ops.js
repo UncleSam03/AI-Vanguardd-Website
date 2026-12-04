@@ -5,7 +5,7 @@
  * Storage:
  * - Upstash Redis / Vercel KV REST API (if UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN
  *   or KV_REST_API_URL + KV_REST_API_TOKEN are configured)
- * - Graceful warm in-memory store seeded from server/data/store.json otherwise
+ * - Graceful warm in-memory store (clean empty production state) otherwise
  *
  * Security:
  * - Optional OPS_PASSCODE env var: requires X-Ops-Passcode header on operator routes
@@ -89,21 +89,8 @@ function normalizeStoreShape(parsed) {
   };
 }
 
+// Production start state: always a clean empty store (no fake seed data).
 function loadSeedStore() {
-  const candidates = [
-    path.resolve(process.cwd(), 'server', 'data', 'store.json'),
-    path.resolve(__dirname, '..', 'server', 'data', 'store.json'),
-  ];
-  for (const filePath of candidates) {
-    try {
-      if (fs.existsSync(filePath)) {
-        const raw = fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
-        return normalizeStoreShape(JSON.parse(raw));
-      }
-    } catch {
-      // try next candidate
-    }
-  }
   return defaultStore();
 }
 
@@ -388,6 +375,8 @@ function computeOverview(store) {
   ).length;
   const outreachReplied = outbox.filter((o) => ['replied', 'booked'].includes(o.status)).length;
   const outreachBooked = outbox.filter((o) => o.status === 'booked').length;
+  const emailsSent = outbox.filter((o) => o.status !== 'queued' && o.status !== 'opted_out').length;
+  const replyRatePct = emailsSent > 0 ? Math.round((outreachReplied / emailsSent) * 1000) / 10 : 0;
   const studioSubmissions = submissions.length;
   const suppressedCount = store.suppression.length;
 
@@ -438,11 +427,11 @@ function computeOverview(store) {
   ];
 
   const monthNames = ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'];
-  const baseMrr = Math.max(mrrGbp, 249);
-  const pipelineBoost = Math.max(studioSubmissions * 149, 149);
+  const baseMrr = mrrGbp;
+  const pipelineBoost = studioSubmissions * 149;
   const monthlyForecast = monthNames.map((month, idx) => {
     const projectedTradesMrr = Math.round(baseMrr + idx * Math.round(pipelineBoost * 0.65));
-    const projectedCsvGbp = idx === 0 ? serviceBuckets.csv.collectedGbp : 160 * (idx % 2 === 0 ? 2 : 1);
+    const projectedCsvGbp = idx === 0 ? serviceBuckets.csv.collectedGbp : 0;
     return {
       month,
       tradesMrrGbp: projectedTradesMrr,
@@ -461,6 +450,9 @@ function computeOverview(store) {
     outreachQueued,
     outreachSent,
     outreachReplied,
+    emailsSent,
+    responsesReceived: outreachReplied,
+    replyRatePct,
     outreachBooked,
     studioSubmissions,
     suppressedCount,

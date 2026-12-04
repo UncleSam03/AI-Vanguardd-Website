@@ -490,8 +490,7 @@ function syncFilesFromDisk({ silent = false } = {}) {
   };
 }
 
-// Run initial non-destructive sync on startup
-syncFilesFromDisk({ silent: true });
+// Production-clean startup: CLI fixture/data files are imported ONLY when the operator clicks "Sync CLI Data".
 
 function computeOverview() {
   const leads = store.leads;
@@ -508,6 +507,8 @@ function computeOverview() {
   ).length;
   const outreachReplied = outbox.filter((o) => ['replied', 'booked'].includes(o.status)).length;
   const outreachBooked = outbox.filter((o) => o.status === 'booked').length;
+  const emailsSent = outbox.filter((o) => o.status !== 'queued' && o.status !== 'opted_out').length;
+  const replyRatePct = emailsSent > 0 ? Math.round((outreachReplied / emailsSent) * 1000) / 10 : 0;
   const studioSubmissions = submissions.length;
   const suppressedCount = store.suppression.length;
 
@@ -559,11 +560,11 @@ function computeOverview() {
 
   // Build 6-month GBP MRR + CSV Sprint forecast grounded in current pipeline
   const monthNames = ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'];
-  const baseMrr = Math.max(mrrGbp, 249);
-  const pipelineBoost = Math.max(studioSubmissions * 149, 149);
+  const baseMrr = mrrGbp;
+  const pipelineBoost = studioSubmissions * 149;
   const monthlyForecast = monthNames.map((month, idx) => {
     const projectedTradesMrr = Math.round(baseMrr + idx * Math.round(pipelineBoost * 0.65));
-    const projectedCsvGbp = idx === 0 ? serviceBuckets.csv.collectedGbp : 160 * (idx % 2 === 0 ? 2 : 1);
+    const projectedCsvGbp = idx === 0 ? serviceBuckets.csv.collectedGbp : 0;
     return {
       month,
       tradesMrrGbp: projectedTradesMrr,
@@ -581,6 +582,9 @@ function computeOverview() {
     outreachQueued,
     outreachSent,
     outreachReplied,
+    emailsSent,
+    responsesReceived: outreachReplied,
+    replyRatePct,
     outreachBooked,
     studioSubmissions,
     suppressedCount,

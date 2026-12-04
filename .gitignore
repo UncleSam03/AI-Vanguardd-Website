@@ -6,4 +6,6 @@ dist
 *.log
 .vercel
 legacy/
-
+__pycache__/
+*.pyc
+agents/receptionist/data/*.db

@@ -60,6 +60,7 @@ import {
   getServicesStatus,
   getSubmissions,
   getSuppression,
+  logOutreach,
   removeSuppression,
   runAgentTask,
   syncCliData,
@@ -511,6 +512,36 @@ export function OperatorDashboard() {
     await refreshAll(true);
   };
 
+  // --- Manual outreach / response logging ---
+  const [showLogModal, setShowLogModal] = useState(false);
+  const [logForm, setLogForm] = useState({ kind: 'sent', businessName: '', channel: 'b2bEmail', contact: '', notes: '' });
+
+  const openLogModal = (kind = 'sent') => {
+    setLogForm((f) => ({ ...f, kind }));
+    setShowLogModal(true);
+  };
+
+  const handleLogOutreach = async (e) => {
+    e.preventDefault();
+    if (!logForm.businessName.trim()) return;
+    await logOutreach({
+      businessName: logForm.businessName,
+      channel: logForm.channel,
+      contact: logForm.contact,
+      notes: logForm.notes,
+      status: logForm.kind === 'replied' ? 'replied' : 'sent',
+    });
+    setShowLogModal(false);
+    setLogForm({ kind: 'sent', businessName: '', channel: 'b2bEmail', contact: '', notes: '' });
+    notify(logForm.kind === 'replied' ? 'Response recorded.' : 'Outreach logged.', 'success');
+    await refreshAll(true);
+  };
+
+  const hasPipelineActivity = Boolean(
+    overview && (overview.totalLeads > 0 || overview.outreachSent > 0 || overview.studioSubmissions > 0 || overview.outreachQueued > 0)
+  );
+  const hasRevenueActivity = invoices.length > 0;
+
   // --- Filtered lists ---
   const filteredLeads = useMemo(() => {
     const q = leadQuery.trim().toLowerCase();
@@ -853,8 +884,47 @@ export function OperatorDashboard() {
         {/* ============================================================ */}
         {activeTab === 'overview' && overview && (
           <div className="space-y-6">
-            {/* 6 GBP KPI Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+            {hasPipelineActivity || hasRevenueActivity ? null : (
+              <EmptyState
+                icon={Sparkles}
+                title="Waiting for your first live outreach & leads"
+                body="Metrics populate automatically as you send emails and receive responses. Everything below starts at zero — no demo data."
+                actions={
+                  <>
+                    <button type="button" onClick={() => openLogModal('sent')} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90">
+                      <Plus className="h-3.5 w-3.5" /> Log Email / Outreach
+                    </button>
+                    <button type="button" onClick={() => openLogModal('replied')} className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-fg hover:bg-surface-subtle">
+                      <Mail className="h-3.5 w-3.5" /> Record Response
+                    </button>
+                  </>
+                }
+              />
+            )}
+            {hasPipelineActivity || hasRevenueActivity ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => openLogModal('sent')} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90">
+                  <Plus className="h-3.5 w-3.5" /> Log Email / Outreach
+                </button>
+                <button type="button" onClick={() => openLogModal('replied')} className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-fg hover:bg-surface-subtle">
+                  <Mail className="h-3.5 w-3.5" /> Record Response
+                </button>
+              </div>
+            ) : null}
+            {/* KPI Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+              <KpiBox
+                label="Emails Sent"
+                value={overview.emailsSent ?? overview.outreachSent ?? 0}
+                sub={`${overview.outreachQueued || 0} queued · ${overview.suppressedCount || 0} DNC`}
+                accent
+              />
+              <KpiBox
+                label="Responses Gotten"
+                value={overview.responsesReceived ?? overview.outreachReplied ?? 0}
+                sub={`${overview.replyRatePct ?? 0}% reply rate`}
+                accent
+              />
               <KpiBox
                 label="Qualified Leads"
                 value={overview.qualifiedLeads}
@@ -905,7 +975,13 @@ export function OperatorDashboard() {
                   </span>
                 </div>
                 <div className="h-64 w-full">
-                  <EChart option={funnelChartOption} />
+                  {hasPipelineActivity ? (
+                    <EChart option={funnelChartOption} />
+                  ) : (
+                    <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-line px-6 text-center text-xs text-fg-muted">
+                      Funnel is empty — it fills in as leads are tracked and outreach goes out.
+                    </div>
+                  )}
                 </div>
               </section>
 
@@ -922,7 +998,13 @@ export function OperatorDashboard() {
                   </span>
                 </div>
                 <div className="h-64 w-full">
-                  <EChart option={revenueChartOption} />
+                  {hasRevenueActivity ? (
+                    <EChart option={revenueChartOption} />
+                  ) : (
+                    <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-line px-6 text-center text-xs text-fg-muted">
+                      £0 collected — revenue &amp; MRR appear after your first GBP invoice.
+                    </div>
+                  )}
                 </div>
               </section>
             </div>
@@ -1061,7 +1143,7 @@ export function OperatorDashboard() {
               </div>
               <div className="max-h-72 overflow-y-auto divide-y divide-line border border-line rounded-lg">
                 {events.length === 0 ? (
-                  <div className="p-4 text-xs text-fg-muted">No telemetry events recorded yet.</div>
+                  <div className="p-6 text-center text-xs text-fg-muted">Activity stream is quiet — live events (leads, outreach, payments, briefs) will appear here as they happen.</div>
                 ) : (
                   events.slice(0, 40).map((ev) => (
                     <div key={ev.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
@@ -1329,7 +1411,20 @@ export function OperatorDashboard() {
                 </tbody>
               </table>
               {filteredLeads.length === 0 && (
-                <div className="p-8 text-center text-xs text-fg-muted">No leads match current filters.</div>
+                leads.length === 0 ? (
+                  <EmptyState
+                    icon={Users}
+                    title="No leads tracked yet"
+                    body={<>Run <code className="font-mono">npm run agent:leads -- --mode=overpass --city=Manchester</code> then click Sync CLI Data, or add a trade lead manually.</>}
+                    actions={
+                      <button type="button" onClick={() => setShowAddLead(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90">
+                        <Plus className="h-3.5 w-3.5" /> Add Trade Lead
+                      </button>
+                    }
+                  />
+                ) : (
+                  <div className="p-8 text-center text-xs text-fg-muted">No leads match current filters.</div>
+                )
               )}
             </div>
           </div>
@@ -1371,8 +1466,28 @@ export function OperatorDashboard() {
               </div>
             </div>
 
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" onClick={() => openLogModal('sent')} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90">
+                <Plus className="h-3.5 w-3.5" /> Log Email / Outreach
+              </button>
+              <button type="button" onClick={() => openLogModal('replied')} className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-fg hover:bg-surface-subtle">
+                <Mail className="h-3.5 w-3.5" /> Record Response
+              </button>
+            </div>
             {/* Outbox Cards */}
             <div className="grid grid-cols-1 gap-4">
+              {filteredOutbox.length === 0 && (
+                <EmptyState
+                  icon={Send}
+                  title={outbox.length === 0 ? 'No emails or DMs queued yet' : 'No outbox items match this filter'}
+                  body="Drafts from the outreach agent land here for human review. You can also log real emails or DMs you send by hand to track replies."
+                  actions={
+                    <button type="button" onClick={() => openLogModal('sent')} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90">
+                      <Plus className="h-3.5 w-3.5" /> Log Email / Outreach
+                    </button>
+                  }
+                />
+              )}
               {filteredOutbox.map((item) => {
                 const isLtd = item.entityType === 'corporate_ltd';
                 const selectedChannel =
@@ -1646,6 +1761,15 @@ export function OperatorDashboard() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {submissions.length === 0 && (
+                <div className="lg:col-span-2">
+                  <EmptyState
+                    icon={Layers}
+                    title="No Vision Studio build briefs yet"
+                    body={<>Share <code className="font-mono">https://aivanguardd.com/studio</code> with prospects — their website + AI receptionist briefs appear here.</>}
+                  />
+                </div>
+              )}
               {submissions.map((brief) => {
                 const stMeta = SUBMISSION_STATUS_META[brief.status] || SUBMISSION_STATUS_META.new;
                 return (
@@ -1930,6 +2054,17 @@ export function OperatorDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line text-xs">
+                  {invoices.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="p-4">
+                        <EmptyState
+                          icon={Receipt}
+                          title="No GBP invoices yet"
+                          body={<>Click <strong>New GBP Invoice</strong> when you close your first client.</>}
+                        />
+                      </td>
+                    </tr>
+                  )}
                   {invoices.map((inv) => {
                     const stMeta = INVOICE_STATUS_META[inv.status] || INVOICE_STATUS_META.draft;
                     return (
@@ -2016,6 +2151,74 @@ export function OperatorDashboard() {
           </div>
         )}
       </main>
+
+      {showLogModal && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-4 no-print" onClick={() => setShowLogModal(false)}>
+          <form
+            onSubmit={handleLogOutreach}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-xl border border-line bg-surface p-5 space-y-3 shadow-xl"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-serif text-xl text-fg">{logForm.kind === 'replied' ? 'Record Response' : 'Log Email / Outreach'}</h2>
+              <button type="button" onClick={() => setShowLogModal(false)} className="text-fg-muted hover:text-fg">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex gap-1.5">
+              {[
+                { k: 'sent', l: 'Sent outreach' },
+                { k: 'replied', l: 'Got a response' },
+              ].map((opt) => (
+                <button
+                  key={opt.k}
+                  type="button"
+                  onClick={() => setLogForm({ ...logForm, kind: opt.k })}
+                  className={cn(
+                    'flex-1 rounded-md border px-2.5 py-1.5 text-xs font-medium',
+                    logForm.kind === opt.k ? 'border-accent bg-accent-soft text-accent' : 'border-line bg-surface text-fg-muted'
+                  )}
+                >
+                  {opt.l}
+                </button>
+              ))}
+            </div>
+            <input
+              required
+              autoFocus
+              placeholder="Business name"
+              value={logForm.businessName}
+              onChange={(e) => setLogForm({ ...logForm, businessName: e.target.value })}
+              className="w-full rounded-md border border-line bg-canvas px-3 py-2 text-sm text-fg"
+            />
+            <select
+              value={logForm.channel}
+              onChange={(e) => setLogForm({ ...logForm, channel: e.target.value })}
+              className="w-full rounded-md border border-line bg-canvas px-3 py-2 text-sm text-fg"
+            >
+              <option value="b2bEmail">Email</option>
+              <option value="facebookDm">Facebook DM</option>
+              <option value="instagramDm">Instagram DM</option>
+              <option value="whatsappMsg">WhatsApp</option>
+            </select>
+            <input
+              placeholder="Email / handle / phone (optional)"
+              value={logForm.contact}
+              onChange={(e) => setLogForm({ ...logForm, contact: e.target.value })}
+              className="w-full rounded-md border border-line bg-canvas px-3 py-2 text-sm text-fg"
+            />
+            <input
+              placeholder="Notes (optional)"
+              value={logForm.notes}
+              onChange={(e) => setLogForm({ ...logForm, notes: e.target.value })}
+              className="w-full rounded-md border border-line bg-canvas px-3 py-2 text-sm text-fg"
+            />
+            <button type="submit" className="w-full rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90">
+              Save
+            </button>
+          </form>
+        </div>
+      )}
 
       {/* ============================================================ */}
       {/* PRINTABLE / SAVE-AS-PDF GBP INVOICE MODAL                    */}
@@ -2264,6 +2467,21 @@ export function OperatorDashboard() {
           })}
         </div>
       </nav>
+    </div>
+  );
+}
+
+function EmptyState({ icon: Icon, title, body, actions }) {
+  return (
+    <div className="rounded-xl border border-dashed border-line bg-surface p-8 text-center space-y-3">
+      {Icon ? (
+        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent">
+          <Icon className="h-5 w-5" />
+        </div>
+      ) : null}
+      <h3 className="font-serif text-lg text-fg">{title}</h3>
+      <p className="mx-auto max-w-xl text-xs text-fg-muted leading-relaxed">{body}</p>
+      {actions ? <div className="flex flex-wrap items-center justify-center gap-2 pt-1">{actions}</div> : null}
     </div>
   );
 }
