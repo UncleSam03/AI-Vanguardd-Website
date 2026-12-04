@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -64,6 +65,7 @@ import com.aivanguard.ops.ui.screens.OutboxScreen
 import com.aivanguard.ops.ui.screens.OverviewScreen
 import com.aivanguard.ops.ui.screens.PasscodeDialog
 import com.aivanguard.ops.ui.screens.SettingsDialog
+import com.aivanguard.ops.ui.screens.WhiteLabelAppsScreen
 import com.aivanguard.ops.ui.theme.AIVanguardTheme
 import com.aivanguard.ops.worker.OpsAlertWorker
 
@@ -178,6 +180,7 @@ fun OpsAppRoot(vm: OpsViewModel = viewModel()) {
     val snackbarHostState = remember { SnackbarHostState() }
     var selectedTab by remember { mutableIntStateOf(0) }
     var showSettings by remember { mutableStateOf(false) }
+    var showWhiteLabelApps by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.toastMessage) {
         val msg = state.toastMessage
@@ -201,6 +204,9 @@ fun OpsAppRoot(vm: OpsViewModel = viewModel()) {
             TopAppBar(
                 title = { Text("AI Vanguard Ops") },
                 actions = {
+                    IconButton(onClick = { showWhiteLabelApps = true }) {
+                        Icon(Icons.Default.Smartphone, contentDescription = "White-Label Apps")
+                    }
                     IconButton(onClick = { vm.refreshAll() }) {
                         Icon(Icons.Default.Refresh, contentDescription = "Refresh")
                     }
@@ -271,6 +277,10 @@ fun OpsAppRoot(vm: OpsViewModel = viewModel()) {
             errorMessage = state.errorMessage,
             onUnlock = { vm.unlockWithPasscode(it) }
         )
+    }
+
+    if (showWhiteLabelApps) {
+        WhiteLabelAppsScreen(onClose = { showWhiteLabelApps = false })
     }
 
     if (showSettings) {
