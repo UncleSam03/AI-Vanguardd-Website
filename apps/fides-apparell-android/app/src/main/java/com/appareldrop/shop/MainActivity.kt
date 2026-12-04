@@ -528,6 +528,8 @@ fun AccountScreen(
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var ownerCreds by remember { mutableStateOf("") }
+    var agreedToTerms by remember { mutableStateOf(true) }
+    var showLegalDialog by remember { mutableStateOf(false) }
 
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
@@ -598,12 +600,19 @@ fun AccountScreen(
                     if (mode == "signup") {
                         Spacer(Modifier.height(8.dp))
                         OutlinedTextField(value = confirmPassword, onValueChange = { confirmPassword = it }, label = { Text("Confirm Password") }, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                        Spacer(Modifier.height(6.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                            Checkbox(checked = agreedToTerms, onCheckedChange = { agreedToTerms = it })
+                            TextButton(onClick = { showLegalDialog = true }) {
+                                Text("I agree to Terms of Use & Privacy Policy")
+                            }
+                        }
                     }
                     Spacer(Modifier.height(12.dp))
                     Button(
                         onClick = {
                             if (mode == "signup") {
-                                if (password == confirmPassword && email.isNotBlank() && fullName.isNotBlank() && phone.isNotBlank()) {
+                                if (agreedToTerms && password == confirmPassword && email.isNotBlank() && fullName.isNotBlank() && phone.isNotBlank()) {
                                     onSignUp(email, fullName, phone, password)
                                 }
                             } else {
@@ -612,9 +621,29 @@ fun AccountScreen(
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) { Text(if (mode == "signup") "Create Account" else "Sign In") }
+                    TextButton(onClick = { showLegalDialog = true }) {
+                        Text("Terms of Use & Privacy Policy (Users & Owners)")
+                    }
                 }
             }
         }
+    }
+
+    if (showLegalDialog) {
+        AlertDialog(
+            onDismissRequest = { showLegalDialog = false },
+            title = { Text("Terms of Use & Privacy Policy") },
+            text = {
+                Text(
+                    "1. Customers: Your email, name, and phone number are used to process orders, pre-orders, and delivery/pickup updates. Drop & sale notifications are opt-in.\n\n" +
+                    "2. Payments: Payments go directly to the store owner via the details shown in the Cart.\n\n" +
+                    "3. Store Owners: Owners are responsible for accurate pricing, stock statuses, order fulfillment, and keeping credentials confidential."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showLegalDialog = false }) { Text("Close") }
+            }
+        )
     }
 }
 

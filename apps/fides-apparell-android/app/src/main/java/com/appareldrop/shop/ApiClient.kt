@@ -219,6 +219,19 @@ object ApiClient {
         return json.optInt("notifications_enabled", 0) == 1
     }
 
+    suspend fun completeOnboarding(sessionToken: String, fullName: String, phone: String): UserProfile {
+        val payload = JSONObject().put("full_name", fullName).put("phone", phone)
+        val json = request("/api/auth/onboarding", method = "PATCH", jsonBody = payload, sessionToken = sessionToken)
+        val u = json.getJSONObject("user")
+        return UserProfile(
+            id = u.getInt("id"),
+            fullName = u.getString("full_name"),
+            email = u.getString("email"),
+            phone = u.optString("phone", ""),
+            notificationsEnabled = u.optInt("notifications_enabled", 0) == 1
+        )
+    }
+
     suspend fun verifyOwner(ownerKey: String) {
         request("/api/owner/verify", method = "POST", ownerKey = ownerKey)
     }
