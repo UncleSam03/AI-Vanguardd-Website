@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import Navbar from './components/Navbar';
@@ -29,6 +29,30 @@ function AppShell() {
     open: false,
     ...DEFAULT_BOOKING_CONTEXT,
   });
+  const [waitingWorker, setWaitingWorker] = useState(null);
+
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!refreshing) {
+        refreshing = true;
+        window.location.reload();
+      }
+    });
+    navigator.serviceWorker.register('/sw.js').then((reg) => {
+      if (reg.waiting) setWaitingWorker(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            setWaitingWorker(nw);
+          }
+        });
+      });
+    }).catch(() => {});
+  }, []);
 
   const location = useLocation();
   const isClientMode = CLIENT_CONFIG.mode === 'client';
@@ -108,6 +132,18 @@ function AppShell() {
           bookingContext={modalState}
           onClose={closeBooking}
         />
+      )}
+      {waitingWorker && (
+        <div className="fixed bottom-4 left-4 right-4 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-line bg-white p-3.5 shadow-2xl dark:bg-[#161619]">
+          <span className="text-xs font-medium text-fg">A new version of AI Vanguard is ready.</span>
+          <button
+            type="button"
+            onClick={() => waitingWorker.postMessage('SKIP_WAITING')}
+            className="rounded-xl bg-fg px-3 py-1.5 text-xs font-semibold text-canvas"
+          >
+            Update Now
+          </button>
+        </div>
       )}
     </div>
   );
