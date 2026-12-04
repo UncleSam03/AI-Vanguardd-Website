@@ -1017,27 +1017,63 @@ fun OwnerDashboardScreen(
     }
 
     if (showUsersDialog) {
-        AlertDialog(
-            onDismissRequest = { showUsersDialog = false },
-            title = { Text("Registered Users (${registeredUsers.size})") },
-            text = {
+        ModalBottomSheet(onDismissRequest = { showUsersDialog = false }) {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Registered Users (${registeredUsers.size})",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    TextButton(onClick = { showUsersDialog = false }) { Text("Done") }
+                }
+                Spacer(Modifier.height(10.dp))
                 if (registeredUsers.isEmpty()) {
-                    Text("No registered users yet.")
+                    Text("No registered users yet.", style = MaterialTheme.typography.bodyMedium)
                 } else {
-                    LazyColumn(modifier = Modifier.heightIn(max = 320.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyColumn(
+                        modifier = Modifier.heightIn(max = 380.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         items(registeredUsers, key = { it.id }) { u ->
-                            Column {
-                                Text(u.fullName, fontWeight = FontWeight.Bold)
-                                Text("${u.email} ${if (u.phone.isNotBlank()) "· ${u.phone}" else ""}", style = MaterialTheme.typography.bodySmall)
+                            Card(modifier = Modifier.fillMaxWidth()) {
+                                Row(
+                                    modifier = Modifier.padding(14.dp).fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.primary,
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier.size(40.dp)
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(
+                                                u.fullName.take(1).uppercase(),
+                                                color = MaterialTheme.colorScheme.onPrimary,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                    }
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(u.fullName, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                                        Text(u.email, style = MaterialTheme.typography.bodySmall)
+                                        if (u.phone.isNotBlank()) {
+                                            Text(u.phone, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { showUsersDialog = false }) { Text("Close") }
+                Spacer(Modifier.height(20.dp))
             }
-        )
+        }
     }
 }
 
