@@ -21,6 +21,17 @@ import {
 import { OFFER_CONFIG } from '../config/offer';
 import { cn } from '../lib/cn';
 
+function resolveOrdersApiBase() {
+  if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_MONITOR_API_URL) {
+    return import.meta.env.VITE_MONITOR_API_URL;
+  }
+  if (typeof window !== 'undefined') {
+    const h = window.location.hostname;
+    if (h === 'localhost' || h === '127.0.0.1') return 'http://localhost:4310/api';
+  }
+  return '/api';
+}
+
 async function copyTextSafe(text) {
   if (navigator?.clipboard?.writeText) {
     try {
@@ -131,6 +142,7 @@ export default function PaymentModal({
   const [copiedBrief, setCopiedBrief] = useState(false);
   const [submitState, setSubmitState] = useState('idle'); // 'idle' | 'submitting' | 'success' | 'error'
   const [submitError, setSubmitError] = useState('');
+  const [orderResult, setOrderResult] = useState(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -139,6 +151,7 @@ export default function PaymentModal({
     setPlan(normalizePlan(bookingContext?.plan));
     setSubmitState('idle');
     setSubmitError('');
+    setOrderResult(null);
     setCopiedBrief(false);
     if (bookingContext?.businessName) {
       setLeadCompany(bookingContext.businessName);
@@ -286,12 +299,11 @@ export default function PaymentModal({
 
   const handleDirectSubmit = async (e) => {
     e.preventDefault();
-    if (!leadCapture?.web3formsEnabled) return;
 
     const trimmedEmail = leadEmail.trim();
     if (!trimmedEmail || !trimmedEmail.includes('@')) {
       setSubmitState('error');
-      setSubmitError('Please enter a valid email address so we can send your reply.');
+      setSubmitError('Please enter a valid email address so we can send your instant preview or GBP invoice.');
       return;
     }
 
@@ -299,41 +311,52 @@ export default function PaymentModal({
     setSubmitError('');
 
     try {
-      const response = await fetch(leadCapture.web3formsEndpoint, {
+      // 1. Primary: AI Vanguard Autonomous Cloud Order & Instant Preview / Invoice Engine
+      const cloudRes = await fetch(`${resolveOrdersApiBase()}/orders`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          access_key: leadCapture.web3formsKey,
-          subject: activeSubject,
-          from_name: leadName.trim() || `${brand.name} Website Lead`,
+          mode: tab === 'preview' ? 'preview' : 'invoice',
+          service,
+          plan,
+          templateId,
+          slug: bookingContext?.slug || '',
+          name: leadName.trim(),
           email: trimmedEmail,
-          replyto: trimmedEmail,
-          service: isTrades ? `AI Vanguard Trades (${activeTier.name})` : offer.title,
-          request_type:
-            tab === 'preview'
-              ? 'Free Preview (£0 Upfront)'
-              : tab === 'invoice'
-              ? `Paid Booking / GBP Invoice (${activePrice})`
-              : `Skrill Receipt (${activeRef})`,
-          organization: leadCompany.trim() || 'Not provided',
-          dataset_type: !isTrades ? datasetType || 'Not specified' : activeTier.name,
-          message: activeBody,
+          businessName: leadCompany.trim() || leadName.trim() || 'New Client',
+          notes: leadGoal.trim() || datasetType || '',
         }),
       });
 
-      const data = await response.json().catch(() => ({}));
-      if (response.ok && data?.success) {
-        setSubmitState('success');
-      } else {
-        setSubmitState('error');
-        setSubmitError(
-          data?.message ||
-            'Direct submission could not be reached. Use Open in Gmail Web or Copy Brief below — nothing you typed was lost.'
-        );
+      const cloudData = await cloudRes.json().catch(() => ({}));
+
+      // 2. Optional secondary mirror to Web3Forms if configured
+      if (leadCapture?.web3formsEnabled) {
+        fetch(leadCapture.web3formsEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: leadCapture.web3formsKey,
+            subject: activeSubject,
+            from_name: leadName.trim() || `${brand.name} Website Lead`,
+            email: trimmedEmail,
+            replyto: trimmedEmail,
+            message: activeBody,
+          }),
+        }).catch(() => {});
       }
+
+      if (cloudRes.ok && cloudData?.ok) {
+        setOrderResult(cloudData);
+        setSubmitState('success');
+        return;
+      }
+
+      setSubmitState('error');
+      setSubmitError(
+        cloudData?.error ||
+          'Cloud checkout busy — use Open in Gmail Web or Copy Brief below (nothing you typed was lost).'
+      );
     } catch {
       setSubmitState('error');
       setSubmitError(
@@ -467,7 +490,7 @@ export default function PaymentModal({
     mailtoLabel,
     allowDirectSubmit = true,
   }) => {
-    const showDirectSubmit = allowDirectSubmit && leadCapture?.web3formsEnabled;
+    const showDirectSubmit = allowDirectSubmit;
     return (
     <div className="space-y-2.5 pt-1">
       {showDirectSubmit && (
@@ -710,16 +733,57 @@ export default function PaymentModal({
               <div className="flex items-start gap-3">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
                 <div>
-                  <h4 className="text-sm font-semibold text-fg">Request received directly</h4>
+                  <h4 className="text-sm font-semibold text-fg">
+                    {orderResult?.instantPreviewUrl
+                      ? 'Your Live Trade Website + AI Receptionist Preview Is Ready!'
+                      : orderResult?.invoice
+                        ? `Invoice ${orderResult.invoice.invoiceNumber} Issued (${activePrice} GBP)`
+                        : 'Request received in Cloud HQ'}
+                  </h4>
                   <p className="mt-1 text-xs leading-relaxed text-fg-muted">
-                    {brand.founderName} has your brief and will reply to{' '}
-                    <span className="font-mono font-medium text-fg">{leadEmail}</span> within 24
-                    hours.
+                    {orderResult?.instantPreviewUrl ? (
+                      <>
+                        Our autonomous build engine generated your live preview immediately and sent a copy to{' '}
+                        <span className="font-mono font-medium text-fg">{leadEmail}</span>.
+                      </>
+                    ) : orderResult?.invoice ? (
+                      <>
+                        Your itemized GBP invoice (<span className="font-mono font-medium text-fg">{orderResult.invoice.invoiceNumber}</span>) has been logged and sent to{' '}
+                        <span className="font-mono font-medium text-fg">{leadEmail}</span>.
+                      </>
+                    ) : (
+                      <>
+                        {brand.founderName} has your brief and will reply to{' '}
+                        <span className="font-mono font-medium text-fg">{leadEmail}</span> within 24 hours.
+                      </>
+                    )}
                   </p>
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-2">
+                {orderResult?.instantPreviewUrl && (
+                  <a
+                    href={orderResult.instantPreviewUrl}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-95"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>Open Your Live Preview Now</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+                {orderResult?.checkoutUrl && (
+                  <a
+                    href={orderResult.checkoutUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-fg px-4 py-2 text-xs font-semibold text-canvas transition-opacity hover:opacity-90"
+                  >
+                    <CreditCard className="h-3.5 w-3.5" />
+                    <span>Pay {activePrice} Now by Card / Apple Pay</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
                 {leadCapture?.tallyEnabled && (
                   <a
                     href={leadCapture.tallyFormUrl}
@@ -745,7 +809,7 @@ export default function PaymentModal({
                   onClick={() => setSubmitState('idle')}
                   className="inline-flex items-center rounded-lg border border-line bg-surface px-3.5 py-2 text-xs font-medium text-fg-muted transition-colors hover:text-fg"
                 >
-                  Send another note
+                  Back
                 </button>
               </div>
             </div>

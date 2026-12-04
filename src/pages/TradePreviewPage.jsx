@@ -12,9 +12,20 @@ import { TRADE_TEMPLATES, getTemplateById, matchCategoryIdFromTrade } from '../d
 import { SAMPLE_PREVIEW_LIST, getSamplePreviewBySlug } from '../data/sampleTradePreviews';
 import TradeSiteCanvas from '../components/TradeSiteCanvas';
 
-const MONITOR_API_BASE =
-  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_MONITOR_API_URL) ||
-  'http://localhost:4310/api';
+function resolveMonitorApiBase() {
+  if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_MONITOR_API_URL) {
+    return import.meta.env.VITE_MONITOR_API_URL;
+  }
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return 'http://localhost:4310/api';
+    }
+  }
+  return '/api';
+}
+
+const MONITOR_API_BASE = resolveMonitorApiBase();
 
 function trackPreviewOpen(slug, businessName) {
   try {
@@ -52,18 +63,35 @@ export default function TradePreviewPage({ onOpenBooking }) {
       let loaded = null;
 
       if (slug) {
+        // 1. Check live Cloud Store first (serves both Live Production Client Tenants & 24/7 Cloud Agent Previews)
         try {
-          const res = await fetch(`/previews/${encodeURIComponent(slug)}.json`);
-          if (res.ok) {
-            const ct = res.headers.get('content-type') || '';
-            if (ct.includes('application/json')) {
-              loaded = await res.json();
+          const cloudRes = await fetch(`${MONITOR_API_BASE}/previews/${encodeURIComponent(slug)}`);
+          if (cloudRes.ok) {
+            const payload = await cloudRes.json();
+            if (payload?.ok && payload.item) {
+              loaded = payload.item;
             }
           }
         } catch {
-          // Network/static fallback handled below
+          // Static fallback below
         }
 
+        // 2. Static public/previews/<slug>.json fallback
+        if (!loaded) {
+          try {
+            const res = await fetch(`/previews/${encodeURIComponent(slug)}.json`);
+            if (res.ok) {
+              const ct = res.headers.get('content-type') || '';
+              if (ct.includes('application/json')) {
+                loaded = await res.json();
+              }
+            }
+          } catch {
+            // Network/static fallback handled below
+          }
+        }
+
+        // 3. Built-in showcase sample fallback
         if (!loaded) {
           loaded = getSamplePreviewBySlug(slug);
         }
@@ -75,8 +103,13 @@ export default function TradePreviewPage({ onOpenBooking }) {
       setLoading(false);
 
       if (loaded) {
-        document.title = `${loaded.businessName} · Live Trade Preview | AI Vanguard`;
-        trackPreviewOpen(slug, loaded.businessName);
+        const isLiveClient = loaded.mode === 'live_client';
+        document.title = isLiveClient
+          ? `${loaded.businessName} · ${loaded.trade || '24/7 Local Specialists'} in ${loaded.city || 'UK'}`
+          : `${loaded.businessName} · Live Trade Preview | AI Vanguard`;
+        if (!isLiveClient) {
+          trackPreviewOpen(slug, loaded.businessName);
+        }
       }
     }
 
@@ -97,6 +130,7 @@ export default function TradePreviewPage({ onOpenBooking }) {
   const customization = useMemo(() => {
     if (!previewData) return {};
     return {
+      slug: previewData?.slug || slug,
       businessName: previewData.businessName,
       trade: previewData.trade,
       city: previewData.city,
@@ -205,6 +239,7 @@ export default function TradePreviewPage({ onOpenBooking }) {
         tab: 'invoice',
         service: 'trades',
         plan: 'starter',
+        slug: previewData?.slug || slug,
         businessName: previewData.businessName,
         templateId: resolvedTemplate.id,
         customNote: `Claimed Live Preview (/sites/${previewData.slug}) · ${previewData.city}`,
@@ -212,9 +247,12 @@ export default function TradePreviewPage({ onOpenBooking }) {
     }
   };
 
+  const isLiveClient = previewData.mode === 'live_client';
+
   return (
     <div className="min-h-screen flex flex-col bg-canvas">
-      {/* Sleek Floating Trojan-Horse Preview Bar */}
+      {/* Sleek Floating Trojan-Horse Preview Bar (Automatically hidden for Live Paying Client Tenants!) */}
+      {!isLiveClient && (
       <div className="sticky top-0 z-50 border-b border-zinc-800 bg-[#09090B]/95 backdrop-blur-md text-zinc-100 px-3 sm:px-5 py-2.5 shadow-lg">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -256,6 +294,7 @@ export default function TradePreviewPage({ onOpenBooking }) {
           </div>
         </div>
       </div>
+      )}
 
       {/* Full-Bleed Trade Website Canvas */}
       <div className="flex-1">

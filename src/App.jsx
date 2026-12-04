@@ -10,6 +10,7 @@ import PreviewStudioPage from './pages/PreviewStudioPage';
 import TradePreviewPage from './pages/TradePreviewPage';
 import OperatorDashboard from './pages/OperatorDashboard';
 import BloomingFieldBrief from './pages/BloomingFieldBrief';
+import OptOutPage from './pages/OptOutPage';
 import { CLIENT_CONFIG } from './config/client';
 
 const DEFAULT_BOOKING_CONTEXT = {
@@ -31,7 +32,8 @@ function AppShell() {
   const isClientMode = CLIENT_CONFIG.mode === 'client';
   const isSitesRoute = location.pathname.startsWith('/sites');
   const isStudioRoute = location.pathname.startsWith('/studio');
-  const hideNavbar = isSitesRoute || isStudioRoute;
+  const isOptOutRoute = location.pathname.startsWith('/opt-out');
+  const hideNavbar = isSitesRoute || isStudioRoute || isOptOutRoute;
 
   const openBooking = (arg = 'invoice') => {
     if (typeof arg === 'string') {
@@ -75,6 +77,7 @@ function AppShell() {
         <Route path="/sites" element={<Navigate to="/sites/blooming-field" replace />} />
         <Route path="/sites/blooming-field" element={<BloomingFieldBrief />} />
         <Route path="/sites/:slug" element={<TradePreviewPage onOpenBooking={openBooking} />} />
+        <Route path="/opt-out" element={<OptOutPage />} />
 
         {isClientMode ? (
           <>

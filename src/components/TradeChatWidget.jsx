@@ -16,9 +16,20 @@ import {
 } from 'lucide-react';
 import { cn } from '../lib/cn';
 
-const MONITOR_API_BASE =
-  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_MONITOR_API_URL) ||
-  'http://localhost:4310/api';
+function resolveMonitorApiBase() {
+  if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_MONITOR_API_URL) {
+    return import.meta.env.VITE_MONITOR_API_URL;
+  }
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return 'http://localhost:4310/api';
+    }
+  }
+  return '/api';
+}
+
+const MONITOR_API_BASE = resolveMonitorApiBase();
 
 function postTelemetryEvent(payload) {
   try {
@@ -306,7 +317,7 @@ export default function TradeChatWidget({
     'Book a free quote visit',
   ];
 
-  const handleSend = (overrideText) => {
+  const handleSend = async (overrideText) => {
     const text = (overrideText ?? input).trim();
     if (!text || isTyping) return;
 
@@ -317,11 +328,69 @@ export default function TradeChatWidget({
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
-    setMessages((prev) => [...prev, userMsg]);
+    const nextHistory = [...messages, userMsg];
+    setMessages(nextHistory);
     if (!overrideText) setInput('');
     setIsTyping(true);
 
-    // Fire-and-forget live telemetry
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6500);
+      const res = await fetch(`${MONITOR_API_BASE}/receptionist/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slug: business?.slug || '',
+          business,
+          message: text,
+          history: messages.slice(-6).map((m) => ({ role: m.role, text: m.text })),
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+
+      if (res.ok) {
+        const cloud = await res.json();
+        if (cloud?.ok && cloud.reply) {
+          const mergedCtx = {
+            ...leadCtx,
+            ...(cloud.context || {}),
+            urgency: cloud.context?.urgency || leadCtx.urgency,
+            postcode: cloud.context?.postcode || leadCtx.postcode,
+            phone: cloud.context?.phone || leadCtx.phone,
+            matchedService: cloud.context?.matchedService || leadCtx.matchedService,
+            estimatedGbp: cloud.context?.estimatedGbp || leadCtx.estimatedGbp,
+            bookingRef: cloud.context?.bookingRef || leadCtx.bookingRef,
+          };
+          setLeadCtx(mergedCtx);
+          const openLabels = Array.isArray(cloud.openSlots)
+            ? cloud.openSlots.map((s) => s.label).slice(0, 3)
+            : [];
+          const confirmed = Boolean(cloud.booking);
+
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `a-${Date.now()}`,
+              role: 'ai',
+              text: cloud.reply,
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              showSlots: !confirmed && openLabels.length > 0,
+              suggestedSlots: openLabels,
+              bookingConfirmed: confirmed,
+            },
+          ]);
+          setIsTyping(false);
+          if (confirmed && onLeadCaptured) {
+            onLeadCaptured(mergedCtx);
+          }
+          return;
+        }
+      }
+    } catch {
+      // Seamless local deterministic fallback below if offline
+    }
+
     postTelemetryEvent({
       type: 'ai_receptionist_message',
       source: 'trade_chat_widget',
@@ -331,27 +400,25 @@ export default function TradeChatWidget({
       timestamp: new Date().toISOString(),
     });
 
-    setTimeout(() => {
-      const result = generateAiTurn(text, leadCtx, business || {});
-      setLeadCtx(result.nextContext);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-${Date.now()}`,
-          role: 'ai',
-          text: result.text,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          showSlots: result.showSlots,
-          suggestedSlots: result.suggestedSlots || [],
-          bookingConfirmed: result.bookingConfirmed,
-        },
-      ]);
-      setIsTyping(false);
+    const result = generateAiTurn(text, leadCtx, business || {});
+    setLeadCtx(result.nextContext);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `a-${Date.now()}`,
+        role: 'ai',
+        text: result.text,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        showSlots: result.showSlots,
+        suggestedSlots: result.suggestedSlots || [],
+        bookingConfirmed: result.bookingConfirmed,
+      },
+    ]);
+    setIsTyping(false);
 
-      if (result.bookingConfirmed && onLeadCaptured) {
-        onLeadCaptured(result.nextContext);
-      }
-    }, 420);
+    if (result.bookingConfirmed && onLeadCaptured) {
+      onLeadCaptured(result.nextContext);
+    }
   };
 
   const handlePickSlot = (slotLabel) => {

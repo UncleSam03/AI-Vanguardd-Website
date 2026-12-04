@@ -1,0 +1,69 @@
+name: AI Vanguard 24/7 Autonomous Cloud Engine
+
+on:
+  # Runs every 4 hours on GitHub Cloud — even when your laptop is off in Botswana
+  schedule:
+    - cron: '15 */4 * * *'
+  # Also lets you trigger a custom city sweep anytime from the free GitHub Mobile app
+  workflow_dispatch:
+    inputs:
+      city:
+        description: 'Optional UK/IE city override (e.g. Manchester, Leeds, Birmingham, Dublin)'
+        required: false
+        default: ''
+      limit:
+        description: 'Max leads to process in this cycle'
+        required: false
+        default: '10'
+
+permissions:
+  contents: read
+
+jobs:
+  autonomous-cycle:
+    name: Execute 4-Department Cloud Cycle
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger AI Vanguard Cloud Autonomous Cycle
+        env:
+          PROD_API_URL: ${{ secrets.AIV_PROD_URL || 'https://aivanguardd.com' }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          OPS_PASSCODE: ${{ secrets.OPS_PASSCODE }}
+          TARGET_CITY: ${{ inputs.city }}
+          TARGET_LIMIT: ${{ inputs.limit || '10' }}
+        run: |
+          set -euo pipefail
+          BASE_URL="${PROD_API_URL%/}"
+          ENDPOINT="${BASE_URL}/api/cron/cycle"
+
+          echo "Triggering autonomous cycle against ${ENDPOINT}..."
+
+          AUTH_ARGS=()
+          if [ -n "${CRON_SECRET:-}" ]; then
+            AUTH_ARGS+=(-H "Authorization: Bearer ${CRON_SECRET}")
+          fi
+          if [ -n "${OPS_PASSCODE:-}" ]; then
+            AUTH_ARGS+=(-H "X-Ops-Passcode: ${OPS_PASSCODE}")
+          fi
+
+          PAYLOAD=$(jq -n \
+            --arg city "${TARGET_CITY:-}" \
+            --argjson limit "${TARGET_LIMIT:-10}" \
+            '{city: $city, limit: $limit}')
+
+          HTTP_RESPONSE=$(curl -sS -w "\n%{http_code}" -X POST "${ENDPOINT}" \
+            -H "Content-Type: application/json" \
+            "${AUTH_ARGS[@]}" \
+            -d "${PAYLOAD}")
+
+          HTTP_BODY=$(echo "${HTTP_RESPONSE}" | sed '$d')
+          HTTP_STATUS=$(echo "${HTTP_RESPONSE}" | tail -n 1)
+
+          echo "HTTP Status: ${HTTP_STATUS}"
+          echo "Summary: ${HTTP_BODY}"
+
+          if [ "${HTTP_STATUS}" -lt 200 ] || [ "${HTTP_STATUS}" -ge 300 ]; then
+            echo "::error::Autonomous cycle returned HTTP ${HTTP_STATUS}"
+            exit 1
+          fi

@@ -795,27 +795,49 @@ export async function getEvents() {
   }
 }
 
-export async function runAgentTask(task) {
+export async function runAgentTask(task, options = {}) {
   try {
     return await apiFetch('/agents/run', {
       method: 'POST',
-      body: JSON.stringify({ task }),
-      timeoutMs: 26000,
+      body: JSON.stringify({ task, ...options }),
+      timeoutMs: 45000,
     });
   } catch (err) {
     if (!err.isOffline) throw err;
     await addLocalEvent({
       type: 'agent_run',
       severity: 'warning',
-      message: `Task "${task}" requires local Monitor API (:4310). Start with: npm run ops:server`,
+      message: `Task "${task}" requires Cloud API (/api) or local Monitor API (:4310).`,
     });
     return {
       ok: false,
       offline: true,
       task,
-      error: 'Local Browser Mode active — run `npm run ops:server` locally to execute Node.js CLI agents.',
+      error: 'Offline Browser Mode — connect to the internet or run `npm run ops:server` locally.',
     };
   }
+}
+
+export async function sendOutboxEmail(idOrSlug) {
+  return apiFetch(`/outbox/${encodeURIComponent(idOrSlug)}/send`, {
+    method: 'POST',
+    timeoutMs: 15000,
+  });
+}
+
+export async function fulfillTenant(payload) {
+  return apiFetch('/tenants/fulfill', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    timeoutMs: 20000,
+  });
+}
+
+export async function emailInvoiceNow(idOrNumber) {
+  return apiFetch(`/invoices/${encodeURIComponent(idOrNumber)}/send`, {
+    method: 'POST',
+    timeoutMs: 15000,
+  });
 }
 
 export async function syncCliData() {

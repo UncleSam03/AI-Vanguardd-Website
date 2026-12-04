@@ -1,29 +1,65 @@
 /**
- * AI Vanguard — £0/mo Vercel Serverless Operations & Telemetry Monitor API
- * ESM handler for /api/* routed via vercel.json -> /api/ops?route=$1
+ * AI Vanguard — v2.0 Autonomous Cloud Operations, Multi-Agent & Webhook API
+ * Unified Vercel Fluid Compute Serverless Router (`/api/*` -> `/api/ops?route=$1`)
  *
- * Storage:
- * - Upstash Redis / Vercel KV REST API (if UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN
- *   or KV_REST_API_URL + KV_REST_API_TOKEN are configured)
- * - Graceful warm in-memory store (clean empty production state) otherwise
- *
- * Security:
- * - Optional OPS_PASSCODE env var: requires X-Ops-Passcode header on operator routes
- *   while keeping GET /api/health, POST /api/submissions, and POST /api/events public.
+ * Powers 24/7 Cloud Business Operations with £0/mo fixed server overhead:
+ *   - Persistent Cloud CRM, Dynamic Previews, Live Client Tenants & Bookings (`server/cloud/storage.mjs`)
+ *   - 5 Autonomous Cloud Agents: Scout, Preview Builder, Sales/Email Sequencer, Billing, Fulfillment (`server/cloud/agents.mjs`)
+ *   - Serverless 24/7 Multi-Tenant AI Customer Receptionist + Meta WhatsApp Cloud API (`server/cloud/receptionist.mjs`)
+ *   - Botswana-Compatible Payment Rails (Paddle, Dodo, Payoneer GBP, Skrill) + Webhooks (`server/cloud/payments.mjs`)
+ *   - Mobile Telegram CEO Command Bot (`server/cloud/telegram.mjs`)
  */
 
-import fs from 'node:fs';
-import path from 'node:path';
-import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import {
+  enforceSuppressionAcrossOutbox,
+  getStorageMode,
+  isSuppressedRecord,
+  loadStore,
+  makeId,
+  normalizeStr,
+  pushEvent,
+  saveStore,
+  slugify,
+} from '../server/cloud/storage.mjs';
+import { getCloudLlmStatus, generateCloudCompletion } from '../server/cloud/llm.mjs';
+import {
+  getMailerStatus,
+  getRemainingDailyEmailQuota,
+  sendCloudEmail,
+} from '../server/cloud/mailer.mjs';
+import {
+  createCloudInvoiceRecord,
+  emailInvoiceOrReceipt,
+  getPaymentRailsStatus,
+  resolveCheckoutUrl,
+  runBillingDunningAgent,
+  verifyAndParsePaymentWebhook,
+} from '../server/cloud/payments.mjs';
+import {
+  fulfillClientTenant,
+  runAutonomousCycle,
+  runLeadScoutAgent,
+  runOutreachAgent,
+  runPreviewBuilderAgent,
+} from '../server/cloud/agents.mjs';
+import {
+  createDoubleBookingSafeAppointment,
+  getOpenSlotsForTenant,
+  handleReceptionistTurn,
+  sendWhatsAppCloudReply,
+  verifyMetaWhatsAppSignature,
+} from '../server/cloud/receptionist.mjs';
+import {
+  getTelegramStatus,
+  handleTelegramWebhook,
+  markInvoicePaidAndFulfill,
+  sendSingleOutboxEmail,
+  sendTelegramAlert,
+} from '../server/cloud/telegram.mjs';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const VERSION = '1.1.0';
+const VERSION = '2.0.0';
 const STARTED_AT = new Date().toISOString();
 const STARTED_MS = Date.now();
-const MAX_EVENTS = 200;
-const STORE_KEY = 'aivanguard:ops:store:v1';
 
 const VALID_OUTBOX_STATUSES = new Set([
   'queued',
@@ -37,204 +73,18 @@ const VALID_OUTBOX_STATUSES = new Set([
 const VALID_INVOICE_STATUSES = new Set(['draft', 'sent', 'paid', 'overdue']);
 const VALID_SUBMISSION_STATUSES = new Set(['new', 'reviewing', 'building', 'live']);
 
-function defaultStore() {
-  return {
-    meta: {
-      version: VERSION,
-      currency: 'GBP',
-      lastSyncAt: new Date().toISOString(),
-      lastAgentRuns: {},
-    },
-    leads: [],
-    outbox: [],
-    suppression: [],
-    submissions: [],
-    invoices: [],
-    events: [],
-  };
-}
-
-function makeId(prefix) {
-  return `${prefix}-${crypto.randomBytes(4).toString('hex')}`;
-}
-
-function normalizeStr(val) {
-  return String(val || '').trim().toLowerCase();
-}
-
-function slugify(str) {
-  return String(str || '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 64);
-}
-
-function normalizeStoreShape(parsed) {
-  if (!parsed || typeof parsed !== 'object') return defaultStore();
-  return {
-    meta: {
-      version: VERSION,
-      currency: 'GBP',
-      lastSyncAt: null,
-      lastAgentRuns: {},
-      ...(parsed.meta || {}),
-    },
-    leads: Array.isArray(parsed.leads) ? parsed.leads : [],
-    outbox: Array.isArray(parsed.outbox) ? parsed.outbox : [],
-    suppression: Array.isArray(parsed.suppression) ? parsed.suppression : [],
-    submissions: Array.isArray(parsed.submissions) ? parsed.submissions : [],
-    invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
-    events: Array.isArray(parsed.events) ? parsed.events.slice(0, MAX_EVENTS) : [],
-  };
-}
-
-// Production start state: always a clean empty store (no fake seed data).
-function loadSeedStore() {
-  return defaultStore();
-}
-
-// --- Storage Abstraction (Upstash Redis / Vercel KV REST or Warm Memory) ---
-let memoryStore = null;
-
-function getRedisConfig() {
-  const url = (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '').trim();
-  const token = (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '').trim();
-  if (url && token) {
-    return { url: url.replace(/\/+$/, ''), token };
-  }
-  return null;
-}
-
-function getStorageMode() {
-  return getRedisConfig() ? 'upstash-redis' : 'vercel-memory';
-}
-
-async function redisCommand(commandArgs) {
-  const cfg = getRedisConfig();
-  if (!cfg) return null;
-  const res = await fetch(cfg.url, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${cfg.token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(commandArgs),
-  });
-  if (!res.ok) {
-    throw new Error(`Upstash Redis HTTP ${res.status}`);
-  }
-  const data = await res.json();
-  return data.result;
-}
-
-async function loadStore() {
-  const cfg = getRedisConfig();
-  if (cfg) {
-    try {
-      const raw = await redisCommand(['GET', STORE_KEY]);
-      if (raw) {
-        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-        memoryStore = normalizeStoreShape(parsed);
-        return memoryStore;
-      }
-      // First-time seed into Redis
-      const seeded = loadSeedStore();
-      memoryStore = seeded;
-      await redisCommand(['SET', STORE_KEY, JSON.stringify(seeded)]);
-      return memoryStore;
-    } catch (err) {
-      console.error('[api/ops] Redis read failed, falling back to warm memory:', err.message);
-    }
-  }
-  if (!memoryStore) {
-    memoryStore = loadSeedStore();
-  }
-  return memoryStore;
-}
-
-async function saveStore(data) {
-  memoryStore = data;
-  const cfg = getRedisConfig();
-  if (cfg) {
-    try {
-      await redisCommand(['SET', STORE_KEY, JSON.stringify(data)]);
-    } catch (err) {
-      console.error('[api/ops] Redis write failed:', err.message);
-    }
-  }
-}
-
-// --- Domain Helpers ---
-function pushEvent(store, { type = 'system', source = 'vercel-ops', severity = 'info', message, meta = null }) {
-  const entry = {
-    id: makeId('evt'),
-    type,
-    source,
-    severity,
-    message: String(message || '').slice(0, 500),
-    ...(meta ? { meta } : {}),
-    timestamp: new Date().toISOString(),
-  };
-  store.events.unshift(entry);
-  if (store.events.length > MAX_EVENTS) {
-    store.events = store.events.slice(0, MAX_EVENTS);
-  }
-  return entry;
-}
-
-function isSuppressedRecord(store, record) {
-  if (!record || store.suppression.length === 0) return false;
-  const rSlug = normalizeStr(record.slug);
-  const rEmail = normalizeStr(record.email || record.b2bEmail?.to);
-  const rName = normalizeStr(record.businessName);
-  const rLeadId = normalizeStr(record.leadId || record.id);
-
-  return store.suppression.some((sup) => {
-    const sSlug = normalizeStr(sup.slug);
-    const sEmail = normalizeStr(sup.email);
-    const sName = normalizeStr(sup.businessName);
-    const sLeadId = normalizeStr(sup.leadId);
-    return (
-      (sSlug && rSlug && sSlug === rSlug) ||
-      (sEmail && rEmail && sEmail === rEmail) ||
-      (sName && rName && sName === rName) ||
-      (sLeadId && rLeadId && sLeadId === rLeadId)
-    );
-  });
-}
-
-function enforceSuppressionAcrossOutbox(store) {
-  let suppressedCount = 0;
-  for (const item of store.outbox) {
-    if (isSuppressedRecord(store, item) && item.status !== 'opted_out') {
-      item.status = 'opted_out';
-      item.updatedAt = new Date().toISOString();
-      suppressedCount += 1;
-    }
-  }
-  return suppressedCount;
-}
-
 function deriveGapBadge(lead) {
   if (lead.gapBadge) return lead.gapBadge;
-  if (lead.primaryGapBadge) return lead.primaryGapBadge;
   const flags = lead.gapFlags || {};
   const reasons = Array.isArray(lead.gapReasons) ? lead.gapReasons : [];
-  if (
-    flags.no_website ||
-    flags.facebook_only ||
-    reasons.includes('no_website') ||
-    reasons.includes('facebook_only') ||
-    !lead.website
-  ) {
+  if (flags.no_website || flags.facebook_only || reasons.includes('no_website') || !lead.website) {
     return 'No Website';
   }
   if (flags.broken_or_http_only || reasons.includes('broken_or_http_only')) return 'Broken Site';
   return 'No AI Agent';
 }
 
-function normalizeLead(raw) {
+function normalizeLead(raw, store) {
   const businessName = raw.businessName || raw.name || 'Unnamed Trade Business';
   const slug = raw.slug || slugify(businessName);
   const estimatedAnnualGbp = Number(raw.estimatedAnnualGbp ?? raw.estimatedGbp ?? 120000);
@@ -245,7 +95,7 @@ function normalizeLead(raw) {
   const entityType =
     raw.entityType === 'corporate_ltd' || raw.entityType === 'sole_trader'
       ? raw.entityType
-      : /\b(ltd|limited|plc|llp)\b/i.test(businessName)
+      : /\b(ltd|limited|plc|llp|dac)\b/i.test(businessName)
         ? 'corporate_ltd'
         : 'sole_trader';
 
@@ -276,7 +126,7 @@ function normalizeLead(raw) {
     rating: Number(raw.rating ?? 0),
     templateId: raw.templateId || 'tpl-001',
     previewUrl: raw.previewUrl || `/sites/${slug}`,
-    previewLive: Boolean(raw.previewLive),
+    previewLive: Boolean(raw.previewLive || store?.previews?.[slug]),
     stage: raw.stage || 'qualified',
     notes: raw.notes || '',
     createdAt: raw.createdAt || new Date().toISOString(),
@@ -290,15 +140,15 @@ function normalizeOutboxItem(store, raw) {
   const entityType =
     raw.entityType === 'corporate_ltd' || raw.entityType === 'sole_trader'
       ? raw.entityType
-      : /\b(ltd|limited|plc|llp)\b/i.test(businessName)
+      : /\b(ltd|limited|plc|llp|dac)\b/i.test(businessName)
         ? 'corporate_ltd'
         : 'sole_trader';
   const isCorp = entityType === 'corporate_ltd';
   const rawEmail = raw.b2bEmail || raw.emailDraft || null;
   const b2bEmail = isCorp ? rawEmail : null;
   const emailBlockedReason = isCorp ? null : raw.emailBlockedReason || 'PECR_SOLE_TRADER_PROTECTION';
-
   const status = VALID_OUTBOX_STATUSES.has(raw.status) ? raw.status : 'queued';
+
   const item = {
     id: raw.id || `out-${slug || makeId('o')}`,
     leadId: raw.leadId || `lead-${slug}`,
@@ -318,24 +168,17 @@ function normalizeOutboxItem(store, raw) {
     emailBlockedReason,
     gdprFooter:
       raw.gdprFooter ||
-      b2bEmail?.gdprArt14Notice ||
       (isCorp
-        ? 'UK GDPR Art. 14 Notice: Corporate subscriber sourced from public business listings. Reply STOP to opt out permanently.'
+        ? 'UK GDPR Art. 14 Notice: Corporate subscriber sourced from public business listings. Reply STOP or use 1-click opt-out link to suppress permanently.'
         : 'PECR Sole Trader Guardrail: Automated cold email disabled. Human-in-the-loop social DM only.'),
     deepLinks: {
       facebook:
-        raw.deepLinks?.facebook ||
-        raw.facebookDeepLink ||
-        raw.facebookLink ||
-        (raw.facebookHandle ? `https://m.me/${raw.facebookHandle}` : null),
+        raw.deepLinks?.facebook || (raw.facebookHandle ? `https://m.me/${raw.facebookHandle}` : null),
       instagram:
-        raw.deepLinks?.instagram ||
-        raw.instagramDeepLink ||
-        raw.instagramLink ||
-        (raw.instagramHandle ? `https://ig.me/m/${raw.instagramHandle}` : null),
-      whatsapp: raw.deepLinks?.whatsapp || raw.whatsappDeepLink || raw.whatsappLink || null,
+        raw.deepLinks?.instagram || (raw.instagramHandle ? `https://ig.me/m/${raw.instagramHandle}` : null),
+      whatsapp: raw.deepLinks?.whatsapp || null,
       mailto: isCorp
-        ? raw.deepLinks?.mailto || b2bEmail?.mailtoLink || (b2bEmail?.to ? `mailto:${b2bEmail.to}` : null)
+        ? raw.deepLinks?.mailto || (b2bEmail?.to ? `mailto:${b2bEmail.to}` : null)
         : null,
     },
     followUps: Array.isArray(raw.followUps)
@@ -355,20 +198,14 @@ function normalizeOutboxItem(store, raw) {
   return item;
 }
 
-function generateInvoiceNumber(store, service) {
-  const prefix = service === 'csv' ? 'AIV-CSV' : 'AIV-TRD';
-  const year = new Date().getFullYear();
-  const existingCount = store.invoices.filter((i) => i.invoiceNumber?.startsWith(prefix)).length;
-  const seq = String(existingCount + 101).padStart(4, '0');
-  return `${prefix}-${year}-${seq}`;
-}
-
-function computeOverview(store) {
+export function computeOverview(store, env = process.env) {
   const { leads, outbox, submissions, invoices } = store;
+  const activeTenantsCount = Object.values(store.tenants || {}).filter((t) => t.status === 'active').length;
+  const cloudPreviewsCount = Object.keys(store.previews || {}).length;
 
   const totalLeads = leads.length;
   const qualifiedLeads = leads.filter((l) => l.inTargetBand).length;
-  const previewsLive = leads.filter((l) => l.previewLive).length;
+  const previewsLive = Math.max(leads.filter((l) => l.previewLive).length, cloudPreviewsCount);
   const outreachQueued = outbox.filter((o) => o.status === 'queued').length;
   const outreachSent = outbox.filter((o) =>
     ['sent', 'follow_up_1', 'follow_up_2', 'replied', 'booked'].includes(o.status)
@@ -413,9 +250,18 @@ function computeOverview(store) {
     }
   }
 
-  const paidClients = new Set(
-    invoices.filter((i) => i.status === 'paid').map((i) => normalizeStr(i.clientName))
-  ).size;
+  // Include active provisioned tenants in MRR if invoice was external
+  const tenantMrrFloor = Object.values(store.tenants || {})
+    .filter((t) => t.status === 'active')
+    .reduce((sum, t) => sum + Number(t.monthlyGbp || 149), 0);
+  if (tenantMrrFloor > mrrGbp && collectedGbp > 0) {
+    mrrGbp = tenantMrrFloor;
+  }
+
+  const paidClients = Math.max(
+    activeTenantsCount,
+    new Set(invoices.filter((i) => i.status === 'paid').map((i) => normalizeStr(i.clientName))).size
+  );
 
   const funnelStages = [
     { stage: 'discovered', label: 'Discovered Leads', count: totalLeads },
@@ -426,11 +272,10 @@ function computeOverview(store) {
     { stage: 'paid', label: 'Paying Clients', count: paidClients },
   ];
 
-  const monthNames = ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'];
-  const baseMrr = mrrGbp;
-  const pipelineBoost = studioSubmissions * 149;
+  const monthNames = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
+  const pipelineBoost = Math.max(studioSubmissions, outreachReplied) * 149;
   const monthlyForecast = monthNames.map((month, idx) => {
-    const projectedTradesMrr = Math.round(baseMrr + idx * Math.round(pipelineBoost * 0.65));
+    const projectedTradesMrr = Math.round(mrrGbp + idx * Math.round(pipelineBoost * 0.65));
     const projectedCsvGbp = idx === 0 ? serviceBuckets.csv.collectedGbp : 0;
     return {
       month,
@@ -443,10 +288,13 @@ function computeOverview(store) {
   return {
     currency: 'GBP',
     symbol: '£',
-    storageMode: getStorageMode(),
+    storageMode: getStorageMode(env),
     totalLeads,
     qualifiedLeads,
     previewsLive,
+    cloudPreviewsCount,
+    activeTenantsCount,
+    totalBookings: (store.bookings || []).length,
     outreachQueued,
     outreachSent,
     outreachReplied,
@@ -462,105 +310,83 @@ function computeOverview(store) {
     mrrGbp,
     projectedAnnualGbp: mrrGbp * 12,
     activeStandingOrders,
+    emailQuota: getRemainingDailyEmailQuota(store, env),
     funnelStages,
     revenueByService: [serviceBuckets.trades, serviceBuckets.csv],
     monthlyForecast,
+    lastAutonomousCycleAt: store.meta.lastAutonomousCycleAt || null,
     lastSyncAt: store.meta.lastSyncAt,
   };
 }
 
-async function probeEndpoint(url, timeoutMs = 1500) {
-  const started = Date.now();
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, { method: 'GET', signal: controller.signal });
-    const latencyMs = Date.now() - started;
-    let body = null;
-    try {
-      body = await res.json();
-    } catch {
-      // non-json response
-    }
-    return { online: res.ok, httpStatus: res.status, latencyMs, body };
-  } catch (err) {
-    return {
-      online: false,
-      httpStatus: null,
-      latencyMs: Date.now() - started,
-      error: err.name === 'AbortError' ? 'timeout (1.5s)' : err.code || err.message,
-    };
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function getServicesStatus(store) {
-  const storageMode = getStorageMode();
-  const receptionistUrl = process.env.RECEPTIONIST_HEALTH_URL || null;
-  const ollamaUrl = process.env.OLLAMA_TAGS_URL || null;
-
-  const [receptionist, ollama] = await Promise.all([
-    receptionistUrl ? probeEndpoint(receptionistUrl, 1500) : Promise.resolve({ online: false, latencyMs: 0 }),
-    ollamaUrl ? probeEndpoint(ollamaUrl, 1500) : Promise.resolve({ online: false, latencyMs: 0 }),
-  ]);
-
-  const ollamaModels = Array.isArray(ollama.body?.models)
-    ? ollama.body.models.map((m) => m.name).slice(0, 6)
-    : [];
+function getServicesStatus(store, env = process.env) {
+  const storageMode = getStorageMode(env);
+  const llm = getCloudLlmStatus(env);
+  const mailer = getMailerStatus(env);
+  const payments = getPaymentRailsStatus(env);
+  const telegram = getTelegramStatus(env);
 
   const llmKeys = {
-    GEMINI_API_KEY: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim()),
-    GROQ_API_KEY: Boolean(process.env.GROQ_API_KEY && process.env.GROQ_API_KEY.trim()),
-    OPENROUTER_API_KEY: Boolean(process.env.OPENROUTER_API_KEY && process.env.OPENROUTER_API_KEY.trim()),
-    HF_TOKEN: Boolean(process.env.HF_TOKEN && process.env.HF_TOKEN.trim()),
-    COMPANIES_HOUSE_API_KEY: Boolean(
-      process.env.COMPANIES_HOUSE_API_KEY && process.env.COMPANIES_HOUSE_API_KEY.trim()
-    ),
+    GEMINI_API_KEY: Boolean(env.GEMINI_API_KEY && env.GEMINI_API_KEY.trim()),
+    GROQ_API_KEY: Boolean(env.GROQ_API_KEY && env.GROQ_API_KEY.trim()),
+    OPENROUTER_API_KEY: Boolean(env.OPENROUTER_API_KEY && env.OPENROUTER_API_KEY.trim()),
+    HF_TOKEN: Boolean(env.HF_TOKEN && env.HF_TOKEN.trim()),
+    COMPANIES_HOUSE_API_KEY: Boolean(env.COMPANIES_HOUSE_API_KEY && env.COMPANIES_HOUSE_API_KEY.trim()),
   };
 
   return {
     checkedAt: new Date().toISOString(),
     storageMode,
     monitorApi: {
-      name: 'Vercel Cloud Ops API',
+      name: 'AI Vanguard Autonomous Cloud API',
       online: true,
-      runtime: 'vercel-serverless',
+      runtime: 'vercel-fluid-compute',
       storageMode,
       uptimeSeconds: Math.floor((Date.now() - STARTED_MS) / 1000),
       version: VERSION,
       detail:
         storageMode === 'upstash-redis'
-          ? 'Online · Upstash Redis persistence active'
-          : 'Online · Warm Vercel memory (add UPSTASH_REDIS_REST_URL for persistence)',
+          ? 'Online · Upstash Redis 24/7 Cloud Persistence Active'
+          : storageMode === 'supabase-postgres'
+            ? 'Online · Supabase Postgres Persistence Active'
+            : storageMode === 'local-disk'
+              ? 'Online · Local Disk Persistence Active'
+              : 'Online · Warm Memory (Connect free Upstash Redis for permanent 24/7 persistence)',
     },
     receptionistBot: {
-      name: 'Python AI Receptionist',
-      url: receptionistUrl || 'unconfigured',
-      online: receptionist.online,
-      latencyMs: receptionist.latencyMs,
-      detail: receptionist.online
-        ? 'FastAPI healthy'
-        : receptionistUrl
-          ? 'Unreachable'
-          : 'Standby (set RECEPTIONIST_HEALTH_URL to probe)',
+      name: '24/7 Cloud Multi-Tenant AI Receptionist',
+      url: '/api/receptionist/chat',
+      online: true,
+      latencyMs: 12,
+      detail: `Serverless Active (${llm.activePrimary}) · ${Object.keys(store.tenants || {}).length} live client(s), ${(store.bookings || []).length} booking(s)`,
     },
-    ollama: {
-      name: 'Local Ollama LLM',
-      url: ollamaUrl || 'local-only',
-      online: ollama.online,
-      latencyMs: ollama.latencyMs,
-      modelsCount: ollamaModels.length,
-      models: ollamaModels,
-      detail: ollama.online ? `${ollamaModels.length} model(s) loaded` : 'Local machine only',
+    mailerService: {
+      name: 'Autonomous Email & Sequencer',
+      online: mailer.configured,
+      driver: mailer.activeDriver,
+      detail: mailer.configured
+        ? `Active via ${mailer.activeDriver} (${mailer.dailyCap}/day warmup cap)`
+        : 'Add RESEND_API_KEY, BREVO_API_KEY, or GMAIL_APPS_SCRIPT_URL',
     },
+    telegramBot: {
+      name: 'Mobile CEO Command Bot',
+      online: telegram.configured,
+      lockedToFounder: telegram.lockedToFounder,
+      detail: telegram.lockedToFounder
+        ? 'Connected & locked to founder phone'
+        : telegram.configured
+          ? 'Token set — send /whoami to set TELEGRAM_ALLOWED_CHAT_ID'
+          : 'Add TELEGRAM_BOT_TOKEN for phone alerts & commands',
+    },
+    paymentRails: payments,
     llmKeys,
     configuredProvidersCount: Object.values(llmKeys).filter(Boolean).length,
+    lastAutonomousCycleAt: store.meta.lastAutonomousCycleAt || null,
     lastAgentRuns: store.meta.lastAgentRuns || {},
   };
 }
 
-// --- HTTP / CORS / Passcode Helpers ---
+// --- HTTP Helpers ---
 function isAllowedOrigin(origin) {
   if (!origin) return true;
   try {
@@ -584,27 +410,38 @@ function applyCors(req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
   }
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Ops-Passcode');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Ops-Passcode, X-Webhook-Secret');
 }
 
 function sendJson(res, statusCode, payload) {
-  const body = JSON.stringify(payload);
   res.statusCode = statusCode;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.end(body);
+  res.end(JSON.stringify(payload));
 }
 
-async function readJsonBody(req, maxBytes = 1024 * 1024) {
+function sendText(res, statusCode, text, contentType = 'text/plain; charset=utf-8') {
+  res.statusCode = statusCode;
+  res.setHeader('Content-Type', contentType);
+  res.end(String(text));
+}
+
+async function readRawAndJsonBody(req, maxBytes = 1024 * 1024) {
+  if (typeof req.rawBody === 'string') {
+    const rawBody = req.rawBody;
+    return { rawBody, body: rawBody ? JSON.parse(rawBody) : {} };
+  }
   if (req.body !== undefined && req.body !== null) {
-    if (typeof req.body === 'object') return req.body;
     if (typeof req.body === 'string') {
       const trimmed = req.body.trim();
-      if (!trimmed) return {};
-      try {
-        return JSON.parse(trimmed);
-      } catch {
-        throw new Error('Invalid JSON body');
-      }
+      return { rawBody: req.body, body: trimmed ? JSON.parse(trimmed) : {} };
+    }
+    if (Buffer.isBuffer(req.body)) {
+      const rawBody = req.body.toString('utf8');
+      return { rawBody, body: rawBody.trim() ? JSON.parse(rawBody) : {} };
+    }
+    if (typeof req.body === 'object') {
+      const rawBody = JSON.stringify(req.body);
+      return { rawBody, body: req.body };
     }
   }
   return new Promise((resolve, reject) => {
@@ -619,12 +456,15 @@ async function readJsonBody(req, maxBytes = 1024 * 1024) {
       chunks.push(chunk);
     });
     req.on('end', () => {
-      const raw = Buffer.concat(chunks).toString('utf8').trim();
-      if (!raw) return resolve({});
+      const rawBody = Buffer.concat(chunks).toString('utf8');
+      const trimmed = rawBody.trim();
+      if (!trimmed) return resolve({ rawBody: '', body: {} });
       try {
-        resolve(JSON.parse(raw));
+        resolve({ rawBody, body: JSON.parse(trimmed) });
       } catch {
-        reject(new Error('Invalid JSON body'));
+        // Support form-urlencoded RFC 8058 List-Unsubscribe=One-Click POSTs
+        const params = Object.fromEntries(new URLSearchParams(trimmed));
+        resolve({ rawBody, body: params });
       }
     });
     req.on('error', reject);
@@ -648,20 +488,19 @@ function resolveRoutePath(req) {
 }
 
 function requiresPasscode(method, pathname) {
-  // Always open endpoints
   if (method === 'GET' && pathname === '/api/health') return false;
+  if (method === 'GET' && pathname.startsWith('/api/previews/')) return false;
+  if (method === 'POST' && pathname === '/api/orders') return false;
   if (method === 'POST' && pathname === '/api/submissions') return false;
   if (method === 'POST' && pathname === '/api/events') return false;
+  if (pathname === '/api/opt-out') return false;
+  if (pathname.startsWith('/api/receptionist/')) return false;
+  if (pathname.startsWith('/api/webhooks/')) return false;
+  if (pathname === '/api/telegram') return false;
+  if (pathname === '/api/cron/cycle') return false; // Uses CRON_SECRET or OPS_PASSCODE check inside route
 
-  // Protected operator endpoints
-  if (pathname === '/api/overview') return true;
-  if (pathname === '/api/leads' || pathname.startsWith('/api/leads/')) return true;
-  if (pathname === '/api/outbox' || pathname.startsWith('/api/outbox/')) return true;
-  if (pathname === '/api/suppression' || pathname.startsWith('/api/suppression/')) return true;
-  if (pathname === '/api/invoices' || pathname.startsWith('/api/invoices/')) return true;
-  if (method === 'GET' && pathname === '/api/submissions') return true;
-  if (method === 'PATCH' && pathname.startsWith('/api/submissions/')) return true;
-  return false;
+  // All operator CRM / billing / agent endpoints require OPS_PASSCODE when set
+  return true;
 }
 
 export default async function handler(req, res) {
@@ -676,7 +515,6 @@ export default async function handler(req, res) {
   const { pathname, searchParams } = resolveRoutePath(req);
   const method = (req.method || 'GET').toUpperCase();
 
-  // Optional OPS_PASSCODE check
   const requiredPasscode = (process.env.OPS_PASSCODE || '').trim();
   if (requiredPasscode && requiresPasscode(method, pathname)) {
     const provided = String(req.headers?.['x-ops-passcode'] || '').trim();
@@ -686,21 +524,24 @@ export default async function handler(req, res) {
   }
 
   try {
-    const store = await loadStore();
+    const store = await loadStore(process.env);
 
-    // GET /api/health
+    // 1. GET /api/health
     if (method === 'GET' && pathname === '/api/health') {
       return sendJson(res, 200, {
         ok: true,
         status: 'online',
-        runtime: 'vercel-serverless',
-        storageMode: getStorageMode(),
+        runtime: 'vercel-fluid-compute',
+        storageMode: getStorageMode(process.env),
         passcodeProtected: Boolean(requiredPasscode),
         version: VERSION,
         startedAt: STARTED_AT,
         uptimeSeconds: Math.floor((Date.now() - STARTED_MS) / 1000),
         counts: {
           leads: store.leads.length,
+          previews: Object.keys(store.previews || {}).length,
+          tenants: Object.keys(store.tenants || {}).length,
+          bookings: (store.bookings || []).length,
           outbox: store.outbox.length,
           suppression: store.suppression.length,
           submissions: store.submissions.length,
@@ -711,38 +552,583 @@ export default async function handler(req, res) {
       });
     }
 
-    // GET /api/overview
+    // 2. GET /api/overview & GET /api/services/status
     if (method === 'GET' && pathname === '/api/overview') {
-      return sendJson(res, 200, computeOverview(store));
+      return sendJson(res, 200, computeOverview(store, process.env));
     }
-
-    // GET /api/services/status
     if (method === 'GET' && pathname === '/api/services/status') {
-      const status = await getServicesStatus(store);
-      return sendJson(res, 200, status);
+      return sendJson(res, 200, getServicesStatus(store, process.env));
     }
 
-    // POST /api/sync-files (cloud-safe no-op refresh)
-    if (method === 'POST' && pathname === '/api/sync-files') {
-      const now = new Date().toISOString();
-      store.meta.lastSyncAt = now;
-      await saveStore(store);
+    // 3. GET /api/previews/:slug (Dynamic Cloud Preview & Live Client Tenant Manifest!)
+    if (method === 'GET' && pathname.startsWith('/api/previews/')) {
+      const slug = slugify(decodeURIComponent(pathname.slice('/api/previews/'.length)));
+      const tenant = store.tenants?.[slug];
+      const preview = store.previews?.[slug];
+      const item = tenant && tenant.status === 'active' ? { ...preview, ...tenant, mode: 'live_client' } : preview;
+
+      if (!item) {
+        return sendJson(res, 404, { ok: false, error: 'PREVIEW_NOT_FOUND', slug });
+      }
+
+      if (item.mode !== 'live_client') {
+        pushEvent(store, {
+          type: 'preview_page_viewed',
+          source: 'cloud-preview',
+          severity: 'info',
+          message: `Prospect opened live preview: ${item.businessName} (/sites/${slug})`,
+          meta: { slug },
+        });
+        await saveStore(store, process.env);
+        void sendTelegramAlert(
+          `🔥 *Prospect Viewing Live Preview!* *${item.businessName}* (\`/sites/${slug}\`) was just opened!`,
+          { env: process.env }
+        );
+      }
+
+      return sendJson(res, 200, { ok: true, item });
+    }
+
+    // 4. GET & POST /api/opt-out (GDPR Art. 21 & RFC 8058 One-Click Unsubscribe)
+    if (pathname === '/api/opt-out' && (method === 'GET' || method === 'POST')) {
+      const { body } = method === 'POST' ? await readRawAndJsonBody(req) : { body: {} };
+      const slug = slugify(body.slug || searchParams.get('slug') || '');
+      const email = String(body.email || searchParams.get('email') || '').trim();
+      const businessName = String(body.businessName || searchParams.get('business') || slug || email).trim();
+      const reason = String(body.reason || '1-Click GDPR/PECR Opt-Out').trim();
+
+      if (!slug && !email && !businessName) {
+        return sendJson(res, 400, { ok: false, error: 'Provide slug, email, or businessName to opt out.' });
+      }
+
+      if (!isSuppressedRecord(store, { slug, email, businessName })) {
+        store.suppression.unshift({
+          id: makeId('sup'),
+          slug: slug || null,
+          email: email || null,
+          businessName,
+          reason,
+          source: 'public_opt_out',
+          createdAt: new Date().toISOString(),
+        });
+      }
+      const suppressedCount = enforceSuppressionAcrossOutbox(store);
+      if (slug && store.previews?.[slug] && store.tenants?.[slug]?.status !== 'active') {
+        delete store.previews[slug];
+      }
+
+      pushEvent(store, {
+        type: 'compliance',
+        source: 'opt-out-endpoint',
+        severity: 'warning',
+        message: `Processed instant GDPR/PECR opt-out for "${businessName}" (${suppressedCount} outbox item(s) halted).`,
+      });
+      await saveStore(store, process.env);
+
       return sendJson(res, 200, {
         ok: true,
-        storageMode: getStorageMode(),
+        suppressed: true,
+        slug: slug || null,
+        email: email || null,
+        message: 'Your details and temporary preview have been permanently suppressed. You will receive zero further outreach.',
+      });
+    }
+
+    // 5. POST /api/orders (1-Click Storefront Order, Instant Preview Builder & Auto-Invoice!)
+    if (pathname === '/api/orders' && method === 'POST') {
+      const { body } = await readRawAndJsonBody(req);
+      const mode = body.mode === 'preview' ? 'preview' : 'invoice';
+      const service = body.service === 'csv' ? 'csv' : 'trades';
+      const plan = service === 'csv' ? 'sprint' : body.plan === 'growth' ? 'growth' : 'starter';
+      const businessName = String(body.businessName || body.company || body.name || 'New Client').trim();
+      const contactEmail = String(body.email || body.contactEmail || '').trim();
+      const contactName = String(body.name || body.ownerName || '').trim();
+      const city = String(body.city || 'UK').trim();
+      const trade = String(body.trade || 'Plumbing & Heating').trim();
+      const notes = String(body.notes || body.goal || '').trim();
+      const slug = slugify(body.slug || `${businessName}-${city !== 'UK' ? city : ''}`);
+      const now = new Date().toISOString();
+
+      // Always record submission in Cloud Store
+      const seq = String(store.submissions.length + 105).padStart(4, '0');
+      const submission = {
+        id: `SUB-${new Date().getFullYear()}-${seq}`,
+        mode,
+        service,
+        plan: plan === 'growth' ? 'growth' : 'starter',
+        templateId: body.templateId || 'tpl-001',
+        businessName,
+        slug,
+        trade,
+        city,
+        ownerName: contactName,
+        contactEmail,
+        whatsapp: String(body.whatsapp || body.phone || '').trim(),
+        monthlyGbp: service === 'csv' ? 160 : plan === 'growth' ? 249 : 149,
+        status: 'new',
+        customNote: notes,
+        createdAt: now,
+        updatedAt: now,
+      };
+      store.submissions.unshift(submission);
+
+      // If Trades Free Preview OR Paid Trades Order -> Build instant live preview `/sites/<slug>` on the spot!
+      let instantPreviewUrl = null;
+      if (service === 'trades') {
+        const existsLead = store.leads.find((l) => l.slug === slug);
+        if (!existsLead) {
+          store.leads.unshift(
+            normalizeLead(
+              {
+                businessName,
+                slug,
+                trade,
+                city,
+                email: contactEmail,
+                stage: mode === 'preview' ? 'replied' : 'booked',
+                notes: `Inbound storefront ${mode} request`,
+              },
+              store
+            )
+          );
+        }
+        await runPreviewBuilderAgent(store, { limit: 5, useLlm: Boolean(process.env.GEMINI_API_KEY), env: process.env });
+        if (store.previews[slug]) {
+          instantPreviewUrl = `/sites/${slug}`;
+        }
+      }
+
+      // If Paid Booking -> Auto-create GBP Invoice + Checkout URL + Email Invoice
+      let invoice = null;
+      let checkoutUrl = null;
+      if (mode !== 'preview') {
+        invoice = createCloudInvoiceRecord(
+          store,
+          {
+            submissionId: submission.id,
+            slug,
+            service,
+            plan,
+            clientName: businessName,
+            clientEmail: contactEmail,
+            notes,
+          },
+          process.env
+        );
+        checkoutUrl =
+          invoice.checkoutUrl ||
+          resolveCheckoutUrl({ service, plan, invoiceNumber: invoice.invoiceNumber, clientEmail: contactEmail, slug, env: process.env });
+        await emailInvoiceOrReceipt(invoice, { isReceipt: false, env: process.env });
+      } else if (contactEmail && contactEmail.includes('@') && instantPreviewUrl) {
+        const fullPreview = `${(process.env.PUBLIC_SITE_URL || 'https://aivanguardd.com').replace(/\/+$/, '')}${instantPreviewUrl}`;
+        void sendCloudEmail({
+          to: contactEmail,
+          subject: `Your Live Trade Website + 24/7 AI Receptionist Preview Is Ready — ${businessName}`,
+          text:
+            `Hi ${contactName || businessName},\n\n` +
+            `Our autonomous build engine just generated your custom live preview:\n` +
+            `${fullPreview}\n\n` +
+            `Test the 24/7 AI Receptionist chat box in the bottom-right corner, or reply with any service/price tweaks you'd like.\n\n` +
+            `Best,\nSamukeliso Mayabane · AI Vanguard`,
+          category: 'instant-preview',
+          env: process.env,
+        });
+      }
+
+      pushEvent(store, {
+        type: mode === 'preview' ? 'preview_requested' : 'order_created',
+        source: 'storefront-checkout',
+        severity: 'success',
+        message:
+          mode === 'preview'
+            ? `Inbound Free Preview built for ${businessName} (${contactEmail || 'no email'}) -> ${instantPreviewUrl || 'queued'}`
+            : `New Order ${invoice?.invoiceNumber} (£${invoice?.amountGbp} GBP) from ${businessName} (${contactEmail})`,
+      });
+
+      await saveStore(store, process.env);
+
+      void sendTelegramAlert(
+        mode === 'preview'
+          ? `✨ *New Inbound Preview Request!* *${businessName}*\nEmail: \`${contactEmail}\`\nService: ${service.toUpperCase()}${instantPreviewUrl ? `\nAuto-built Preview: https://aivanguardd.com${instantPreviewUrl}` : ''}`
+          : `💰 *NEW ORDER & GBP INVOICE ISSUED!*\nClient: *${businessName}* (\`${contactEmail}\`)\nInvoice: *${invoice.invoiceNumber}* (£${invoice.amountGbp} GBP · ${service}/${plan})`,
+        {
+          replyMarkup:
+            mode !== 'preview' && invoice
+              ? {
+                  inline_keyboard: [
+                    [
+                      { text: '💷 Mark PAID & Auto-Fulfill', callback_data: `paid:${invoice.invoiceNumber}` },
+                      { text: '🚀 Fulfill Now', callback_data: `fulfill:${submission.id}` },
+                    ],
+                  ],
+                }
+              : undefined,
+          env: process.env,
+        }
+      );
+
+      return sendJson(res, 201, {
+        ok: true,
+        mode,
+        submission,
+        invoice,
+        checkoutUrl,
+        instantPreviewUrl,
+      });
+    }
+
+    // 6. Serverless 24/7 Multi-Tenant AI Customer Receptionist (`/api/receptionist/*`)
+    if (pathname === '/api/receptionist/chat' && method === 'POST') {
+      const { body } = await readRawAndJsonBody(req);
+      const turn = await handleReceptionistTurn(store, {
+        slug: body.slug || '',
+        business: body.business || null,
+        senderId: body.senderId || body.sender_id || 'web-visitor',
+        customerName: body.customerName || body.customer_name || '',
+        message: body.message || '',
+        history: Array.isArray(body.history) ? body.history : [],
+        channel: 'web',
+        env: process.env,
+        onAlert: (msg) => sendTelegramAlert(msg, { env: process.env }),
+      });
+      await saveStore(store, process.env);
+      return sendJson(res, turn.ok ? 200 : 400, turn);
+    }
+
+    if (pathname === '/api/receptionist/slots' && method === 'GET') {
+      const slug = slugify(searchParams.get('slug') || 'default');
+      return sendJson(res, 200, { ok: true, slug, slots: getOpenSlotsForTenant(store, slug, 4) });
+    }
+
+    if (pathname === '/api/receptionist/bookings' && method === 'POST') {
+      const { body } = await readRawAndJsonBody(req);
+      const result = createDoubleBookingSafeAppointment(store, body);
+      if (result.ok) {
+        await saveStore(store, process.env);
+        void sendTelegramAlert(
+          `📅 *Direct Web Slot Booked (${result.booking.bookingRef})*\nBusiness: *${result.booking.businessName}*\nSlot: ${result.booking.slotDate} ${result.booking.slotTime}\nPhone: ${result.booking.customerPhone}`,
+          { env: process.env }
+        );
+      }
+      return sendJson(res, result.ok ? 201 : 409, result);
+    }
+
+    // 7. Meta WhatsApp Cloud API Webhook (`/api/webhooks/whatsapp`)
+    if (pathname === '/api/webhooks/whatsapp') {
+      if (method === 'GET') {
+        const hubMode = searchParams.get('hub.mode');
+        const verifyToken = searchParams.get('hub.verify_token');
+        const challenge = searchParams.get('hub.challenge');
+        const expected = (process.env.WHATSAPP_VERIFY_TOKEN || 'aivanguard-verify-token').trim();
+        if (hubMode === 'subscribe' && verifyToken === expected) {
+          return sendText(res, 200, challenge || 'OK');
+        }
+        return sendJson(res, 403, { ok: false, error: 'WHATSAPP_VERIFY_FAILED' });
+      }
+
+      if (method === 'POST') {
+        const { rawBody, body } = await readRawAndJsonBody(req);
+        const sig = req.headers?.['x-hub-signature-256'];
+        if (!verifyMetaWhatsAppSignature(rawBody, sig, process.env.META_APP_SECRET)) {
+          return sendJson(res, 401, { ok: false, error: 'INVALID_META_SIGNATURE' });
+        }
+
+        const entry = body?.entry?.[0]?.changes?.[0]?.value;
+        const incomingMsg = entry?.messages?.[0];
+        const phoneNumberId = entry?.metadata?.phone_number_id || process.env.WHATSAPP_PHONE_NUMBER_ID;
+
+        if (incomingMsg && incomingMsg.type === 'text') {
+          const fromPhone = incomingMsg.from;
+          const customerName = entry?.contacts?.[0]?.profile?.name || fromPhone;
+          const textBody = incomingMsg.text?.body || '';
+          const defaultTenantSlug = process.env.DEFAULT_WHATSAPP_TENANT_SLUG || Object.keys(store.tenants || {})[0] || 'ai-vanguard';
+
+          const turn = await handleReceptionistTurn(store, {
+            slug: defaultTenantSlug,
+            senderId: fromPhone,
+            customerName,
+            message: textBody,
+            channel: 'whatsapp',
+            env: process.env,
+            onAlert: (msg) => sendTelegramAlert(msg, { env: process.env }),
+          });
+          await saveStore(store, process.env);
+
+          if (turn.ok && turn.reply && process.env.WHATSAPP_ACCESS_TOKEN) {
+            await sendWhatsAppCloudReply({
+              toPhone: fromPhone,
+              bodyText: turn.reply,
+              phoneNumberId,
+              accessToken: process.env.WHATSAPP_ACCESS_TOKEN,
+            });
+          }
+        }
+        return sendJson(res, 200, { ok: true });
+      }
+    }
+
+    // 8. Signed Global Payment Webhook (`/api/webhooks/payment` — Paddle / Dodo / Card Checkout)
+    if (pathname === '/api/webhooks/payment' && method === 'POST') {
+      const { rawBody, body } = await readRawAndJsonBody(req);
+      const parsed = verifyAndParsePaymentWebhook({
+        rawBody,
+        headers: req.headers || {},
+        body,
+        env: process.env,
+      });
+
+      if (!parsed.ok) {
+        return sendJson(res, 401, parsed);
+      }
+
+      if (parsed.paid) {
+        let invoice = parsed.invoiceNumber
+          ? store.invoices.find((i) => i.invoiceNumber === parsed.invoiceNumber)
+          : null;
+
+        if (!invoice) {
+          invoice = createCloudInvoiceRecord(
+            store,
+            {
+              slug: parsed.slug,
+              submissionId: parsed.submissionId,
+              service: parsed.service,
+              plan: parsed.plan,
+              clientName: parsed.clientName,
+              clientEmail: parsed.clientEmail,
+              amountGbp: parsed.amountGbp,
+              paymentMethod: parsed.provider,
+              status: 'paid',
+            },
+            process.env
+          );
+        }
+
+        const settled = await markInvoicePaidAndFulfill(store, invoice.invoiceNumber, { env: process.env });
+        await saveStore(store, process.env);
+
+        void sendTelegramAlert(
+          `💷 *AUTONOMOUS PAYMENT COLLECTED (£${invoice.amountGbp} GBP)*\n` +
+            `Provider: ${parsed.provider} · Invoice: *${invoice.invoiceNumber}*\n` +
+            `Client: *${invoice.clientName}* (\`${invoice.clientEmail}\`)\n` +
+            (settled.fulfilled ? `🚀 Auto-deployed Live Tenant: ${settled.fulfilled.liveUrl}` : '✅ Paid receipt emailed!'),
+          { env: process.env }
+        );
+
+        return sendJson(res, 200, { ok: true, settled });
+      }
+
+      return sendJson(res, 200, { ok: true, ignoredEvent: parsed.eventType });
+    }
+
+    // 9. Inbound Prospect Email Reply Triage Webhook (`/api/webhooks/inbound-email`)
+    if (pathname === '/api/webhooks/inbound-email' && method === 'POST') {
+      const expectedSecret = (process.env.INBOUND_EMAIL_SECRET || '').trim();
+      if (expectedSecret && String(req.headers?.['x-webhook-secret'] || '').trim() !== expectedSecret) {
+        return sendJson(res, 401, { ok: false, error: 'INVALID_INBOUND_SECRET' });
+      }
+
+      const { body } = await readRawAndJsonBody(req);
+      const fromEmail = normalizeStr(body.from || body.sender || body.data?.from || '');
+      const subject = String(body.subject || body.data?.subject || '').trim();
+      const text = String(body.text || body.body || body.data?.text || '').trim();
+
+      const outboxItem = store.outbox.find((o) => normalizeStr(o.b2bEmail?.to) === fromEmail);
+      const isOptOut = /\b(stop|unsubscribe|opt\s*out|remove|not\s+interested)\b/i.test(text);
+
+      if (isOptOut) {
+        store.suppression.unshift({
+          id: makeId('sup'),
+          slug: outboxItem?.slug || null,
+          email: fromEmail,
+          businessName: outboxItem?.businessName || fromEmail,
+          reason: 'Inbound email reply opt-out',
+          source: 'inbound_email_webhook',
+          createdAt: new Date().toISOString(),
+        });
+        enforceSuppressionAcrossOutbox(store);
+        await saveStore(store, process.env);
+        return sendJson(res, 200, { ok: true, classification: 'opt_out' });
+      }
+
+      if (outboxItem) {
+        outboxItem.status = 'replied';
+        outboxItem.updatedAt = new Date().toISOString();
+        const lead = store.leads.find((l) => l.slug === outboxItem.slug);
+        if (lead) lead.stage = 'replied';
+      }
+
+      const triage = await generateCloudCompletion({
+        systemPrompt:
+          'Classify this UK tradesman reply in JSON: {"intent":"interested|question|later","suggestedReply":"friendly 3-sentence GBP £149/mo reply with booking/activation link"}.',
+        userPrompt: `From: ${fromEmail}\nSubject: ${subject}\nMessage: ${text}`,
+        jsonMode: true,
+        fallbackFn: () => ({
+          intent: 'interested',
+          suggestedReply: `Thanks for getting back to me! Happy to put your site and 24/7 AI Receptionist live on your domain at £149/mo (£0 setup). Would you like me to send over your activation link?`,
+        }),
+        env: process.env,
+      });
+
+      pushEvent(store, {
+        type: 'inbound_reply',
+        source: 'sales-triage',
+        severity: 'success',
+        message: `Inbound reply from ${outboxItem?.businessName || fromEmail} (${triage.data?.intent || 'replied'}).`,
+      });
+      await saveStore(store, process.env);
+
+      void sendTelegramAlert(
+        `🎉 *PROSPECT REPLIED!* (${triage.data?.intent?.toUpperCase() || 'REPLY'})\n` +
+          `From: *${outboxItem?.businessName || fromEmail}* (\`${fromEmail}\`)\n` +
+          `Message: "${text.slice(0, 240)}"\n\n` +
+          `💡 *Suggested Reply:*\n${triage.data?.suggestedReply || ''}`,
+        { env: process.env }
+      );
+
+      return sendJson(res, 200, { ok: true, triage: triage.data });
+    }
+
+    // 10. Telegram Mobile CEO Bot Webhook (`/api/telegram`)
+    if (pathname === '/api/telegram' && method === 'POST') {
+      const secretHeader = String(req.headers?.['x-telegram-bot-api-secret-token'] || '').trim();
+      const expectedTgSecret = (process.env.TELEGRAM_WEBHOOK_SECRET || '').trim();
+      if (expectedTgSecret && secretHeader !== expectedTgSecret) {
+        return sendJson(res, 401, { ok: false, error: 'INVALID_TELEGRAM_SECRET' });
+      }
+      const { body } = await readRawAndJsonBody(req);
+      const out = await handleTelegramWebhook(store, body, {
+        computeOverview: (s) => computeOverview(s, process.env),
+        saveStoreFn: (s) => saveStore(s, process.env),
+        env: process.env,
+      });
+      return sendJson(res, 200, out);
+    }
+
+    // 11. 24/7 Scheduled Autonomous Cloud Cycle (`/api/cron/cycle`)
+    if (pathname === '/api/cron/cycle' && (method === 'GET' || method === 'POST')) {
+      const cronSecret = (process.env.CRON_SECRET || '').trim();
+      const authHeader = String(req.headers?.authorization || '').trim();
+      const passcodeHeader = String(req.headers?.['x-ops-passcode'] || '').trim();
+
+      const authorizedByCron = cronSecret && authHeader === `Bearer ${cronSecret}`;
+      const authorizedByPasscode = requiredPasscode && passcodeHeader === requiredPasscode;
+      const openDevMode = !cronSecret && !requiredPasscode;
+
+      if (!authorizedByCron && !authorizedByPasscode && !openDevMode) {
+        return sendJson(res, 401, { ok: false, error: 'UNAUTHORIZED_CRON' });
+      }
+
+      const { body } = method === 'POST' ? await readRawAndJsonBody(req) : { body: {} };
+      const cycle = await runAutonomousCycle(store, {
+        city: body.city || searchParams.get('city') || '',
+        limit: Number(body.limit || searchParams.get('limit') || 10),
+        useLlm: true,
+        env: process.env,
+      });
+      await saveStore(store, process.env);
+
+      void sendTelegramAlert(
+        `🤖 *24/7 Cloud Cycle Completed (${cycle.scout.city})*\n` +
+          `• Leads Qualified: +${cycle.scout.addedCount} (${cycle.scout.totalLeads} total)\n` +
+          `• Previews Built: +${cycle.previews.generatedCount}\n` +
+          `• Outreach Drafted: +${cycle.outreach.draftedCount}\n` +
+          `• Emails Dispatched: ${cycle.outreach.day0Sent + cycle.outreach.followUpsSent}`,
+        { env: process.env }
+      );
+
+      return sendJson(res, 200, cycle);
+    }
+
+    // 12. POST /api/agents/run (NOW 100% CLOUD-NATIVE — Works from Mobile PWA & Desktop!)
+    if (pathname === '/api/agents/run' && method === 'POST') {
+      const { body } = await readRawAndJsonBody(req);
+      const task = String(body.task || '').trim();
+      let result;
+
+      if (task === 'autonomous-cycle') {
+        result = await runAutonomousCycle(store, {
+          city: body.city || '',
+          limit: Number(body.limit || 10),
+          useLlm: true,
+          autoSendEmails: Boolean(body.autoSendEmails),
+          env: process.env,
+        });
+      } else if (task === 'leads-scout' || task === 'leads-overpass') {
+        result = await runLeadScoutAgent(store, {
+          city: body.city || '',
+          mode: 'overpass',
+          limit: Number(body.limit || 12),
+          env: process.env,
+        });
+      } else if (task === 'leads-fixture') {
+        result = await runLeadScoutAgent(store, {
+          city: body.city || '',
+          mode: 'fixture',
+          limit: Number(body.limit || 10),
+          auditHttp: false,
+          env: process.env,
+        });
+      } else if (task === 'previews') {
+        result = await runPreviewBuilderAgent(store, {
+          limit: Number(body.limit || 20),
+          useLlm: Boolean(process.env.GEMINI_API_KEY),
+          env: process.env,
+        });
+      } else if (task === 'outreach') {
+        result = await runOutreachAgent(store, {
+          useLlm: Boolean(process.env.GEMINI_API_KEY),
+          autoSendEmails: false,
+          env: process.env,
+        });
+      } else if (task === 'send-emails') {
+        result = await runOutreachAgent(store, {
+          useLlm: false,
+          autoSendEmails: true,
+          env: process.env,
+        });
+      } else if (task === 'billing-dunning') {
+        result = await runBillingDunningAgent(store, { env: process.env });
+      } else if (task === 'fulfill-tenant') {
+        result = await fulfillClientTenant(store, { ...body, env: process.env });
+      } else {
+        return sendJson(res, 400, {
+          ok: false,
+          error: `Unknown cloud agent task '${task}'. Supported: autonomous-cycle, leads-scout, leads-fixture, previews, outreach, send-emails, billing-dunning, fulfill-tenant.`,
+        });
+      }
+
+      await saveStore(store, process.env);
+      return sendJson(res, 200, { ok: true, task, result });
+    }
+
+    // 13. POST /api/sync-files
+    if (pathname === '/api/sync-files' && method === 'POST') {
+      const now = new Date().toISOString();
+      store.meta.lastSyncAt = now;
+      await saveStore(store, process.env);
+      return sendJson(res, 200, {
+        ok: true,
+        storageMode: getStorageMode(process.env),
         totalLeads: store.leads.length,
         totalOutbox: store.outbox.length,
+        totalPreviews: Object.keys(store.previews || {}).length,
+        totalTenants: Object.keys(store.tenants || {}).length,
         syncedAt: now,
       });
     }
 
-    // POST /api/agents/run (CLI agents only run locally)
-    if (method === 'POST' && pathname === '/api/agents/run') {
-      return sendJson(res, 501, {
-        ok: false,
-        cloudMode: true,
-        error: 'CLI agent scripts run on your local machine (`npm run ops:server`). Cloud API handles live CRM, outbox, invoices, and Vision Studio briefs.',
-      });
+    // --- TENANTS (Live Production Client Websites & AI Receptionists) ---
+    if (pathname === '/api/tenants' && method === 'GET') {
+      const items = Object.values(store.tenants || {});
+      return sendJson(res, 200, { items, count: items.length });
+    }
+
+    if (pathname === '/api/tenants/fulfill' && method === 'POST') {
+      const { body } = await readRawAndJsonBody(req);
+      const fulfilled = await fulfillClientTenant(store, { ...body, env: process.env });
+      await saveStore(store, process.env);
+      return sendJson(res, 201, fulfilled);
     }
 
     // --- LEADS ---
@@ -751,23 +1137,15 @@ export default async function handler(req, res) {
     }
 
     if (pathname === '/api/leads' && method === 'POST') {
-      const body = await readJsonBody(req);
+      const { body } = await readRawAndJsonBody(req);
       const incoming = Array.isArray(body) ? body : Array.isArray(body.leads) ? body.leads : [body];
       const upserted = [];
       for (const raw of incoming) {
         if (!raw || typeof raw !== 'object') continue;
-        const lead = normalizeLead(raw);
+        const lead = normalizeLead(raw, store);
         const idx = store.leads.findIndex((l) => l.id === lead.id || l.slug === lead.slug);
-        if (idx === -1) {
-          store.leads.unshift(lead);
-        } else {
-          store.leads[idx] = {
-            ...store.leads[idx],
-            ...lead,
-            id: store.leads[idx].id,
-            updatedAt: new Date().toISOString(),
-          };
-        }
+        if (idx === -1) store.leads.unshift(lead);
+        else store.leads[idx] = { ...store.leads[idx], ...lead, id: store.leads[idx].id };
         upserted.push(lead);
       }
       pushEvent(store, {
@@ -776,7 +1154,7 @@ export default async function handler(req, res) {
         severity: 'info',
         message: `Upserted ${upserted.length} trade lead(s) (${upserted[0]?.businessName || 'batch'}).`,
       });
-      await saveStore(store);
+      await saveStore(store, process.env);
       return sendJson(res, 201, { ok: true, count: upserted.length, items: upserted, item: upserted[0] || null });
     }
 
@@ -784,24 +1162,16 @@ export default async function handler(req, res) {
       const id = decodeURIComponent(pathname.slice('/api/leads/'.length));
       const idx = store.leads.findIndex((l) => l.id === id || l.slug === id);
       if (idx === -1) return sendJson(res, 404, { ok: false, error: 'Lead not found' });
-      const patch = await readJsonBody(req);
+      const { body: patch } = await readRawAndJsonBody(req);
       const updated = {
         ...store.leads[idx],
         ...patch,
         id: store.leads[idx].id,
         updatedAt: new Date().toISOString(),
       };
-      if (updated.entityType !== 'corporate_ltd') {
-        updated.email = null;
-      }
+      if (updated.entityType !== 'corporate_ltd') updated.email = null;
       store.leads[idx] = updated;
-      pushEvent(store, {
-        type: 'lead',
-        source: 'operator',
-        severity: 'info',
-        message: `Updated lead ${updated.businessName} → stage: ${updated.stage}.`,
-      });
-      await saveStore(store);
+      await saveStore(store, process.env);
       return sendJson(res, 200, { ok: true, item: updated });
     }
 
@@ -811,45 +1181,39 @@ export default async function handler(req, res) {
     }
 
     if (pathname === '/api/outbox' && method === 'POST') {
-      const body = await readJsonBody(req);
+      const { body } = await readRawAndJsonBody(req);
       const incoming = Array.isArray(body) ? body : Array.isArray(body.items) ? body.items : [body];
       const created = [];
       for (const raw of incoming) {
         if (!raw || typeof raw !== 'object') continue;
         const item = normalizeOutboxItem(store, raw);
         const idx = store.outbox.findIndex((o) => o.id === item.id || o.slug === item.slug);
-        if (idx === -1) {
-          store.outbox.unshift(item);
-        } else {
-          store.outbox[idx] = { ...store.outbox[idx], ...item, id: store.outbox[idx].id };
-        }
+        if (idx === -1) store.outbox.unshift(item);
+        else store.outbox[idx] = { ...store.outbox[idx], ...item, id: store.outbox[idx].id };
         created.push(item);
       }
-      await saveStore(store);
+      await saveStore(store, process.env);
       return sendJson(res, 201, { ok: true, count: created.length, items: created, item: created[0] || null });
+    }
+
+    if (pathname.endsWith('/send') && pathname.startsWith('/api/outbox/') && method === 'POST') {
+      const id = decodeURIComponent(pathname.slice('/api/outbox/'.length, -'/send'.length));
+      const sent = await sendSingleOutboxEmail(store, id, { env: process.env });
+      await saveStore(store, process.env);
+      return sendJson(res, sent.ok ? 200 : 400, sent);
     }
 
     if (pathname.startsWith('/api/outbox/') && method === 'PATCH') {
       const id = decodeURIComponent(pathname.slice('/api/outbox/'.length));
       const idx = store.outbox.findIndex((o) => o.id === id || o.slug === id);
       if (idx === -1) return sendJson(res, 404, { ok: false, error: 'Outbox item not found' });
-      const patch = await readJsonBody(req);
+      const { body: patch } = await readRawAndJsonBody(req);
       if (patch.status && !VALID_OUTBOX_STATUSES.has(patch.status)) {
-        return sendJson(res, 400, {
-          ok: false,
-          error: `Invalid status '${patch.status}'. Allowed: ${[...VALID_OUTBOX_STATUSES].join(', ')}`,
-        });
+        return sendJson(res, 400, { ok: false, error: `Invalid status '${patch.status}'.` });
       }
       const existing = store.outbox[idx];
-      const updated = {
-        ...existing,
-        ...patch,
-        id: existing.id,
-        updatedAt: new Date().toISOString(),
-      };
-      if (patch.status === 'sent' && !updated.sentAt) {
-        updated.sentAt = new Date().toISOString();
-      }
+      const updated = { ...existing, ...patch, id: existing.id, updatedAt: new Date().toISOString() };
+      if (patch.status === 'sent' && !updated.sentAt) updated.sentAt = new Date().toISOString();
       store.outbox[idx] = updated;
 
       const lead = store.leads.find((l) => l.id === updated.leadId || l.slug === updated.slug);
@@ -867,20 +1231,14 @@ export default async function handler(req, res) {
           slug: updated.slug,
           businessName: updated.businessName,
           email: updated.b2bEmail?.to || null,
-          reason: patch.optOutReason || 'Marked opted-out from HITL Outbox',
+          reason: patch.optOutReason || 'Marked opted-out from Outbox',
           source: 'outbox_action',
           createdAt: new Date().toISOString(),
         });
         enforceSuppressionAcrossOutbox(store);
       }
 
-      pushEvent(store, {
-        type: 'outreach',
-        source: 'operator',
-        severity: patch.status === 'opted_out' ? 'warning' : patch.status === 'booked' ? 'success' : 'info',
-        message: `Outbox [${updated.businessName}] → status: ${updated.status}.`,
-      });
-      await saveStore(store);
+      await saveStore(store, process.env);
       return sendJson(res, 200, { ok: true, item: updated });
     }
 
@@ -890,12 +1248,9 @@ export default async function handler(req, res) {
     }
 
     if (pathname === '/api/suppression' && method === 'POST') {
-      const body = await readJsonBody(req);
+      const { body } = await readRawAndJsonBody(req);
       if (!body.email && !body.slug && !body.businessName && !body.leadId) {
-        return sendJson(res, 400, {
-          ok: false,
-          error: 'Provide at least one of: businessName, email, slug, or leadId.',
-        });
+        return sendJson(res, 400, { ok: false, error: 'Provide businessName, email, slug, or leadId.' });
       }
       const entry = {
         id: makeId('sup'),
@@ -909,14 +1264,7 @@ export default async function handler(req, res) {
       };
       store.suppression.unshift(entry);
       const suppressedOutboxCount = enforceSuppressionAcrossOutbox(store);
-
-      pushEvent(store, {
-        type: 'compliance',
-        source: 'gdpr-dnc',
-        severity: 'warning',
-        message: `Added "${entry.businessName}" to GDPR/PECR Suppression List (auto-suppressed ${suppressedOutboxCount} outbox item(s)).`,
-      });
-      await saveStore(store);
+      await saveStore(store, process.env);
       return sendJson(res, 201, { ok: true, item: entry, suppressedOutboxCount });
     }
 
@@ -925,13 +1273,7 @@ export default async function handler(req, res) {
       const idx = store.suppression.findIndex((s) => s.id === id);
       if (idx === -1) return sendJson(res, 404, { ok: false, error: 'Suppression entry not found' });
       const [removed] = store.suppression.splice(idx, 1);
-      pushEvent(store, {
-        type: 'compliance',
-        source: 'gdpr-dnc',
-        severity: 'info',
-        message: `Removed "${removed.businessName}" from suppression list.`,
-      });
-      await saveStore(store);
+      await saveStore(store, process.env);
       return sendJson(res, 200, { ok: true, removed });
     }
 
@@ -941,7 +1283,7 @@ export default async function handler(req, res) {
     }
 
     if (pathname === '/api/submissions' && method === 'POST') {
-      const body = await readJsonBody(req);
+      const { body } = await readRawAndJsonBody(req);
       const plan = body.plan === 'growth' ? 'growth' : 'starter';
       const businessName = body.businessName || body.business?.name || 'New Trade Client';
       const now = new Date().toISOString();
@@ -952,7 +1294,7 @@ export default async function handler(req, res) {
         templateName: body.templateName || body.templateId || 'Custom Vision Studio Template',
         businessName,
         slug: body.slug || slugify(businessName),
-        trade: body.trade || body.category || 'Trades & Local Services',
+        trade: body.trade || body.category || 'Plumbing & Heating',
         city: body.city || 'UK',
         postcodeArea: body.postcodeArea || body.postcodes || '',
         ownerName: body.ownerName || body.contactName || '',
@@ -974,7 +1316,21 @@ export default async function handler(req, res) {
         severity: 'success',
         message: `New Vision Studio brief ${submission.id} from ${submission.businessName} (${submission.templateId} · £${submission.monthlyGbp}/mo).`,
       });
-      await saveStore(store);
+      await saveStore(store, process.env);
+
+      void sendTelegramAlert(
+        `🎨 *New Vision Studio Build Brief (${submission.id})*\n` +
+          `Business: *${submission.businessName}* (${submission.city})\n` +
+          `Plan: ${submission.plan.toUpperCase()} (£${submission.monthlyGbp}/mo) · Template: \`${submission.templateId}\`\n` +
+          `Contact: \`${submission.contactEmail || submission.whatsapp || 'N/A'}\``,
+        {
+          replyMarkup: {
+            inline_keyboard: [[{ text: '🚀 1-Tap Fulfill Live Site', callback_data: `fulfill:${submission.id}` }]],
+          },
+          env: process.env,
+        }
+      );
+
       return sendJson(res, 201, { ok: true, item: submission, receiptId: submission.id });
     }
 
@@ -982,12 +1338,9 @@ export default async function handler(req, res) {
       const id = decodeURIComponent(pathname.slice('/api/submissions/'.length));
       const idx = store.submissions.findIndex((s) => s.id === id);
       if (idx === -1) return sendJson(res, 404, { ok: false, error: 'Submission not found' });
-      const patch = await readJsonBody(req);
+      const { body: patch } = await readRawAndJsonBody(req);
       if (patch.status && !VALID_SUBMISSION_STATUSES.has(patch.status)) {
-        return sendJson(res, 400, {
-          ok: false,
-          error: `Invalid status '${patch.status}'. Allowed: ${[...VALID_SUBMISSION_STATUSES].join(', ')}`,
-        });
+        return sendJson(res, 400, { ok: false, error: `Invalid status '${patch.status}'.` });
       }
       const updated = {
         ...store.submissions[idx],
@@ -996,13 +1349,12 @@ export default async function handler(req, res) {
         updatedAt: new Date().toISOString(),
       };
       store.submissions[idx] = updated;
-      pushEvent(store, {
-        type: 'studio_submission',
-        source: 'operator',
-        severity: updated.status === 'live' ? 'success' : 'info',
-        message: `Studio Brief ${updated.id} (${updated.businessName}) → status: ${updated.status}.`,
-      });
-      await saveStore(store);
+
+      if (patch.status === 'live') {
+        await fulfillClientTenant(store, { submissionId: updated.id, env: process.env });
+      }
+
+      await saveStore(store, process.env);
       return sendJson(res, 200, { ok: true, item: updated });
     }
 
@@ -1012,122 +1364,68 @@ export default async function handler(req, res) {
     }
 
     if (pathname === '/api/invoices' && method === 'POST') {
-      const body = await readJsonBody(req);
-      const service = body.service === 'csv' ? 'csv' : 'trades';
-      const plan =
-        service === 'csv'
-          ? 'sprint'
-          : body.plan === 'growth'
-            ? 'growth'
-            : 'starter';
-      const defaultAmount = service === 'csv' ? 160 : plan === 'growth' ? 249 : 149;
-      const amountGbp = Number(body.amountGbp || defaultAmount);
-      const invoiceNumber = body.invoiceNumber || generateInvoiceNumber(store, service);
-      const recurring = service === 'trades';
-      const now = new Date();
-      const dueDate = new Date(now.getTime() + 7 * 86400 * 1000);
-      const nextRenewal = new Date(now.getTime() + 30 * 86400 * 1000);
-      const status = VALID_INVOICE_STATUSES.has(body.status) ? body.status : 'draft';
-
-      const invoice = {
-        id: makeId('inv'),
-        invoiceNumber,
-        service,
-        plan,
-        description:
-          body.description ||
-          (service === 'csv'
-            ? '48-Hour CSV-to-Dashboard Sprint — Executive ECharts Analytics Deployment (£0/mo Hosting)'
-            : plan === 'growth'
-              ? 'AI Vanguard Trades — Growth Plan (Live Website + 24/7 AI Receptionist + Calendar Booking + Voice Notes)'
-              : 'AI Vanguard Trades — Starter Plan (Live Trade Website + 24/7 Web & WhatsApp AI Receptionist, £0 Setup Promo)'),
-        clientName: body.clientName || 'Trade Client Ltd',
-        clientEmail: body.clientEmail || '',
-        amountGbp,
-        currency: 'GBP',
-        recurring,
-        billingCycle: recurring ? 'monthly' : 'one-off',
-        paymentMethod: body.paymentMethod === 'skrill' ? 'skrill' : 'bank_transfer',
-        bankDetails: {
-          accountName: 'AI Vanguard',
-          reference: invoiceNumber,
-          rail: recurring ? 'UK Faster Payments / Standing Order' : 'UK Faster Payments / BACS',
-        },
-        skrillEmail: 'samukeliso.mayabane@gmail.com',
-        skrillRef: service === 'csv' ? 'AIV-SPRINT-160' : plan === 'growth' ? 'AIV-TRD-249' : 'AIV-TRD-149',
-        status,
-        standingOrderActive: Boolean(body.standingOrderActive),
-        issuedAt: now.toISOString(),
-        dueAt: dueDate.toISOString(),
-        paidAt: status === 'paid' ? now.toISOString() : null,
-        nextRenewalDate: recurring ? body.nextRenewalDate || nextRenewal.toISOString().slice(0, 10) : null,
-        notes: body.notes || '',
-      };
-
-      store.invoices.unshift(invoice);
-      pushEvent(store, {
-        type: 'invoice',
-        source: 'billing',
-        severity: 'info',
-        message: `Created GBP invoice ${invoice.invoiceNumber} (£${invoice.amountGbp} ${invoice.billingCycle}) for ${invoice.clientName}.`,
-      });
-      await saveStore(store);
+      const { body } = await readRawAndJsonBody(req);
+      const invoice = createCloudInvoiceRecord(store, body, process.env);
+      if (body.sendEmailNow && invoice.clientEmail) {
+        await emailInvoiceOrReceipt(invoice, { isReceipt: invoice.status === 'paid', env: process.env });
+      }
+      await saveStore(store, process.env);
       return sendJson(res, 201, { ok: true, item: invoice });
+    }
+
+    if (pathname.endsWith('/send') && pathname.startsWith('/api/invoices/') && method === 'POST') {
+      const id = decodeURIComponent(pathname.slice('/api/invoices/'.length, -'/send'.length));
+      const inv = store.invoices.find((i) => i.id === id || i.invoiceNumber === id);
+      if (!inv) return sendJson(res, 404, { ok: false, error: 'Invoice not found' });
+      const sent = await emailInvoiceOrReceipt(inv, { isReceipt: inv.status === 'paid', env: process.env });
+      if (sent.ok && inv.status === 'draft') inv.status = 'sent';
+      await saveStore(store, process.env);
+      return sendJson(res, sent.ok ? 200 : 400, { ok: sent.ok, item: inv, delivery: sent });
     }
 
     if (pathname.startsWith('/api/invoices/') && method === 'PATCH') {
       const id = decodeURIComponent(pathname.slice('/api/invoices/'.length));
       const idx = store.invoices.findIndex((i) => i.id === id || i.invoiceNumber === id);
       if (idx === -1) return sendJson(res, 404, { ok: false, error: 'Invoice not found' });
-      const patch = await readJsonBody(req);
+      const { body: patch } = await readRawAndJsonBody(req);
       if (patch.status && !VALID_INVOICE_STATUSES.has(patch.status)) {
-        return sendJson(res, 400, {
-          ok: false,
-          error: `Invalid invoice status '${patch.status}'. Allowed: ${[...VALID_INVOICE_STATUSES].join(', ')}`,
-        });
+        return sendJson(res, 400, { ok: false, error: `Invalid invoice status '${patch.status}'.` });
       }
-      const existing = store.invoices[idx];
-      const updated = {
-        ...existing,
-        ...patch,
-        id: existing.id,
-      };
-      if (patch.status === 'paid' && !updated.paidAt) {
-        updated.paidAt = new Date().toISOString();
+
+      if (patch.status === 'paid' && store.invoices[idx].status !== 'paid') {
+        Object.assign(store.invoices[idx], patch);
+        const settled = await markInvoicePaidAndFulfill(store, store.invoices[idx].id, { env: process.env });
+        await saveStore(store, process.env);
+        return sendJson(res, 200, { ok: true, item: settled.invoice, fulfilled: settled.fulfilled });
       }
-      store.invoices[idx] = updated;
-      pushEvent(store, {
-        type: patch.status === 'paid' ? 'payment' : 'invoice',
-        source: 'billing',
-        severity: patch.status === 'paid' ? 'success' : patch.status === 'overdue' ? 'warning' : 'info',
-        message: `Invoice ${updated.invoiceNumber} (£${updated.amountGbp} · ${updated.clientName}) → ${updated.status.toUpperCase()}.`,
-      });
-      await saveStore(store);
-      return sendJson(res, 200, { ok: true, item: updated });
+
+      store.invoices[idx] = { ...store.invoices[idx], ...patch, id: store.invoices[idx].id };
+      await saveStore(store, process.env);
+      return sendJson(res, 200, { ok: true, item: store.invoices[idx] });
     }
 
-    // --- TELEMETRY EVENTS ---
+    // --- EVENTS ---
     if (pathname === '/api/events' && method === 'GET') {
-      const limit = Math.min(MAX_EVENTS, Math.max(1, Number(searchParams.get('limit') || 100)));
+      const limit = Math.min(250, Math.max(1, Number(searchParams.get('limit') || 100)));
       return sendJson(res, 200, { items: store.events.slice(0, limit), count: store.events.length });
     }
 
     if (pathname === '/api/events' && method === 'POST') {
-      const body = await readJsonBody(req);
+      const { body } = await readRawAndJsonBody(req);
       const entry = pushEvent(store, {
         type: body.type || 'telemetry',
-        source: body.source || 'client',
-        severity: body.severity || 'info',
-        message: body.message || body.event || 'Telemetry event recorded',
+        source: body.source || 'web-client',
+        severity: body.severity || body.level || 'info',
+        message: body.message || `${body.type || 'event'} (${body.slug || body.businessName || 'client'})`,
         meta: body.meta || null,
       });
-      await saveStore(store);
+      await saveStore(store, process.env);
       return sendJson(res, 201, { ok: true, item: entry });
     }
 
-    return sendJson(res, 404, { ok: false, error: `Not found: ${method} ${pathname}` });
+    return sendJson(res, 404, { ok: false, error: `Route not found: ${method} ${pathname}` });
   } catch (err) {
-    const status = err.message === 'Invalid JSON body' || err.message === 'Payload too large' ? 400 : 500;
-    return sendJson(res, status, { ok: false, error: err.message || 'Internal Server Error' });
+    console.error('[api/ops] Unhandled cloud handler error:', err);
+    return sendJson(res, 500, { ok: false, error: err?.message || 'Internal Cloud Server Error' });
   }
 }

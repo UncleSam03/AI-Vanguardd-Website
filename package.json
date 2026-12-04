@@ -11,7 +11,8 @@
     "agent:leads": "node scripts/trade-lead-agent.mjs",
     "agent:previews": "node scripts/preview-generator.mjs",
     "agent:outreach": "node scripts/outreach-drafter.mjs",
-    "test:agents": "node --test scripts/tests/test-agents.mjs"
+    "test:agents": "node --test scripts/tests/test-agents.mjs",
+    "test:cloud": "node --test scripts/tests/test-cloud-autonomous.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dropdown-menu": "^2.2.1",

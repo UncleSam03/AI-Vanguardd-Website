@@ -51,7 +51,9 @@ import {
   checkConnection,
   createInvoice,
   createLead,
+  emailInvoiceNow,
   exportBackupJson,
+  fulfillTenant,
   getEvents,
   getInvoices,
   getLeads,
@@ -63,6 +65,7 @@ import {
   logOutreach,
   removeSuppression,
   runAgentTask,
+  sendOutboxEmail,
   syncCliData,
   updateInvoice,
   updateLead,
@@ -114,9 +117,10 @@ function formatGbpCompact(amount) {
 }
 
 function formatTime(iso) {
-  if (!iso) return 'Never';
+  const raw = iso && typeof iso === 'object' ? iso.ranAt || iso.timestamp : iso;
+  if (!raw) return 'Never';
   try {
-    const d = new Date(iso);
+    const d = new Date(raw);
     return d.toLocaleString('en-GB', {
       day: '2-digit',
       month: 'short',
@@ -124,7 +128,7 @@ function formatTime(iso) {
       minute: '2-digit',
     });
   } catch {
-    return iso;
+    return String(raw);
   }
 }
 
@@ -407,6 +411,57 @@ export function OperatorDashboard() {
   const handleLeadStageChange = async (id, stage) => {
     await updateLead(id, { stage });
     await refreshAll(true);
+  };
+
+  const handleSendOutboxEmail = async (item) => {
+    setBusyTask(`send:${item.id}`);
+    try {
+      const res = await sendOutboxEmail(item.slug || item.id);
+      if (res.ok) {
+        notify(`Dispatched Corporate Ltd email to ${item.businessName} (${res.driver}).`, 'success');
+      } else {
+        notify(res.error || 'Could not send email.', 'warning');
+      }
+      await refreshAll(true);
+    } catch (err) {
+      notify(err?.message || 'Cloud email dispatch failed.', 'warning');
+    } finally {
+      setBusyTask(null);
+    }
+  };
+
+  const handleFulfillBrief = async (brief) => {
+    setBusyTask(`fulfill:${brief.id}`);
+    try {
+      const res = await fulfillTenant({ submissionId: brief.id, slug: brief.slug });
+      if (res.ok) {
+        notify(`Provisioned LIVE Client Tenant at ${res.liveUrl}`, 'success');
+      } else {
+        notify(res.error || 'Fulfillment failed.', 'warning');
+      }
+      await refreshAll(true);
+    } catch (err) {
+      notify(err?.message || 'Fulfillment failed.', 'warning');
+    } finally {
+      setBusyTask(null);
+    }
+  };
+
+  const handleEmailInvoice = async (inv) => {
+    setBusyTask(`inv-email:${inv.id}`);
+    try {
+      const res = await emailInvoiceNow(inv.invoiceNumber || inv.id);
+      if (res.ok) {
+        notify(`Emailed ${inv.status === 'paid' ? 'PAID Receipt' : 'GBP Invoice'} ${inv.invoiceNumber} to ${inv.clientEmail}.`, 'success');
+      } else {
+        notify(res.delivery?.error || res.error || 'Add RESEND_API_KEY, BREVO_API_KEY, or GMAIL_APPS_SCRIPT_URL first.', 'warning');
+      }
+      await refreshAll(true);
+    } catch (err) {
+      notify(err?.message || 'Invoice email failed.', 'warning');
+    } finally {
+      setBusyTask(null);
+    }
   };
 
   const handleOutboxStatus = async (item, status) => {
@@ -1019,55 +1074,63 @@ export function OperatorDashboard() {
                   <h2 className="font-serif text-xl text-fg">Agent & Service Health Monitor</h2>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  {['leads-fixture', 'previews', 'outreach'].map((taskKey) => (
+                  {[
+                    { key: 'autonomous-cycle', label: 'Run Full Cloud Cycle' },
+                    { key: 'leads-scout', label: 'Scout UK City' },
+                    { key: 'previews', label: 'Build Previews' },
+                    { key: 'outreach', label: 'Draft Outbox' },
+                    { key: 'send-emails', label: 'Send Ltd Emails' },
+                  ].map(({ key: taskKey, label }) => (
                     <button
                       key={taskKey}
                       type="button"
                       disabled={Boolean(busyTask)}
                       onClick={() => handleRunAgent(taskKey)}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-subtle px-2.5 py-1 font-mono text-[11px] text-fg hover:border-accent/50 hover:text-accent disabled:opacity-50"
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] disabled:opacity-50',
+                        taskKey === 'autonomous-cycle'
+                          ? 'border-accent bg-accent text-white hover:opacity-90'
+                          : 'border-line bg-surface-subtle text-fg hover:border-accent/50 hover:text-accent'
+                      )}
                     >
                       <Play className="h-3 w-3" />
-                      {busyTask === taskKey ? 'Running…' : taskKey}
+                      {busyTask === taskKey ? 'Running…' : label}
                     </button>
                   ))}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-                {/* Monitor API Card */}
+                {/* Cloud API Card */}
                 <ServiceStatusCard
-                  icon={Server}
-                  title="Monitor API (:4310)"
+                  icon={Cloud}
+                  title="Autonomous Cloud API"
                   online={Boolean(services?.monitorApi?.online)}
                   detail={
-                    services?.monitorApi?.online
-                      ? `Uptime ${services.monitorApi.uptimeSeconds}s · v${services.monitorApi.version || '1.0.0'}`
-                      : 'Offline — fallback to IndexedDB'
+                    services?.monitorApi?.detail ||
+                    (services?.monitorApi?.online
+                      ? `Online · v${services.monitorApi.version || '2.0.0'}`
+                      : 'Offline — fallback to IndexedDB')
                   }
                   meta={`Last Sync: ${formatTime(overview.lastSyncAt)}`}
                 />
 
-                {/* Python Receptionist Card */}
+                {/* Serverless 24/7 AI Receptionist Card */}
                 <ServiceStatusCard
                   icon={Radio}
-                  title="AI Receptionist (:8000)"
+                  title="24/7 Cloud Receptionist"
                   online={Boolean(services?.receptionistBot?.online)}
-                  detail={services?.receptionistBot?.detail || 'Standby (offline locally)'}
-                  meta="GET http://localhost:8000/health"
+                  detail={services?.receptionistBot?.detail || 'Serverless Active'}
+                  meta="POST /api/receptionist/chat + WhatsApp"
                 />
 
-                {/* Local Ollama Card */}
+                {/* Cloud Email + Telegram Mobile Control Card */}
                 <ServiceStatusCard
-                  icon={Cpu}
-                  title="Local Ollama (:11434)"
-                  online={Boolean(services?.ollama?.online)}
-                  detail={services?.ollama?.detail || 'Not running locally'}
-                  meta={
-                    services?.ollama?.models?.length
-                      ? `Models: ${services.ollama.models.join(', ')}`
-                      : 'Fallback: Deterministic $0 router'
-                  }
+                  icon={Smartphone}
+                  title="Mobile Bot & Email Engine"
+                  online={Boolean(services?.telegramBot?.online || services?.mailerService?.online)}
+                  detail={`${services?.telegramBot?.online ? 'Telegram Bot Active' : 'Telegram Unset'} · ${services?.mailerService?.detail || 'Mailer Unset'}`}
+                  meta={`Last Cron Cycle: ${formatTime(services?.lastAutonomousCycleAt)}`}
                 />
 
                 {/* Free LLM Router & Companies House Keys */}
@@ -1115,10 +1178,10 @@ export function OperatorDashboard() {
               {/* Latest CLI Run Timestamps Strip */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-line">
                 {[
-                  { key: 'leads-fixture', label: 'Last Lead Scan' },
-                  { key: 'previews', label: 'Last Preview Gen' },
-                  { key: 'outreach', label: 'Last Outreach Draft' },
-                  { key: 'sync-files', label: 'Last Disk Sync' },
+                  { key: 'autonomous-cycle', label: 'Last Full Cycle' },
+                  { key: 'leads-scout', label: 'Last City Scout' },
+                  { key: 'previews-builder', label: 'Last Preview Build' },
+                  { key: 'outreach-sequencer', label: 'Last Sales Sequence' },
                 ].map((item) => (
                   <div key={item.key} className="rounded-md bg-surface-subtle/50 px-3 py-2">
                     <div className="font-mono text-[10px] uppercase text-fg-subtle">{item.label}</div>
@@ -1605,6 +1668,17 @@ export function OperatorDashboard() {
                           Copy & Open {activeLink ? 'Deep Link' : 'Message'}
                           {activeLink && <ExternalLink className="h-3 w-3" />}
                         </button>
+                        {isLtd && item.b2bEmail?.to && (
+                          <button
+                            type="button"
+                            disabled={isSuppressed || Boolean(busyTask)}
+                            onClick={() => handleSendOutboxEmail(item)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-accent bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent hover:text-white disabled:opacity-40 transition-colors"
+                          >
+                            <Mail className="h-3.5 w-3.5" />
+                            {busyTask === `send:${item.id}` ? 'Sending…' : '1-Tap Cloud Send'}
+                          </button>
+                        )}
                         <Link
                           to={`/sites/${item.slug}`}
                           className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-fg-muted hover:text-fg"
@@ -1872,6 +1946,15 @@ export function OperatorDashboard() {
                         </Link>
                         <button
                           type="button"
+                          disabled={Boolean(busyTask)}
+                          onClick={() => handleFulfillBrief(brief)}
+                          className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-50"
+                        >
+                          <Globe className="h-3.5 w-3.5" />
+                          {busyTask === `fulfill:${brief.id}` ? 'Provisioning…' : 'Auto-Fulfill Live Site'}
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => handleGenerateInvoiceFromBrief(brief)}
                           className="inline-flex items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90"
                         >
@@ -2133,14 +2216,28 @@ export function OperatorDashboard() {
                           </select>
                         </td>
                         <td className="py-3 px-4 text-right">
-                          <button
-                            type="button"
-                            onClick={() => setPrintInvoice(inv)}
-                            className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-[11px] font-medium text-fg hover:border-accent hover:text-accent"
-                          >
-                            <Printer className="h-3.5 w-3.5" />
-                            Print / PDF
-                          </button>
+                          <div className="inline-flex items-center gap-1.5">
+                            {inv.clientEmail && (
+                              <button
+                                type="button"
+                                disabled={Boolean(busyTask)}
+                                onClick={() => handleEmailInvoice(inv)}
+                                className="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2 py-1.5 text-[11px] font-medium text-fg hover:border-accent hover:text-accent disabled:opacity-50"
+                                title="Send Invoice or Paid Receipt via Cloud Mailer"
+                              >
+                                <Mail className="h-3.5 w-3.5" />
+                                <span>{busyTask === `inv-email:${inv.id}` ? 'Sending…' : 'Email'}</span>
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setPrintInvoice(inv)}
+                              className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-[11px] font-medium text-fg hover:border-accent hover:text-accent"
+                            >
+                              <Printer className="h-3.5 w-3.5" />
+                              Print / PDF
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
