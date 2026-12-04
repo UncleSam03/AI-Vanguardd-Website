@@ -127,12 +127,23 @@ fun FidesApparellApp() {
                     }
                 },
                 actions = {
-                    TextButton(onClick = { refreshAll() }) { Text("Refresh") }
+                    if (currentUser != null || ownerUnlocked) {
+                        TextButton(onClick = { refreshAll() }) { Text("Refresh") }
+                        TextButton(onClick = {
+                            sessionToken = null
+                            currentUser = null
+                            ownerUnlocked = false
+                            ownerKey = ""
+                            selectedTab = 0
+                            statusMessage = "Logged out"
+                        }) { Text("Log Out") }
+                    }
                 }
             )
         },
         bottomBar = {
-            NavigationBar {
+            if (currentUser != null || ownerUnlocked) {
+                NavigationBar {
                 NavigationBarItem(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
@@ -166,6 +177,7 @@ fun FidesApparellApp() {
                     )
                 }
             }
+            }
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
@@ -179,7 +191,53 @@ fun FidesApparellApp() {
                 }
             }
 
-            when (selectedTab) {
+            if (currentUser == null && !ownerUnlocked) {
+                AccountScreen(
+                    currentUser = null,
+                    onSignUp = { email, name, phone, pass ->
+                        scope.launch {
+                            try {
+                                val res = ApiClient.signUp(email, name, phone, pass)
+                                sessionToken = res.token
+                                currentUser = res.user
+                                selectedTab = 0
+                                statusMessage = "Welcome to Fides Apparell, ${res.user.fullName}!"
+                            } catch (e: Exception) {
+                                statusMessage = e.message
+                            }
+                        }
+                    },
+                    onLogin = { email, pass ->
+                        scope.launch {
+                            try {
+                                val res = ApiClient.login(email, pass)
+                                sessionToken = res.token
+                                currentUser = res.user
+                                selectedTab = 0
+                                statusMessage = "Signed in as ${res.user.fullName}"
+                            } catch (e: Exception) {
+                                statusMessage = e.message
+                            }
+                        }
+                    },
+                    onOwnerLogin = { key ->
+                        scope.launch {
+                            try {
+                                ApiClient.verifyOwner(key)
+                                ownerKey = key
+                                ownerUnlocked = true
+                                ownerStats = ApiClient.fetchOwnerStats(key)
+                                selectedTab = 4
+                                statusMessage = "Welcome to your Owner Dashboard"
+                            } catch (e: Exception) {
+                                statusMessage = e.message ?: "Invalid owner credentials"
+                            }
+                        }
+                    },
+                    onToggleNotifications = {},
+                    onSignOut = {}
+                )
+            } else when (selectedTab) {
                 0 -> MerchScreen(
                     items = merch,
                     currency = settings.currency,
