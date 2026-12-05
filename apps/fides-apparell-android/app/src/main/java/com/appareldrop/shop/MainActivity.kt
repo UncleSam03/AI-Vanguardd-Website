@@ -1,8 +1,10 @@
 package com.appareldrop.shop
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -43,6 +45,9 @@ class MainActivity : FragmentActivity() {
             settings.useWideViewPort = true
             settings.loadWithOverviewMode = true
             addJavascriptInterface(BiometricBridge(), "AndroidBiometrics")
+            addJavascriptInterface(StorageBridge(), "AndroidStorage")
+            CookieManager.getInstance().setAcceptCookie(true)
+            CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
 
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -80,6 +85,37 @@ class MainActivity : FragmentActivity() {
                 if (webView.canGoBack()) webView.goBack() else finish()
             }
         })
+    }
+
+    override fun onPause() {
+        super.onPause()
+        CookieManager.getInstance().flush()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        CookieManager.getInstance().flush()
+    }
+
+    inner class StorageBridge {
+        private val prefs by lazy {
+            getSharedPreferences("fides_prefs", Context.MODE_PRIVATE)
+        }
+
+        @JavascriptInterface
+        fun getItem(key: String): String {
+            return prefs.getString(key, "") ?: ""
+        }
+
+        @JavascriptInterface
+        fun setItem(key: String, value: String) {
+            prefs.edit().putString(key, value).apply()
+        }
+
+        @JavascriptInterface
+        fun removeItem(key: String) {
+            prefs.edit().remove(key).apply()
+        }
     }
 
     inner class BiometricBridge {
