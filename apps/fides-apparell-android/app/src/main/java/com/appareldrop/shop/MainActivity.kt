@@ -3,6 +3,7 @@ package com.appareldrop.shop
 import android.annotation.SuppressLint
 import android.net.Uri
 import android.os.Bundle
+import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -11,6 +12,9 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 
 class MainActivity : FragmentActivity() {
@@ -38,6 +42,7 @@ class MainActivity : FragmentActivity() {
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
             settings.useWideViewPort = true
             settings.loadWithOverviewMode = true
+            addJavascriptInterface(BiometricBridge(), "AndroidBiometrics")
 
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -67,5 +72,38 @@ class MainActivity : FragmentActivity() {
                 if (webView.canGoBack()) webView.goBack() else finish()
             }
         })
+    }
+
+    inner class BiometricBridge {
+        @JavascriptInterface
+        fun isAvailable(): Boolean {
+            val bm = BiometricManager.from(this@MainActivity)
+            return bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL) == BiometricManager.BIOMETRIC_SUCCESS
+        }
+
+        @JavascriptInterface
+        fun authenticate() {
+            runOnUiThread {
+                val executor = ContextCompat.getMainExecutor(this@MainActivity)
+                val prompt = BiometricPrompt(
+                    this@MainActivity,
+                    executor,
+                    object : BiometricPrompt.AuthenticationCallback() {
+                        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                            webView.evaluateJavascript("window.onAndroidBiometricResult && window.onAndroidBiometricResult(true)", null)
+                        }
+                        override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                            webView.evaluateJavascript("window.onAndroidBiometricResult && window.onAndroidBiometricResult(false)", null)
+                        }
+                    }
+                )
+                val info = BiometricPrompt.PromptInfo.Builder()
+                    .setTitle("Fides Apparell")
+                    .setSubtitle("Verify with Fingerprint, Face, or PIN")
+                    .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                    .build()
+                prompt.authenticate(info)
+            }
+        }
     }
 }
