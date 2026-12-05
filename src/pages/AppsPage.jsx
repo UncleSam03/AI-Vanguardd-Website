@@ -167,6 +167,9 @@ export default function AppsPage() {
       {/* White-Label App Request Form */}
       <section className="mt-16 rounded-3xl border border-line bg-white p-6 sm:p-8 dark:bg-[#161619]">
         <div className="max-w-2xl">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-500/35 bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-300">
+            Launch Offer · Only 15 Spots Available · P200 Setup + P50/mo
+          </div>
           <h2 className="text-2xl font-bold text-fg">Request Your Own Apparel Storefront App</h2>
           <p className="mt-2 text-sm text-fg-muted">
             Want a white-label Android + iOS Web app like Fides Apparell for your brand? Submit your details below and we will notify our studio, build your app, and send your owner login credentials.
