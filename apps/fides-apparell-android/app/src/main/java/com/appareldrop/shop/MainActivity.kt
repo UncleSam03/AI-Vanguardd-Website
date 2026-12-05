@@ -109,12 +109,12 @@ class MainActivity : FragmentActivity() {
 
         @JavascriptInterface
         fun setItem(key: String, value: String) {
-            prefs.edit().putString(key, value).apply()
+            prefs.edit().putString(key, value).commit()
         }
 
         @JavascriptInterface
         fun removeItem(key: String) {
-            prefs.edit().remove(key).apply()
+            prefs.edit().remove(key).commit()
         }
     }
 
