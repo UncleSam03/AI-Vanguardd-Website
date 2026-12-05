@@ -63,6 +63,7 @@ fun statusLabel(status: String): String = when (status) {
 class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        DropAlertWorker.schedule(this)
         setContent {
             val prefs = remember { getSharedPreferences("fides_prefs", Context.MODE_PRIVATE) }
             var isDarkTheme by remember { mutableStateOf(prefs.getBoolean("darkTheme", false)) }
