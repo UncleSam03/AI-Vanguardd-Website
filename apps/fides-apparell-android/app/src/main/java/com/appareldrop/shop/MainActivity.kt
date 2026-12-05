@@ -38,15 +38,23 @@ class MainActivity : FragmentActivity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.databaseEnabled = true
-            settings.allowFileAccess = true
-            settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+            settings.allowFileAccess = false
+            settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             settings.useWideViewPort = true
             settings.loadWithOverviewMode = true
             addJavascriptInterface(BiometricBridge(), "AndroidBiometrics")
 
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                    return false
+                    val host = request?.url?.host?.lowercase() ?: return true
+                    val allowed = host == "apparel-shop-web.samukeliso.workers.dev" ||
+                        host == "apparel-shop-api.samukeliso.workers.dev" ||
+                        host == "accounts.google.com"
+                    if (allowed) return false
+                    try {
+                        startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, request.url))
+                    } catch (_: Exception) {}
+                    return true
                 }
             }
 

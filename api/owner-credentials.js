@@ -13,6 +13,19 @@ export default async function handler(req, res) {
 
   try {
     const cleanUrl = String(apiUrl).trim().replace(/\/+$/, '');
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(cleanUrl);
+    } catch {
+      return res.status(400).json({ error: 'Invalid apiUrl' });
+    }
+    const host = parsedUrl.hostname.toLowerCase();
+    const isAllowedHost =
+      parsedUrl.protocol === 'https:' &&
+      (host.endsWith('.samukeliso.workers.dev') || host === 'aivanguardd.com' || host.endsWith('.aivanguardd.com'));
+    if (!isAllowedHost) {
+      return res.status(400).json({ error: 'apiUrl must be an HTTPS Cloudflare Worker (*.samukeliso.workers.dev) or aivanguardd.com endpoint' });
+    }
     const workerRes = await fetch(`${cleanUrl}/api/owner/credentials`, {
       method: 'PATCH',
       headers: {

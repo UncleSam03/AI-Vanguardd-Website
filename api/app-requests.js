@@ -93,14 +93,16 @@ export default async function handler(req, res) {
     if (!brandName || !ownerName || !email) {
       return res.status(400).json({ error: 'brandName, ownerName, and email are required' });
     }
+    const allowedCurrencies = new Set(['ZAR', 'BWP', 'SZL']);
+    const cleanCurrency = String(currency || 'ZAR').trim().toUpperCase();
     const item = {
       id: Date.now().toString(36),
-      brandName: String(brandName).trim(),
-      ownerName: String(ownerName).trim(),
-      email: String(email).trim(),
-      phone: String(phone || '').trim(),
-      currency: String(currency || 'ZAR').trim(),
-      notes: String(notes || '').trim(),
+      brandName: String(brandName).trim().slice(0, 120),
+      ownerName: String(ownerName).trim().slice(0, 120),
+      email: String(email).trim().slice(0, 160),
+      phone: String(phone || '').trim().slice(0, 40),
+      currency: allowedCurrencies.has(cleanCurrency) ? cleanCurrency : 'ZAR',
+      notes: String(notes || '').trim().slice(0, 1000),
       status: 'new',
       createdAt: new Date().toISOString(),
     };
@@ -123,7 +125,10 @@ export default async function handler(req, res) {
 
   if (req.method === 'PATCH') {
     const { id, status } = req.body || {};
-    if (!id || !status) return res.status(400).json({ error: 'id and status are required' });
+    const allowedStatuses = new Set(['new', 'building', 'live']);
+    if (!id || !status || !allowedStatuses.has(String(status))) {
+      return res.status(400).json({ error: 'Valid id and status (new, building, live) are required' });
+    }
 
     if (fbUrl) {
       const docUrl = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/app_requests/${encodeURIComponent(id)}?updateMask.fieldPaths=status${API_KEY ? `&key=${encodeURIComponent(API_KEY)}` : ''}`;
