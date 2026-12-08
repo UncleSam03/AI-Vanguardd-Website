@@ -1,0 +1,72 @@
+export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  if (req.method === 'OPTIONS') return res.status(204).end();
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+  const masterKey = (process.env.STORE_MASTER_KEY || process.env.OWNER_KEY || '').trim();
+  if (!masterKey) {
+    return res.status(500).json({
+      error: 'Server missing STORE_MASTER_KEY env var in Vercel. Add it in Vercel Project Settings -> Environment Variables.',
+    });
+  }
+
+  const { brandName, ownerName, email, currency, logoUrl, primaryColor, accentColor } = req.body || {};
+  const tenantId = String(brandName || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+  if (!tenantId || !brandName || !email) {
+    return res.status(400).json({ error: 'brandName and email are required' });
+  }
+
+  const base = String(ownerName || brandName || 'Owner')
+    .trim()
+    .split(/\s+/)[0]
+    .replace(/[^a-zA-Z0-9]/g, '');
+  const prefix = base ? base.charAt(0).toUpperCase() + base.slice(1).toLowerCase() : 'Owner';
+  const tempPassword = `${prefix}-${Math.floor(1000 + Math.random() * 9000)}!`;
+
+  const apiUrl = (process.env.STORE_API_URL || 'https://apparel-shop-api.samukeliso.workers.dev').replace(/\/+$/, '');
+  const webUrl = (process.env.STORE_WEB_URL || 'https://apparel-shop-web.samukeliso.workers.dev').replace(/\/+$/, '');
+
+  try {
+    const workerRes = await fetch(`${apiUrl}/api/tenants`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Owner-Key': masterKey,
+      },
+      body: JSON.stringify({
+        tenantId,
+        shopName: String(brandName).trim(),
+        currency: String(currency || 'ZAR').trim().toUpperCase(),
+        logoUrl: String(logoUrl || '').trim(),
+        primaryColor: String(primaryColor || '#111111').trim(),
+        accentColor: String(accentColor || '#6366f1').trim(),
+        ownerEmail: String(email).trim().toLowerCase(),
+        ownerPassword: tempPassword,
+      }),
+    });
+
+    const data = await workerRes.json().catch(() => ({}));
+    if (!workerRes.ok) {
+      return res.status(workerRes.status).json({ error: data.error || 'Failed to create store' });
+    }
+
+    const liveUrl = `${webUrl}/?tenant=${tenantId}`;
+    return res.status(200).json({
+      ok: true,
+      tenantId,
+      shopName: String(brandName).trim(),
+      liveUrl,
+      ownerEmail: String(email).trim().toLowerCase(),
+      tempPassword,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || 'Provisioning failed' });
+  }
+}
