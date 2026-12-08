@@ -38,6 +38,51 @@ export default function WhiteLabelAppsPanel() {
     loadRequests();
   };
 
+  const approveAndProvision = async (r) => {
+    if (!masterKey.trim()) {
+      setCredStatus('Enter your Master Key below first, then click Approve & Provision.');
+      return;
+    }
+    const tenantId = (r.brandName || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    if (!tenantId) {
+      setCredStatus('Invalid brand name for tenant slug.');
+      return;
+    }
+    const tempPassword = ownerPassword || Math.random().toString(36).slice(-10) + 'A1!';
+    setCredStatus(`Provisioning ${r.brandName} (${tenantId})...`);
+    try {
+      const res = await fetch(`${apiUrl.trim().replace(/\/+$/, '')}/api/tenants`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Owner-Key': masterKey.trim(),
+        },
+        body: JSON.stringify({
+          tenantId,
+          shopName: r.brandName,
+          currency: r.currency || 'ZAR',
+          logoUrl: r.logoUrl || '',
+          primaryColor: r.primaryColor || '#111111',
+          accentColor: r.accentColor || '#6366f1',
+          ownerEmail: r.email,
+          ownerPassword: tempPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to provision tenant');
+      await updateReqStatus(r.id, 'live');
+      const liveUrl = `https://apparel-shop-web.samukeliso.workers.dev/?tenant=${tenantId}`;
+      const summary = `Store: ${r.brandName}\nLive URL: ${liveUrl}\nOwner Email: ${r.email}\nTemp Password: ${tempPassword}`;
+      setCopyText(summary);
+      setCredStatus(`Provisioned ${r.brandName}! Live at ${liveUrl}`);
+    } catch (err) {
+      setCredStatus(err.message);
+    }
+  };
+
   const issueOwnerCredentials = async (e) => {
     e.preventDefault();
     setCredStatus('');
@@ -123,6 +168,13 @@ export default function WhiteLabelAppsPanel() {
                     <option value="building">Building</option>
                     <option value="live">Live</option>
                   </select>
+                  <button
+                    type="button"
+                    onClick={() => approveAndProvision(r)}
+                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500"
+                  >
+                    Approve &amp; Provision
+                  </button>
                   <button
                     type="button"
                     onClick={() => setOwnerEmail(r.email)}

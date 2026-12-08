@@ -43,6 +43,9 @@ export default function AppsPage() {
     email: '',
     phone: '',
     currency: 'ZAR',
+    logoUrl: '',
+    primaryColor: '#111111',
+    accentColor: '#6366f1',
     notes: '',
   });
   const [reqStatus, setReqStatus] = useState('');
@@ -61,7 +64,17 @@ export default function AppsPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not submit request');
       setReqStatus('Request received! AI Vanguard will build your app and send your owner login credentials.');
-      setReqForm({ brandName: '', ownerName: '', email: '', phone: '', currency: 'ZAR', notes: '' });
+      setReqForm({
+        brandName: '',
+        ownerName: '',
+        email: '',
+        phone: '',
+        currency: 'ZAR',
+        logoUrl: '',
+        primaryColor: '#111111',
+        accentColor: '#6366f1',
+        notes: '',
+      });
     } catch (err) {
       setReqStatus(err.message);
     } finally {
@@ -217,11 +230,38 @@ export default function AppsPage() {
               <option value="SZL">Eswatini Emalangeni (SZL)</option>
             </select>
             <input
+              type="url"
+              placeholder="Store Logo URL (optional)"
+              value={reqForm.logoUrl}
+              onChange={(e) => setReqForm({ ...reqForm, logoUrl: e.target.value })}
+              className="rounded-xl border border-line bg-canvas px-4 py-2.5 text-sm text-fg"
+            />
+            <div className="flex items-center gap-3 rounded-xl border border-line bg-canvas px-4 py-2 text-sm text-fg">
+              <label className="flex items-center gap-2 text-xs text-fg-muted">
+                Primary
+                <input
+                  type="color"
+                  value={reqForm.primaryColor}
+                  onChange={(e) => setReqForm({ ...reqForm, primaryColor: e.target.value })}
+                  className="h-7 w-9 cursor-pointer rounded border-0 bg-transparent p-0"
+                />
+              </label>
+              <label className="flex items-center gap-2 text-xs text-fg-muted">
+                Accent
+                <input
+                  type="color"
+                  value={reqForm.accentColor}
+                  onChange={(e) => setReqForm({ ...reqForm, accentColor: e.target.value })}
+                  className="h-7 w-9 cursor-pointer rounded border-0 bg-transparent p-0"
+                />
+              </label>
+            </div>
+            <input
               type="text"
-              placeholder="Notes (colors, domain, etc.)"
+              placeholder="Notes (domain, extra details, etc.)"
               value={reqForm.notes}
               onChange={(e) => setReqForm({ ...reqForm, notes: e.target.value })}
-              className="rounded-xl border border-line bg-canvas px-4 py-2.5 text-sm text-fg"
+              className="rounded-xl border border-line bg-canvas px-4 py-2.5 text-sm text-fg sm:col-span-2"
             />
             <div className="sm:col-span-2 flex flex-wrap items-center gap-4">
               <button
