@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ExternalLink, Smartphone, Globe, CheckCircle2, Download, Send } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ExternalLink, Smartphone, Globe, CheckCircle2, Download, Send, Store, ArrowDown } from 'lucide-react';
 
 function AndroidIcon({ className = 'h-4 w-4' }) {
   return (
@@ -37,6 +37,7 @@ const APPS = [
 ];
 
 export default function AppsPage() {
+  const [liveShops, setLiveShops] = useState([]);
   const [reqForm, setReqForm] = useState({
     brandName: '',
     ownerName: '',
@@ -50,6 +51,50 @@ export default function AppsPage() {
   });
   const [reqStatus, setReqStatus] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/app-requests')
+      .then((res) => res.json())
+      .then((data) => {
+        const live = (data.requests || [])
+          .filter((r) => r.status === 'live' && r.brandName)
+          .map((r) => {
+            const slug = r.brandName
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/^-+|-+$/g, '');
+            return {
+              id: `tenant-${slug || r.id}`,
+              slug,
+              name: r.brandName,
+              tagline: `${r.currency || 'ZAR'} Mobile Storefront`,
+              description:
+                r.notes?.trim() ||
+                `Official ${r.brandName} mobile storefront with live catalog, drops feed, and instant checkout.`,
+              icon: r.logoUrl || '',
+              primaryColor: r.primaryColor || '#111111',
+              accentColor: r.accentColor || '#6366f1',
+              webAppUrl: `https://apparel-shop-web.samukeliso.workers.dev/?tenant=${slug}`,
+              platforms: ['Web App (PWA)', 'iOS & Android Ready'],
+              features: [
+                'Live Merch Catalog & Pricing',
+                'Shop Drops & Updates Feed',
+                'Instant Order & Proof of Payment',
+              ],
+              status: 'Live',
+            };
+          })
+          .filter((s) => s.slug && s.slug !== 'fides-apparell');
+        setLiveShops(live);
+      })
+      .catch(() => setLiveShops([]));
+  }, []);
+
+  const allShops = [...APPS, ...liveShops];
+
+  const scrollToRequestForm = () => {
+    document.getElementById('request-app-form')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   const handleLogoFileChange = (e) => {
     const file = e.target.files?.[0];
@@ -106,21 +151,32 @@ export default function AppsPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-10 max-w-2xl">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-surface-subtle px-3 py-1 text-xs font-medium text-fg-muted">
-          <Smartphone className="h-3.5 w-3.5" />
-          App Directory
+      <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-2xl">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-surface-subtle px-3 py-1 text-xs font-medium text-fg-muted">
+            <Store className="h-3.5 w-3.5" />
+            App Marketplace
+          </div>
+          <h1 className="text-3xl font-bold tracking-tight text-fg sm:text-4xl">
+            Shops &amp; Apps Built by AI Vanguard
+          </h1>
+          <p className="mt-3 text-base text-fg-muted">
+            Browse live storefronts built on our platform, download native Android APKs, or launch iOS-ready Web Apps straight from your browser.
+          </p>
         </div>
-        <h1 className="text-3xl font-bold tracking-tight text-fg sm:text-4xl">
-          Apps Built by AI Vanguard
-        </h1>
-        <p className="mt-3 text-base text-fg-muted">
-          Download our native Android APKs directly to your device, or launch the iOS-ready Web Apps in Safari and add them to your Home Screen.
-        </p>
+
+        <button
+          type="button"
+          onClick={scrollToRequestForm}
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-fg px-5 py-3 text-sm font-semibold text-canvas shadow-sm transition-opacity hover:opacity-90"
+        >
+          <span>Request Your Own App</span>
+          <ArrowDown className="h-4 w-4" />
+        </button>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {APPS.map((app) => (
+        {allShops.map((app) => (
           <article
             key={app.id}
             className="flex flex-col justify-between rounded-2xl border border-line bg-white p-6 shadow-sm transition-colors hover:border-fg-muted/40 dark:bg-[#161619]"
@@ -128,11 +184,22 @@ export default function AppsPage() {
             <div>
               <div className="mb-5 flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3.5">
-                  <img
-                    src={app.icon}
-                    alt={`${app.name} icon`}
-                    className="h-14 w-14 rounded-xl border border-line object-cover shadow-sm"
-                  />
+                  {app.icon ? (
+                    <img
+                      src={app.icon}
+                      alt={`${app.name} icon`}
+                      className="h-14 w-14 rounded-xl border border-line object-cover shadow-sm"
+                    />
+                  ) : (
+                    <div
+                      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl text-lg font-extrabold text-white shadow-sm"
+                      style={{
+                        background: `linear-gradient(135deg, ${app.accentColor || '#6366f1'}, ${app.primaryColor || '#111111'})`,
+                      }}
+                    >
+                      {app.name.slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
                   <div>
                     <h2 className="text-lg font-bold text-fg">{app.name}</h2>
                     <p className="text-xs text-fg-muted">{app.tagline}</p>
@@ -200,7 +267,7 @@ export default function AppsPage() {
       </div>
 
       {/* White-Label App Request Form */}
-      <section className="mt-16 rounded-3xl border border-line bg-white p-6 sm:p-8 dark:bg-[#161619]">
+      <section id="request-app-form" className="mt-16 scroll-mt-24 rounded-3xl border border-line bg-white p-6 sm:p-8 dark:bg-[#161619]">
         <div className="max-w-2xl">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-500/35 bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-300">
             Launch Offer · Only 15 Spots Available · P200 Setup + P50/mo
