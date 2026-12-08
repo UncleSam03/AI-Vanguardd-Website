@@ -31,9 +31,11 @@ jobs:
           TENANT_ID: ${{ inputs.tenant_id }}
           SHOP_NAME: ${{ inputs.shop_name }}
         run: |
+          python3 -m pip install --quiet Pillow
           python3 - <<'PY'
-          import base64, json, os, re, urllib.request
+          import base64, io, json, os, re, urllib.request
           from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont, ImageOps
 
           tenant_id = re.sub(r'[^a-z0-9-]', '', os.environ['TENANT_ID'].lower())
           shop_name = os.environ['SHOP_NAME'].strip() or tenant_id
@@ -62,24 +64,72 @@ jobs:
             txt = txt.replace('Fides Apparell Drops & Sales', f'{shop_name} Drops & Sales')
             p.write_text(txt)
 
-          # 5. Fetch tenant logoUrl and replace launcher icons if present
+          # 5. Fetch tenant logoUrl and replace ALL launcher/app icons as valid 512x512 WebP (or branded monogram fallback — never Fides's icon)
+          headers = {'User-Agent': 'AI-Vanguard-APK-Builder/1.0'}
+          settings = {}
           try:
-            req = urllib.request.Request(f"https://apparel-shop-api.samukeliso.workers.dev/api/settings?tenant={tenant_id}")
-            with urllib.request.urlopen(req, timeout=15) as r:
+            req = urllib.request.Request(f"https://apparel-shop-api.samukeliso.workers.dev/api/settings?tenant={tenant_id}", headers=headers)
+            with urllib.request.urlopen(req, timeout=20) as r:
               settings = json.loads(r.read().decode())
-            logo_url = (settings.get('logoUrl') or '').strip()
+          except Exception as e:
+            print('Settings fetch warning:', e)
+
+          logo_url = (settings.get('logoUrl') or '').strip()
+          primary_hex = (settings.get('primaryColor') or '#111111').strip()
+          accent_hex = (settings.get('accentColor') or '#6366f1').strip()
+          img = None
+
+          try:
             img_bytes = None
             if logo_url.startswith('data:image/'):
               img_bytes = base64.b64decode(logo_url.split(',', 1)[1])
             elif logo_url.startswith('http'):
-              with urllib.request.urlopen(logo_url, timeout=15) as ir:
+              ireq = urllib.request.Request(logo_url, headers=headers)
+              with urllib.request.urlopen(ireq, timeout=20) as ir:
                 img_bytes = ir.read()
             if img_bytes:
-              for icon in Path('app/src/main/res').rglob('ic_launcher*'):
-                if icon.suffix.lower() in ('.png', '.webp'):
-                  icon.write_bytes(img_bytes)
+              img = Image.open(io.BytesIO(img_bytes)).convert('RGBA')
+              img = ImageOps.fit(img, (512, 512), method=Image.Resampling.LANCZOS)
+              print(f'Loaded tenant logo from {logo_url[:80]}')
           except Exception as e:
-            print('Logo patch skipped:', e)
+            print('Logo download/decode failed, falling back to monogram:', e)
+
+          if img is None:
+            def hex_to_rgb(h, default):
+              h = h.lstrip('#')
+              if len(h) == 6:
+                try:
+                  return tuple(int(h[i:i+2], 16) for i in (0, 2, 4))
+                except ValueError:
+                  pass
+              return default
+            bg_rgb = hex_to_rgb(primary_hex, (17, 17, 17))
+            ac_rgb = hex_to_rgb(accent_hex, (99, 102, 241))
+            img = Image.new('RGBA', (512, 512), bg_rgb + (255,))
+            draw = ImageDraw.Draw(img)
+            draw.rounded_rectangle([24, 24, 488, 488], radius=96, fill=bg_rgb + (255,), outline=ac_rgb + (255,), width=20)
+            words = [w for w in shop_name.split() if w]
+            initials = ((words[0][0] + words[1][0]) if len(words) >= 2 else shop_name[:2]).upper()
+            font = None
+            for fp in ('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'):
+              if Path(fp).exists():
+                font = ImageFont.truetype(fp, 190)
+                break
+            font = font or ImageFont.load_default()
+            bbox = draw.textbbox((0, 0), initials, font=font)
+            tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+            draw.text(((512 - tw) / 2, (512 - th) / 2 - 18), initials, fill=(255, 255, 255, 255), font=font)
+            print(f'Generated monogram icon ({initials}) for {shop_name}')
+
+          for pattern in ('ic_launcher*', 'app_icon*'):
+            for icon in Path('app/src/main/res').rglob(pattern):
+              ext = icon.suffix.lower()
+              if ext == '.webp':
+                img.save(icon, format='WEBP', quality=95)
+                print('Updated icon:', icon)
+              elif ext == '.png':
+                img.save(icon, format='PNG')
+                print('Updated icon:', icon)
           PY
 
       - name: Set up JDK 17
