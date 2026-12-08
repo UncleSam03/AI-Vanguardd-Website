@@ -75,7 +75,8 @@ export default function AppsPage() {
               primaryColor: r.primaryColor || '#111111',
               accentColor: r.accentColor || '#6366f1',
               webAppUrl: `https://apparel-shop-web.samukeliso.workers.dev/?tenant=${slug}`,
-              platforms: ['Web App (PWA)', 'iOS & Android Ready'],
+              androidApkUrl: `https://github.com/UncleSam03/AI-Vanguardd-Website/releases/download/store-${slug}-latest/${slug}.apk`,
+              platforms: ['Android Native (.apk)', 'iOS Web App (PWA)'],
               features: [
                 'Live Merch Catalog & Pricing',
                 'Shop Drops & Updates Feed',

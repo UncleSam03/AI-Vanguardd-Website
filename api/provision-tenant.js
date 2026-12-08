@@ -58,11 +58,42 @@ export default async function handler(req, res) {
     }
 
     const liveUrl = `${webUrl}/?tenant=${tenantId}`;
+    const androidApkUrl = `https://github.com/UncleSam03/AI-Vanguardd-Website/releases/download/store-${tenantId}-latest/${tenantId}.apk`;
+
+    // Trigger automated Android APK build via GitHub Actions if GITHUB_TOKEN is configured
+    let apkBuildTriggered = false;
+    const ghToken = (process.env.GITHUB_TOKEN || '').trim();
+    if (ghToken) {
+      try {
+        const ghRes = await fetch(
+          'https://api.github.com/repos/UncleSam03/AI-Vanguardd-Website/actions/workflows/build-whitelabel-apk.yml/dispatches',
+          {
+            method: 'POST',
+            headers: {
+              Accept: 'application/vnd.github+json',
+              Authorization: `Bearer ${ghToken}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              ref: 'main',
+              inputs: {
+                tenant_id: tenantId,
+                shop_name: String(brandName).trim(),
+              },
+            }),
+          }
+        );
+        apkBuildTriggered = ghRes.ok;
+      } catch {}
+    }
+
     return res.status(200).json({
       ok: true,
       tenantId,
       shopName: String(brandName).trim(),
       liveUrl,
+      androidApkUrl,
+      apkBuildTriggered,
       ownerEmail: String(email).trim().toLowerCase(),
       tempPassword,
     });

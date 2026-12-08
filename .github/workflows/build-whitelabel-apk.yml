@@ -1,0 +1,122 @@
+name: Build White-Label Store Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      tenant_id:
+        description: 'Tenant slug (e.g. kasi-threads)'
+        required: true
+        type: string
+      shop_name:
+        description: 'Store display name (e.g. Kasi Threads)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Compile White-Label APK (${{ inputs.tenant_id }})
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/fides-apparell-android
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Patch Android project for white-label tenant
+        env:
+          TENANT_ID: ${{ inputs.tenant_id }}
+          SHOP_NAME: ${{ inputs.shop_name }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, re, urllib.request
+          from pathlib import Path
+
+          tenant_id = re.sub(r'[^a-z0-9-]', '', os.environ['TENANT_ID'].lower())
+          shop_name = os.environ['SHOP_NAME'].strip() or tenant_id
+          safe_pkg = re.sub(r'[^a-z0-9]', '', tenant_id) or 'shop'
+          app_id = f"com.aivanguard.store.{safe_pkg}"
+          store_url = f"https://apparel-shop-web.samukeliso.workers.dev/?tenant={tenant_id}"
+
+          # 1. Patch build.gradle.kts applicationId
+          gradle = Path('app/build.gradle.kts')
+          gradle.write_text(gradle.read_text().replace('applicationId = "com.appareldrop.shop"', f'applicationId = "{app_id}"'))
+
+          # 2. Patch AndroidManifest.xml label
+          manifest = Path('app/src/main/AndroidManifest.xml')
+          manifest.write_text(manifest.read_text().replace('android:label="Fides Apparell"', f'android:label="{shop_name}"'))
+
+          # 3. Patch MainActivity.kt URL and Biometric title
+          for p in Path('app/src/main/java').rglob('MainActivity.kt'):
+            txt = p.read_text()
+            txt = txt.replace('webView.loadUrl("https://apparel-shop-web.samukeliso.workers.dev")', f'webView.loadUrl("{store_url}")')
+            txt = txt.replace('.setTitle("Fides Apparell")', f'.setTitle("{shop_name}")')
+            p.write_text(txt)
+
+          # 4. Patch DropAlertWorker.kt notification channel name
+          for p in Path('app/src/main/java').rglob('DropAlertWorker.kt'):
+            txt = p.read_text()
+            txt = txt.replace('Fides Apparell Drops & Sales', f'{shop_name} Drops & Sales')
+            p.write_text(txt)
+
+          # 5. Fetch tenant logoUrl and replace launcher icons if present
+          try:
+            req = urllib.request.Request(f"https://apparel-shop-api.samukeliso.workers.dev/api/settings?tenant={tenant_id}")
+            with urllib.request.urlopen(req, timeout=15) as r:
+              settings = json.loads(r.read().decode())
+            logo_url = (settings.get('logoUrl') or '').strip()
+            img_bytes = None
+            if logo_url.startswith('data:image/'):
+              img_bytes = base64.b64decode(logo_url.split(',', 1)[1])
+            elif logo_url.startswith('http'):
+              with urllib.request.urlopen(logo_url, timeout=15) as ir:
+                img_bytes = ir.read()
+            if img_bytes:
+              for icon in Path('app/src/main/res').rglob('ic_launcher*'):
+                if icon.suffix.lower() in ('.png', '.webp'):
+                  icon.write_bytes(img_bytes)
+          except Exception as e:
+            print('Logo patch skipped:', e)
+          PY
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Accept Android SDK Licenses
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          fi
+
+      - name: Set up Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Build Android Debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Rename APK for Phone Download
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk "../../${{ inputs.tenant_id }}.apk"
+
+      - name: Publish to GitHub Release (store-${{ inputs.tenant_id }}-latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: store-${{ inputs.tenant_id }}-latest
+          name: ${{ inputs.shop_name }} — Native Android App
+          files: ${{ inputs.tenant_id }}.apk
+          body: |
+            Native Android App for **${{ inputs.shop_name }}**.
+            1. Download `${{ inputs.tenant_id }}.apk` on your Android phone.
+            2. Tap to install (allow "Install unknown apps" for Chrome/Files).
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
