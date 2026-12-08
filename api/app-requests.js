@@ -111,7 +111,7 @@ export default async function handler(req, res) {
       email: String(email).trim().slice(0, 160),
       phone: String(phone || '').trim().slice(0, 40),
       currency: allowedCurrencies.has(cleanCurrency) ? cleanCurrency : 'ZAR',
-      logoUrl: String(logoUrl || '').trim().slice(0, 500),
+      logoUrl: String(logoUrl || '').trim().slice(0, 150000),
       primaryColor: cleanPrimary,
       accentColor: cleanAccent,
       notes: String(notes || '').trim().slice(0, 1000),

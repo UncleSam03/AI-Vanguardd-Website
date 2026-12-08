@@ -51,6 +51,28 @@ export default function AppsPage() {
   const [reqStatus, setReqStatus] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const handleLogoFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 256;
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(size / img.width, size / img.height, 1);
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/webp', 0.85);
+        setReqForm((prev) => ({ ...prev, logoUrl: dataUrl }));
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleRequestSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
@@ -229,13 +251,29 @@ export default function AppsPage() {
               <option value="BWP">Botswana Pula (BWP)</option>
               <option value="SZL">Eswatini Emalangeni (SZL)</option>
             </select>
-            <input
-              type="url"
-              placeholder="Store Logo URL (optional)"
-              value={reqForm.logoUrl}
-              onChange={(e) => setReqForm({ ...reqForm, logoUrl: e.target.value })}
-              className="rounded-xl border border-line bg-canvas px-4 py-2.5 text-sm text-fg"
-            />
+            <label className="flex items-center justify-between gap-3 rounded-xl border border-line bg-canvas px-4 py-2 text-sm text-fg cursor-pointer">
+              <div className="flex items-center gap-3 min-w-0">
+                {reqForm.logoUrl ? (
+                  <img
+                    src={reqForm.logoUrl}
+                    alt="Logo preview"
+                    className="h-8 w-8 rounded-lg object-cover border border-line shrink-0"
+                  />
+                ) : null}
+                <span className="truncate text-xs text-fg-muted">
+                  {reqForm.logoUrl ? 'Logo selected (click to change)' : 'Upload Store Logo (optional)'}
+                </span>
+              </div>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleLogoFileChange}
+                className="hidden"
+              />
+              <span className="rounded-lg border border-line px-2.5 py-1 text-xs font-medium text-fg shrink-0">
+                Choose Image
+              </span>
+            </label>
             <div className="flex items-center gap-3 rounded-xl border border-line bg-canvas px-4 py-2 text-sm text-fg">
               <label className="flex items-center gap-2 text-xs text-fg-muted">
                 Primary

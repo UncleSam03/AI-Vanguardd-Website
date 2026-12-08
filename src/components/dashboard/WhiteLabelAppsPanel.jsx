@@ -160,7 +160,15 @@ export default function WhiteLabelAppsPanel() {
                 key={r.id}
                 className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-canvas p-4"
               >
-                <div>
+                <div className="flex items-center gap-3">
+                  {r.logoUrl ? (
+                    <img
+                      src={r.logoUrl}
+                      alt={`${r.brandName} logo`}
+                      className="h-10 w-10 rounded-xl border border-line object-cover shrink-0"
+                    />
+                  ) : null}
+                  <div>
                   <div className="flex items-center gap-2">
                     <strong className="text-fg">{r.brandName}</strong>
                     <span className="rounded-full border border-line px-2 py-0.5 text-[11px] font-semibold text-fg-muted">
@@ -174,6 +182,7 @@ export default function WhiteLabelAppsPanel() {
                     {r.ownerName} · {r.email} {r.phone ? `· ${r.phone}` : ''}
                   </p>
                   {r.notes && <p className="mt-1 text-xs text-fg-muted">{r.notes}</p>}
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-2">
