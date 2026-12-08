@@ -53,9 +53,13 @@ export default function AppsPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
+    const SHOP_API_BASE = 'https://apparel-shop-api.samukeliso.workers.dev';
+    let cancelled = false;
+
     fetch('/api/app-requests')
       .then((res) => res.json())
-      .then((data) => {
+      .then(async (data) => {
+        const seenSlugs = new Set(['fides-apparell']);
         const live = (data.requests || [])
           .filter((r) => r.status === 'live' && r.brandName)
           .map((r) => {
@@ -85,10 +89,44 @@ export default function AppsPage() {
               status: 'Live',
             };
           })
-          .filter((s) => s.slug && s.slug !== 'fides-apparell');
-        setLiveShops(live);
+          .filter((s) => {
+            if (!s.slug || seenSlugs.has(s.slug)) return false;
+            seenSlugs.add(s.slug);
+            return true;
+          });
+
+        if (!cancelled) setLiveShops(live);
+
+        // Hydrate live logo, colors, name & currency directly from each storefront's live settings
+        const hydrated = await Promise.all(
+          live.map(async (shop) => {
+            try {
+              const sRes = await fetch(`${SHOP_API_BASE}/api/settings?tenant=${encodeURIComponent(shop.slug)}`);
+              if (!sRes.ok) return shop;
+              const s = await sRes.json();
+              return {
+                ...shop,
+                name: s.shopName || shop.name,
+                tagline: `${s.currency || shop.tagline.split(' ')[0] || 'ZAR'} Mobile Storefront`,
+                icon: s.logoUrl || shop.icon,
+                primaryColor: s.primaryColor || shop.primaryColor,
+                accentColor: s.accentColor || shop.accentColor,
+              };
+            } catch {
+              return shop;
+            }
+          })
+        );
+
+        if (!cancelled) setLiveShops(hydrated);
       })
-      .catch(() => setLiveShops([]));
+      .catch(() => {
+        if (!cancelled) setLiveShops([]);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const allShops = [...APPS, ...liveShops];
