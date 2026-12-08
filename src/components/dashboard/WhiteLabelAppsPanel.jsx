@@ -6,10 +6,12 @@ export default function WhiteLabelAppsPanel() {
   const [loading, setLoading] = useState(false);
 
   const [apiUrl, setApiUrl] = useState('https://apparel-shop-api.samukeliso.workers.dev');
-  const [masterKey, setMasterKey] = useState('');
+  const [masterKey, setMasterKey] = useState(() => localStorage.getItem('aiVanguardMasterKey') || '');
   const [ownerEmail, setOwnerEmail] = useState('');
   const [ownerPassword, setOwnerPassword] = useState('');
   const [credStatus, setCredStatus] = useState('');
+  const [credError, setCredError] = useState(false);
+  const [provisioningId, setProvisioningId] = useState('');
   const [copyText, setCopyText] = useState('');
 
   const loadRequests = async () => {
@@ -38,27 +40,49 @@ export default function WhiteLabelAppsPanel() {
     loadRequests();
   };
 
+  const generateTempPassword = (ownerName, brandName) => {
+    const base = (ownerName || brandName || 'Owner')
+      .trim()
+      .split(/\s+/)[0]
+      .replace(/[^a-zA-Z0-9]/g, '');
+    const prefix = base ? base.charAt(0).toUpperCase() + base.slice(1).toLowerCase() : 'Owner';
+    const suffix = Math.floor(1000 + Math.random() * 9000);
+    return `${prefix}-${suffix}!`;
+  };
+
   const approveAndProvision = async (r) => {
-    if (!masterKey.trim()) {
-      setCredStatus('Enter your Master Key below first, then click Approve & Provision.');
+    setCredError(false);
+    const key =
+      masterKey.trim() ||
+      window.prompt('Enter your Master OWNER_KEY (saved locally for next time):')?.trim() ||
+      '';
+    if (!key) {
+      setCredError(true);
+      setCredStatus('Master OWNER_KEY is required to approve & provision.');
       return;
+    }
+    if (key !== masterKey.trim()) {
+      setMasterKey(key);
+      localStorage.setItem('aiVanguardMasterKey', key);
     }
     const tenantId = (r.brandName || '')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '');
     if (!tenantId) {
+      setCredError(true);
       setCredStatus('Invalid brand name for tenant slug.');
       return;
     }
-    const tempPassword = ownerPassword || Math.random().toString(36).slice(-10) + 'A1!';
+    const tempPassword = ownerPassword || generateTempPassword(r.ownerName, r.brandName);
+    setProvisioningId(r.id);
     setCredStatus(`Provisioning ${r.brandName} (${tenantId})...`);
     try {
       const res = await fetch(`${apiUrl.trim().replace(/\/+$/, '')}/api/tenants`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-Owner-Key': masterKey.trim(),
+          'X-Owner-Key': key,
         },
         body: JSON.stringify({
           tenantId,
@@ -79,7 +103,10 @@ export default function WhiteLabelAppsPanel() {
       setCopyText(summary);
       setCredStatus(`Provisioned ${r.brandName}! Live at ${liveUrl}`);
     } catch (err) {
+      setCredError(true);
       setCredStatus(err.message);
+    } finally {
+      setProvisioningId('');
     }
   };
 
@@ -131,6 +158,32 @@ export default function WhiteLabelAppsPanel() {
           </button>
         </div>
 
+        {credStatus && (
+          <div
+            className={`mb-4 rounded-xl border p-3 text-xs ${
+              credError
+                ? 'border-rose-500/30 bg-rose-500/10 text-rose-400'
+                : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+            }`}
+          >
+            <p className="font-medium">{credStatus}</p>
+            {copyText && (
+              <div className="mt-2">
+                <pre className="whitespace-pre-wrap rounded-lg bg-canvas p-2 text-[11px] text-fg">
+                  {copyText}
+                </pre>
+                <button
+                  type="button"
+                  onClick={() => navigator.clipboard?.writeText(copyText)}
+                  className="mt-2 rounded-lg bg-fg px-3 py-1 text-[11px] font-semibold text-canvas"
+                >
+                  Copy Login Details
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
         {!requests.length ? (
           <p className="text-sm text-fg-muted">
             No white-label app requests yet. Requests submitted on aivanguardd.com/apps will appear here.
@@ -170,10 +223,11 @@ export default function WhiteLabelAppsPanel() {
                   </select>
                   <button
                     type="button"
+                    disabled={provisioningId === r.id}
                     onClick={() => approveAndProvision(r)}
-                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500"
+                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
                   >
-                    Approve &amp; Provision
+                    {provisioningId === r.id ? 'Provisioning...' : 'Approve & Provision'}
                   </button>
                   <button
                     type="button"
