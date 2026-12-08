@@ -62,8 +62,11 @@ export default async function handler(req, res) {
 
     // Trigger automated Android APK build via GitHub Actions if GITHUB_TOKEN is configured
     let apkBuildTriggered = false;
+    let apkBuildError = '';
     const ghToken = (process.env.GITHUB_TOKEN || '').trim();
-    if (ghToken) {
+    if (!ghToken) {
+      apkBuildError = 'GITHUB_TOKEN is not set in Vercel env vars';
+    } else {
       try {
         const ghRes = await fetch(
           'https://api.github.com/repos/UncleSam03/AI-Vanguardd-Website/actions/workflows/build-whitelabel-apk.yml/dispatches',
@@ -73,6 +76,8 @@ export default async function handler(req, res) {
               Accept: 'application/vnd.github+json',
               Authorization: `Bearer ${ghToken}`,
               'Content-Type': 'application/json',
+              'User-Agent': 'AI-Vanguard-Ops',
+              'X-GitHub-Api-Version': '2022-11-28',
             },
             body: JSON.stringify({
               ref: 'main',
@@ -84,7 +89,13 @@ export default async function handler(req, res) {
           }
         );
         apkBuildTriggered = ghRes.ok;
-      } catch {}
+        if (!ghRes.ok) {
+          const errText = await ghRes.text().catch(() => '');
+          apkBuildError = `GitHub HTTP ${ghRes.status}: ${errText.slice(0, 180)}`;
+        }
+      } catch (e) {
+        apkBuildError = e.message || 'GitHub dispatch request failed';
+      }
     }
 
     return res.status(200).json({
@@ -94,6 +105,7 @@ export default async function handler(req, res) {
       liveUrl,
       androidApkUrl,
       apkBuildTriggered,
+      apkBuildError,
       ownerEmail: String(email).trim().toLowerCase(),
       tempPassword,
     });

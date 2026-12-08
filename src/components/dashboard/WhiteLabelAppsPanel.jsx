@@ -159,6 +159,16 @@ export default function WhiteLabelAppsPanel() {
                     {provisionedStore.tempPassword}
                   </code>
                 </p>
+                <p>
+                  <span className="text-fg-muted">Android APK Build:</span>{' '}
+                  {provisionedStore.apkBuildTriggered ? (
+                    <span className="font-medium text-emerald-400">Triggered (ready in ~2–3 mins)</span>
+                  ) : (
+                    <span className="font-medium text-amber-400">
+                      Not triggered ({provisionedStore.apkBuildError || 'unknown error'})
+                    </span>
+                  )}
+                </p>
                 <button
                   type="button"
                   onClick={copyDetails}
