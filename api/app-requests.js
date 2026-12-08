@@ -29,6 +29,9 @@ function toFirestoreFields(item) {
       email: { stringValue: String(item.email || '') },
       phone: { stringValue: String(item.phone || '') },
       currency: { stringValue: String(item.currency || 'ZAR') },
+      logoUrl: { stringValue: String(item.logoUrl || '') },
+      primaryColor: { stringValue: String(item.primaryColor || '#111111') },
+      accentColor: { stringValue: String(item.accentColor || '#6366f1') },
       notes: { stringValue: String(item.notes || '') },
       status: { stringValue: String(item.status || 'new') },
       createdAt: { stringValue: String(item.createdAt || new Date().toISOString()) },
@@ -46,6 +49,9 @@ function fromFirestoreDoc(doc) {
     email: f.email?.stringValue || '',
     phone: f.phone?.stringValue || '',
     currency: f.currency?.stringValue || 'ZAR',
+    logoUrl: f.logoUrl?.stringValue || '',
+    primaryColor: f.primaryColor?.stringValue || '#111111',
+    accentColor: f.accentColor?.stringValue || '#6366f1',
     notes: f.notes?.stringValue || '',
     status: f.status?.stringValue || 'new',
     createdAt: f.createdAt?.stringValue || '',
@@ -89,12 +95,15 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
-    const { brandName, ownerName, email, phone, currency, notes } = req.body || {};
+    const { brandName, ownerName, email, phone, currency, logoUrl, primaryColor, accentColor, notes } = req.body || {};
     if (!brandName || !ownerName || !email) {
       return res.status(400).json({ error: 'brandName, ownerName, and email are required' });
     }
     const allowedCurrencies = new Set(['ZAR', 'BWP', 'SZL']);
     const cleanCurrency = String(currency || 'ZAR').trim().toUpperCase();
+    const hexRe = /^#[0-9a-fA-F]{6}$/;
+    const cleanPrimary = hexRe.test(String(primaryColor || '').trim()) ? String(primaryColor).trim() : '#111111';
+    const cleanAccent = hexRe.test(String(accentColor || '').trim()) ? String(accentColor).trim() : '#6366f1';
     const item = {
       id: Date.now().toString(36),
       brandName: String(brandName).trim().slice(0, 120),
@@ -102,6 +111,9 @@ export default async function handler(req, res) {
       email: String(email).trim().slice(0, 160),
       phone: String(phone || '').trim().slice(0, 40),
       currency: allowedCurrencies.has(cleanCurrency) ? cleanCurrency : 'ZAR',
+      logoUrl: String(logoUrl || '').trim().slice(0, 500),
+      primaryColor: cleanPrimary,
+      accentColor: cleanAccent,
       notes: String(notes || '').trim().slice(0, 1000),
       status: 'new',
       createdAt: new Date().toISOString(),
