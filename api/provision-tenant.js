@@ -63,9 +63,9 @@ export default async function handler(req, res) {
     // Trigger automated Android APK build via GitHub Actions if GITHUB_TOKEN is configured
     let apkBuildTriggered = false;
     let apkBuildError = '';
-    const ghToken = (process.env.GITHUB || process.env.GITHUB_TOKEN || '').trim();
+    const ghToken = (process.env.GitHub || process.env.GITHUB || process.env.GITHUB_TOKEN || '').trim();
     if (!ghToken) {
-      apkBuildError = 'GITHUB / GITHUB_TOKEN is not set in Vercel env vars';
+      apkBuildError = 'GitHub / GITHUB / GITHUB_TOKEN is not set in Vercel env vars';
     } else {
       try {
         const ghRes = await fetch(
