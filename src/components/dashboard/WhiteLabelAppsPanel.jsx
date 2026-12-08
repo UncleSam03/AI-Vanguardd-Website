@@ -71,6 +71,29 @@ export default function WhiteLabelAppsPanel() {
     }
   };
 
+  const togglePauseStore = async (r) => {
+    const nextPaused = r.status !== 'paused';
+    setIsError(false);
+    setProvisioningId(r.id);
+    setStatusMsg(`${nextPaused ? 'Pausing' : 'Reactivating'} ${r.brandName}...`);
+    try {
+      const res = await fetch('/api/toggle-tenant-status', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ brandName: r.brandName, status: nextPaused ? 'paused' : 'active' }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update store status');
+      await updateReqStatus(r.id, nextPaused ? 'paused' : 'live');
+      setStatusMsg(`${r.brandName} is now ${nextPaused ? 'paused' : 'live'}.`);
+    } catch (err) {
+      setIsError(true);
+      setStatusMsg(err.message);
+    } finally {
+      setProvisioningId('');
+    }
+  };
+
   const copyDetails = async () => {
     if (!provisionedStore) return;
     const text =
@@ -194,7 +217,18 @@ export default function WhiteLabelAppsPanel() {
                     <option value="new">New</option>
                     <option value="building">Building</option>
                     <option value="live">Live</option>
+                    <option value="paused">Paused</option>
                   </select>
+                  {(r.status === 'live' || r.status === 'paused') && (
+                    <button
+                      type="button"
+                      disabled={provisioningId === r.id}
+                      onClick={() => togglePauseStore(r)}
+                      className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-fg hover:bg-surface-subtle disabled:opacity-50"
+                    >
+                      {r.status === 'paused' ? 'Reactivate' : 'Pause'}
+                    </button>
+                  )}
                   <button
                     type="button"
                     disabled={provisioningId === r.id}
